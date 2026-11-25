@@ -50,8 +50,9 @@ append-only briefs with `scripts/repknot publish-notes`; each refresh caches onl
 tappable card under the workout card (task 044). Home shows the first unfinished cue for the
 current or suggested workout, falling back to the first unfinished general cue. The full-screen
 brief lists today's items first, then general and other workouts without section headings.
-Opening it records the seen brief ID; checkmark controls retain the existing device-local done
-state and row order. Returning Home reflects the new cue.
+Opening it records the seen brief ID. Checkmarks retain device-local done state and move
+completed notes below a divider. Unchecking restores the note to its priority group. Returning
+Home reflects the new cue.
 Task 035: completed notes are hidden in the logger and preview; the
 logger shows an exercise's notes under its title, and Up next/preview show a one-line marker.
 

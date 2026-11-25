@@ -15,3 +15,7 @@ Status: done · starting commit `c85f146`
 - `scripts/check --offline` passed: debug build, lint and JVM tests. Focused JVM tests cover published note formatting and priority after marking a note done.
 - On an isolated offline API 36 emulator seeded with invented data: verified the compact workout card and chooser, Preview and direct Start, opening the full brief, marking a cue done, Back updating the Home cue, undo restoring it, and resuming an active workout after reading the brief.
 - The owner’s device and real records were not used; installation and visual review there are pending.
+
+## Follow-up
+- Installed the original redesign on the owner’s phone. The owner then requested checked notes move below a divider. Updated the brief to place completed notes last and restore the original priority when unchecked.
+- Follow-up passed `scripts/check --offline` and an offline emulator check for move-to-bottom and undo. The test emulator was shut down. The follow-up has not been installed on the owner’s phone.

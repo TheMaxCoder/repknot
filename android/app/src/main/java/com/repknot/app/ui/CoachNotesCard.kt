@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -75,31 +76,38 @@ fun CoachNotesScreen(state: CoachNotesUiState, workoutName: String?, exerciseIds
         val context = listOfNotNull(workoutName?.takeIf { it.isNotBlank() }, date)
         if (context.isNotEmpty()) Text(context.joinToString(" · "), style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
-        // Keep order fixed when marking or undoing a note, so the next control never moves under the user's finger.
-        val groups = groupCoachNotes(note.items, exerciseIds)
-        val items = groups.forWorkout + groups.general + groups.other
+        val groups = groupCoachNotes(note.items, exerciseIds, state.done)
+        val active = groups.forWorkout + groups.general + groups.other
+        val items = active + groups.done
         if (items.isEmpty()) {
             Text(note.headline.ifBlank { stringResource(R.string.coach_brief_unavailable) }, style = MaterialTheme.typography.bodyLarge)
         } else Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
             Column(Modifier.fillMaxWidth()) {
                 items.forEachIndexed { position, item ->
-                    if (position > 0) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
-                    val (action, contextText) = coachNoteLines(item.text)
-                    val done = item.index in state.done
-                    val status = stringResource(if (done) R.string.coach_done else R.string.coach_not_done)
-                    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(action, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
-                                color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                            if (contextText.isNotEmpty()) Text(contextText, style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        IconButton(onClick = { toggleDone(item.index) },
-                            modifier = Modifier.size(48.dp).semantics { stateDescription = status }) {
-                            Icon(painterResource(R.drawable.ic_note_done),
-                                stringResource(if (done) R.string.coach_mark_not_done else R.string.coach_mark_done),
-                                tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (position > 0) {
+                        if (position == active.size) {
+                            HorizontalDivider(Modifier.padding(vertical = 6.dp), thickness = 2.dp,
+                                color = MaterialTheme.colorScheme.outline)
+                        } else HorizontalDivider(Modifier.padding(horizontal = 14.dp))
+                    }
+                    key(item.index) {
+                        val (action, contextText) = coachNoteLines(item.text)
+                        val done = item.index in state.done
+                        val status = stringResource(if (done) R.string.coach_done else R.string.coach_not_done)
+                        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(action, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
+                                    color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                                if (contextText.isNotEmpty()) Text(contextText, style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            IconButton(onClick = { toggleDone(item.index) },
+                                modifier = Modifier.size(48.dp).semantics { stateDescription = status }) {
+                                Icon(painterResource(R.drawable.ic_note_done),
+                                    stringResource(if (done) R.string.coach_mark_not_done else R.string.coach_mark_done),
+                                    tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }
