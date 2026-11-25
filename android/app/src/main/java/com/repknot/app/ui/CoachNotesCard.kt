@@ -1,108 +1,112 @@
 package com.repknot.app.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.repknot.app.CoachNotesUiState
 import com.repknot.app.R
+import com.repknot.app.coachHomeCue
 import com.repknot.app.coachDate
 import com.repknot.app.coachNoteDate
-import com.repknot.domain.CoachNoteItem
+import com.repknot.app.coachNoteLines
 import com.repknot.domain.groupCoachNotes
 import java.time.LocalDate
 import java.time.ZoneId
 
 @Composable
-fun CoachNotesCard(state: CoachNotesUiState, workoutName: String, exerciseIds: Set<String>, expanded: Boolean, setExpanded: (Boolean) -> Unit, markSeen: () -> Unit, toggleDone: (Int) -> Unit) {
+fun CoachNotesCard(state: CoachNotesUiState, exerciseIds: Set<String>, open: () -> Unit) {
     val note = state.note ?: return
-    LaunchedEffect(note.id, expanded) { if (expanded) markSeen() }
     val groups = groupCoachNotes(note.items, exerciseIds, state.done)
-    val today = LocalDate.now()
-    val date = coachNoteDate(note.publishedAt, ZoneId.systemDefault(), today)
-    val description = stringResource(if (expanded) R.string.coach_expanded else R.string.coach_collapsed)
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "coach chevron")
-    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { stateDescription = description }
-                .clickable(role = Role.Button) { setExpanded(!expanded) },
-                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(36.dp)) {
-                    Box(contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.ic_coach_notes), null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(24.dp)) }
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (date == null) stringResource(R.string.coach_notes) else stringResource(R.string.coach_notes_dated, date),
-                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f, fill = false))
-                        if (state.unseen) Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primaryContainer) {
-                            Text(stringResource(R.string.coach_new), Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                    Text(note.headline, style = MaterialTheme.typography.titleMedium)
-                }
-                Icon(painterResource(R.drawable.ic_expand_more), null, modifier = Modifier.rotate(rotation))
+    val cue = coachHomeCue(groups)
+    val remaining = note.items.size - groups.done.size
+    Surface(
+        onClick = open, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.coach_notes), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                if (remaining > 0) Text(pluralStringResource(R.plurals.coach_notes_to_try, remaining, remaining),
+                    style = MaterialTheme.typography.labelMedium)
             }
-            if (!expanded) {
-                val activeCount = note.items.size - groups.done.size
-                val count = if (activeCount == 0 && groups.done.isNotEmpty()) pluralStringResource(R.plurals.coach_all_done, groups.done.size, groups.done.size)
-                    else pluralStringResource(R.plurals.coach_note_count, activeCount, activeCount)
-                val relevant = if (groups.forWorkout.isNotEmpty()) " · " + stringResource(R.string.coach_for_count, groups.forWorkout.size, workoutName) else ""
-                val doneText = if (activeCount > 0 && groups.done.isNotEmpty()) " · " + stringResource(R.string.coach_done_count, groups.done.size) else ""
-                Text(count + relevant + doneText, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            AnimatedVisibility(expanded, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    val sections = listOf(R.string.coach_for_workout to groups.forWorkout, R.string.coach_general to groups.general, R.string.coach_other to groups.other, R.string.coach_done to groups.done).filter { it.second.isNotEmpty() }
-                    sections.forEachIndexed { index, (title, items) ->
-                        if (index > 0) HorizontalDivider()
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            if (sections.size >= 2) Text(if (title == R.string.coach_for_workout) stringResource(title, workoutName) else stringResource(title),
-                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            items.forEach { CoachNoteItemRow(it, state.exerciseNames, it.index in state.done) { toggleDone(it.index) } }
-                        }
-                    }
-                    val based = note.basedOn?.let { runCatching { coachDate(LocalDate.parse(it), today) }.getOrNull() }
-                    if (based != null) Text(stringResource(R.string.coach_based_on, based), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
+            Text(
+                cue ?: when {
+                    note.items.isEmpty() -> note.headline.ifBlank { stringResource(R.string.coach_read_brief) }
+                    remaining == 0 -> stringResource(R.string.coach_brief_all_done)
+                    else -> stringResource(R.string.coach_brief_no_more_here)
+                },
+                style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis,
+            )
+            HorizontalDivider(color = LocalContentColor.current.copy(alpha = .24f))
+            Text(stringResource(R.string.coach_read_brief), style = MaterialTheme.typography.labelLarge)
         }
     }
 }
 
 @Composable
-private fun CoachNoteItemRow(item: CoachNoteItem, names: Map<String, String>, done: Boolean, toggleDone: () -> Unit) {
-    val (icon, label, container, tint) = coachNoteStyle(item.kind)
-    Row(Modifier.alpha(if (done) 0.5f else 1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-        Surface(shape = CircleShape, color = container, modifier = Modifier.size(32.dp)) {
-            Box(contentAlignment = Alignment.Center) { Icon(painterResource(icon), stringResource(label), tint = tint, modifier = Modifier.size(20.dp)) }
+fun CoachNotesScreen(state: CoachNotesUiState, workoutName: String?, exerciseIds: Set<String>, markSeen: () -> Unit, toggleDone: (Int) -> Unit) {
+    val note = state.note
+    LaunchedEffect(note?.id) { if (note != null) markSeen() }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(R.string.coach_notes), style = MaterialTheme.typography.headlineMedium)
+        if (note == null) {
+            Text(stringResource(R.string.coach_brief_unavailable))
+            return@Column
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            item.exerciseId?.let { names[it] }?.let { Text(it, style = MaterialTheme.typography.labelLarge) }
-            Text(item.text, style = MaterialTheme.typography.bodyMedium)
+        val today = LocalDate.now()
+        val date = coachNoteDate(note.publishedAt, ZoneId.systemDefault(), today)
+        val context = listOfNotNull(workoutName?.takeIf { it.isNotBlank() }, date)
+        if (context.isNotEmpty()) Text(context.joinToString(" · "), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Keep order fixed when marking or undoing a note, so the next control never moves under the user's finger.
+        val groups = groupCoachNotes(note.items, exerciseIds)
+        val items = groups.forWorkout + groups.general + groups.other
+        if (items.isEmpty()) {
+            Text(note.headline.ifBlank { stringResource(R.string.coach_brief_unavailable) }, style = MaterialTheme.typography.bodyLarge)
+        } else Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.fillMaxWidth()) {
+                items.forEachIndexed { position, item ->
+                    if (position > 0) HorizontalDivider(Modifier.padding(horizontal = 14.dp))
+                    val (action, contextText) = coachNoteLines(item.text)
+                    val done = item.index in state.done
+                    val status = stringResource(if (done) R.string.coach_done else R.string.coach_not_done)
+                    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(action, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
+                                color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                            if (contextText.isNotEmpty()) Text(contextText, style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { toggleDone(item.index) },
+                            modifier = Modifier.size(48.dp).semantics { stateDescription = status }) {
+                            Icon(painterResource(R.drawable.ic_note_done),
+                                stringResource(if (done) R.string.coach_mark_not_done else R.string.coach_mark_done),
+                                tint = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
         }
-        IconButton(onClick = toggleDone, modifier = Modifier.size(48.dp)) {
-            Icon(painterResource(R.drawable.ic_note_done), stringResource(if (done) R.string.coach_mark_not_done else R.string.coach_mark_done))
-        }
+        val based = note.basedOn?.let { runCatching { coachDate(LocalDate.parse(it), today) }.getOrNull() }
+        if (based != null) Text(stringResource(R.string.coach_based_on, based),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

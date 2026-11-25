@@ -22,7 +22,6 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                   history: HistoryViewModel, coachNotes: CoachNotesViewModel,
                   checkInRequested: Boolean, checkInOpened: () -> Unit, signedOut: Boolean, settings: @Composable () -> Unit) {
     val coachNotesState by coachNotes.state.collectAsState()
-    var coachExpanded by rememberSaveable(coachNotesState.note?.id) { mutableStateOf(true) }
     val progressState by progress.state.collectAsState()
     val historyState by history.state.collectAsState()
     val workoutState by workout.state.collectAsState()
@@ -60,11 +59,16 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val route = nav.details.lastOrNull()
     val back = { nav = nav.back() ?: nav }
+    val openCoachNotes = { nav = nav.push("coach-notes") }
+    val suggested = (workoutState as? WorkoutUiState.Today)?.suggested
+    val coachWorkoutName = session?.row?.title ?: suggested?.name
+    val coachExerciseIds = session?.exercises?.map { it.row.exerciseId }?.toSet()
+        ?: suggested?.exercises?.map { it.exerciseId }?.toSet().orEmpty()
     BackHandler(enabled = showingLogger || nav.back() != null) {
         if (showingLogger) { focus = focus.copy(focused = false); nav = nav.copy(selected = RootTab.HOME, stacks = nav.stacks + (RootTab.HOME to emptyList())) } else back()
     }
     Scaffold(bottomBar = {
-        if (!showingLogger && !keyboardVisible) NavigationBar {
+        if (!showingLogger && !keyboardVisible && route != "coach-notes") NavigationBar {
             RootTab.entries.forEach { tab -> NavigationBarItem(selected = nav.selected == tab, onClick = {
                 if (tab == nav.selected && tab == RootTab.HOME && workoutState is WorkoutUiState.Preview) workout.closePreview()
                 nav = nav.select(tab)
@@ -74,7 +78,7 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
         }
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
-            if (!showingLogger && route != "settings" && !(nav.selected == RootTab.HOME && route == null && workoutState is WorkoutUiState.Preview)) {
+            if (!showingLogger && route != "settings" && route != "coach-notes" && !(nav.selected == RootTab.HOME && route == null && workoutState is WorkoutUiState.Preview)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     // Home root: the program name shares the top row with Settings.
                     val today = workoutState as? WorkoutUiState.Today
@@ -87,9 +91,11 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
             }
             Box(Modifier.weight(1f)) {
                 if (showingLogger) holder.SaveableStateProvider("workout") {
-                    WorkoutScreen(workout, progressState, coachNotesState, coachExpanded, { coachExpanded = it }, coachNotes::markSeen, coachNotes::toggleDone, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut) { nav = nav.push("settings") }
+                    WorkoutScreen(workout, progressState, coachNotesState, openCoachNotes, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut) { nav = nav.push("settings") }
                 } else if (route == "settings") holder.SaveableStateProvider("settings-${nav.selected}") { settings() }
-                else if (route == "body") holder.SaveableStateProvider("body") {
+                else if (route == "coach-notes") holder.SaveableStateProvider("coach-notes") {
+                    CoachNotesScreen(coachNotesState, coachWorkoutName, coachExerciseIds, coachNotes::markSeen, coachNotes::toggleDone)
+                } else if (route == "body") holder.SaveableStateProvider("body") {
                     BodyScreen(progressState, checkInDialog, { checkInDialog = it }, progress::addCheckIn, progress::deleteCheckIn)
                 } else if (route?.startsWith("exercise:") == true) holder.SaveableStateProvider("${nav.selected}-${nav.details.lastIndex}-$route") {
                     ExerciseHistoryScreen(historyState, progressState, route.removePrefix("exercise:")) { nav = nav.push("workout:$it") }
@@ -120,11 +126,11 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                                     Button(onClick = { focus = focus.copy(focused = true) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(button) }
                                 }
                             }
-                            CoachNotesCard(coachNotesState, session.row.title, session.exercises.map { it.row.exerciseId }.toSet(), coachExpanded, { coachExpanded = it }, coachNotes::markSeen, coachNotes::toggleDone)
+                            CoachNotesCard(coachNotesState, coachExerciseIds, openCoachNotes)
                             AttentionRows(progressState, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn)
                         }
                     } else holder.SaveableStateProvider("workout") {
-                        WorkoutScreen(workout, progressState, coachNotesState, coachExpanded, { coachExpanded = it }, coachNotes::markSeen, coachNotes::toggleDone, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut) { nav = nav.push("settings") }
+                        WorkoutScreen(workout, progressState, coachNotesState, openCoachNotes, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut) { nav = nav.push("settings") }
                     }
                     RootTab.HISTORY -> holder.SaveableStateProvider("history") {
                         HistoryScreen(historyState, { nav = nav.push("workout:$it") }, { nav = nav.push("exercise:$it") })

@@ -1,5 +1,7 @@
 package com.repknot.app
 
+import com.repknot.domain.CoachNoteGroups
+import java.text.BreakIterator
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
@@ -19,3 +21,17 @@ fun kindLabel(kind: String): String = when (kind) {
     "recovery" -> "Recovery"
     else -> "Focus"
 }
+
+/** Emphasize the opening instruction; keep the remaining published text without rewriting it. */
+internal fun coachNoteLines(text: String): Pair<String, String> {
+    val clean = text.trim()
+    val sentences = BreakIterator.getSentenceInstance(Locale.ENGLISH).apply { setText(clean) }
+    val firstLineEnd = clean.indexOf('\n').takeIf { it >= 0 } ?: clean.length
+    val firstSentenceEnd = sentences.next().takeIf { it != BreakIterator.DONE } ?: clean.length
+    val end = minOf(firstLineEnd, firstSentenceEnd)
+    return clean.substring(0, end).trimEnd() to clean.substring(end).trimStart()
+}
+
+/** Do not put a cue for another workout on the current workout’s Home card. */
+internal fun coachHomeCue(groups: CoachNoteGroups): String? =
+    (groups.forWorkout.firstOrNull() ?: groups.general.firstOrNull())?.text?.let { coachNoteLines(it).first }

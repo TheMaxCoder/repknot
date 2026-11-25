@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-11-19
+Updated: 2026-11-25
 
 ## Current state
 
@@ -23,6 +23,10 @@ Updated: 2026-11-19
 - Shared startup, task-sizing, and handoff instructions now live in `AGENTS.md`.
 
 ## Current task
+
+[044 — Coach notes brief](tasks/044-coach-notes-brief.md) is done: compact workout
+card, one cue on Home, full-screen brief and existing checkmarks. Build and synthetic
+emulator checks passed; owner device installation and review pending.
 
 [043 — Home redesign and wavy progress](tasks/043-home-redesign-and-wavy-progress.md) is done:
 compact workout card with Preview | Start, Other workouts sheet with per-workout Preview/Start,

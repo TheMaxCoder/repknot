@@ -49,28 +49,34 @@ private fun AttentionRow(title: String, icon: Int, onClick: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(today: WorkoutUiState.Today, progress: ProgressUiState,
-               coachNotes: CoachNotesUiState, expanded: Boolean, setExpanded: (Boolean) -> Unit, markSeen: () -> Unit, toggleDone: (Int) -> Unit,
+               coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit,
                onPreview: (String) -> Unit, onStart: (String) -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     val workout = today.suggested
     val exercises = workout.exercises.sortedBy { it.position }
-    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.home_next_rotation), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
-                Text(workout.name, style = MaterialTheme.typography.displaySmall)
-                val count = pluralStringResource(R.plurals.preview_exercises, exercises.size, exercises.size)
-                Text(count + (exercises.firstOrNull()?.let { " · ${it.exerciseName}" } ?: ""),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(stringResource(R.string.home_next_rotation), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
+                    Text(workout.name, style = MaterialTheme.typography.titleLarge)
+                    Text(pluralStringResource(R.plurals.preview_exercises, exercises.size, exercises.size),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    TextButton(onClick = { choosing = true }, modifier = Modifier.heightIn(min = 48.dp),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 4.dp)) {
+                        Text(stringResource(R.string.other_workouts), textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                    }
+                }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { onPreview(workout.key) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.home_preview_short)) }
                 Button(onClick = { onStart(workout.key) }, enabled = exercises.isNotEmpty(), modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.home_start)) }
             }
-            TextButton(onClick = { choosing = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.other_workouts)) }
         }
     }
-    CoachNotesCard(coachNotes, workout.name, exercises.map { it.exerciseId }.toSet(), expanded, setExpanded, markSeen, toggleDone)
+    CoachNotesCard(coachNotes, exercises.map { it.exerciseId }.toSet(), openCoachNotes)
     AttentionRows(progress, openProgress, openCheckIn)
     if (choosing) {
         ModalBottomSheet(onDismissRequest = { choosing = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {

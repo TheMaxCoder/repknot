@@ -1,20 +1,19 @@
 <resources>
     <string name="coach_notes">Coach notes</string>
-    <string name="coach_notes_dated">Coach notes · %1$s</string>
-    <string name="coach_new">New</string>
     <string name="coach_expanded">Expanded</string>
     <string name="coach_collapsed">Collapsed</string>
-    <string name="coach_for_count">%1$d for %2$s</string>
-    <string name="coach_for_workout">For %1$s</string>
-    <string name="coach_general">General</string>
-    <string name="coach_other">Other workouts</string>
+    <string name="coach_read_brief">Read full brief</string>
+    <string name="coach_brief_unavailable">No coach notes yet.</string>
+    <string name="coach_brief_all_done">All coach notes done.</string>
+    <string name="coach_brief_no_more_here">No more notes for this workout.</string>
+    <string name="coach_not_done">Not done</string>
+    <plurals name="coach_notes_to_try"><item quantity="one">%d to try</item><item quantity="other">%d to try</item></plurals>
     <string name="coach_based_on">Based on workouts through %1$s</string>
     <string name="coach_progress">Go up</string>
     <string name="coach_hold">Hold</string>
     <string name="coach_technique">Technique</string>
     <string name="coach_recovery">Recovery</string>
     <string name="coach_focus">Focus</string>
-    <plurals name="coach_note_count"><item quantity="one">%d note</item><item quantity="other">%d notes</item></plurals>
     <string name="progress">Progress</string>
     <string name="no_finished_workouts">No finished workouts yet.</string>
     <string name="settings">Settings</string>
@@ -193,8 +192,6 @@
         <item quantity="other">%1$d exercises need a look</item>
     </plurals>
     <string name="coach_done">Done</string>
-    <string name="coach_done_count">%d done</string>
     <string name="coach_mark_done">Mark done</string>
     <string name="coach_mark_not_done">Mark not done</string>
-    <plurals name="coach_all_done"><item quantity="one">All %d done</item><item quantity="other">All %d done</item></plurals>
 </resources>

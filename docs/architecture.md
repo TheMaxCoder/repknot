@@ -47,10 +47,12 @@ cached version with the active program's key, matched by workout key.
 Coach notes (task 034, [ADR 005](decisions/005-coach-notes.md)): coach tools publish
 append-only briefs with `scripts/repknot publish-notes`; each refresh caches only the newest one
 (Room `coach_notes`, replaced wholesale; a fetch failure never blocks uploads). Home shows it in a
-collapsible card under the workout card, expanded by default: items for the suggested workout's
-exercises or the current session's exercises first, then general, then other workouts. The opened
-brief id is device-local (a New badge until opened).
-Task 035: items can be marked done on Home (device-local, per brief; hidden elsewhere); the
+tappable card under the workout card (task 044). Home shows the first unfinished cue for the
+current or suggested workout, falling back to the first unfinished general cue. The full-screen
+brief lists today's items first, then general and other workouts without section headings.
+Opening it records the seen brief ID; checkmark controls retain the existing device-local done
+state and row order. Returning Home reflects the new cue.
+Task 035: completed notes are hidden in the logger and preview; the
 logger shows an exercise's notes under its title, and Up next/preview show a one-line marker.
 
 History is read-only and reactive to session/exercise/set changes, loading consistent
