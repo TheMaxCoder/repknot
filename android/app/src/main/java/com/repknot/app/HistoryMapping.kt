@@ -48,6 +48,12 @@ fun historyDisplay(snapshot: SessionSnapshot): SessionSnapshot =
         sets = snapshot.sets.map { it.copy(notes = null) },
     )
 
+/** Copy the displayed snapshot without marking the session shared for sync. */
+internal fun formatHistoryWorkout(snapshot: SessionSnapshot): String {
+    val visible = historyDisplay(snapshot)
+    return formatSession(visible.copy(row = visible.row.copy(title = historyTitle(visible))))
+}
+
 data class HistoryExercise(val id: String, val name: String, val performedOn: String)
 
 /** A recorded set is shown even when imports lack units or other values. */

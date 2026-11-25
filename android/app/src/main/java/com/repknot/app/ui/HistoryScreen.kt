@@ -1,5 +1,11 @@
 package com.repknot.app.ui
 
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.os.Build
+import android.os.PersistableBundle
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,9 +18,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.repknot.app.*
+import com.repknot.app.R
 import com.repknot.data.SessionSnapshot
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -127,15 +136,39 @@ private fun BroadDipLabel() {
 @Composable
 fun WorkoutHistoryScreen(state: HistoryUiState, id: String, openExercise: (String) -> Unit) {
     ArchiveLayout { ArchiveState(state) {
-        val s = state.sessions.firstOrNull { it.row.id == id }?.let(::historyDisplay)
-        if (s == null) Text("Workout no longer available.") else {
+        val snapshot = state.sessions.firstOrNull { it.row.id == id }
+        if (snapshot == null) Text("Workout no longer available.") else {
+            val s = historyDisplay(snapshot)
             Text(historyTitle(s), style = MaterialTheme.typography.headlineMedium)
             Text(listOfNotNull(s.row.performedOn, historyStatus(s), if (s.row.light) "Light day" else null, duration(s)).joinToString(" · "))
+            CopyWorkoutButton(snapshot)
             if (s.row.id in state.dipSessionIds) BroadDipLabel()
             s.row.notes?.takeIf { it.isNotBlank() }?.let { Text("Notes: $it") }
             ExerciseRecords(s, openExercise = openExercise)
         }
     } }
+}
+
+@Composable
+private fun CopyWorkoutButton(workout: SessionSnapshot) {
+    val context = LocalContext.current
+    val label = stringResource(R.string.clipboard_workout)
+    val copied = stringResource(R.string.workout_copied)
+    OutlinedButton(onClick = {
+        val clip = ClipData.newPlainText(label, formatHistoryWorkout(workout))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Keep workout data and notes out of Android's clipboard preview.
+            clip.description.extras = PersistableBundle().apply {
+                putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+            }
+        }
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+        }
+    }) {
+        Text(stringResource(R.string.copy_workout))
+    }
 }
 
 @Composable

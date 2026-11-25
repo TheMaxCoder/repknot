@@ -25,6 +25,37 @@ class HistoryMappingTest {
         assertEquals(imported.copy(row = row.copy(source = null)), historyDisplay(imported.copy(row = row.copy(source = null))))
     }
 
+    @Test fun copyWorkoutFormatsOnlyItsDisplayedRecords() {
+        val loaded = SessionExerciseRow("loaded", "w", 0, "curl", "Curl", notes = "Exercise note")
+        val timed = SessionExerciseRow("timed", "w", 1, "hold", "Hold")
+        val workout = snapshot("w", number = 4, exercises = listOf(timed, loaded), sets = listOf(
+            SetRow("second", "w", "loaded", 1, 3.5, null, 4.5),
+            SetRow("hold", "w", "timed", 0, null, "bodyweight", null, durationS = 25),
+            SetRow("first", "w", "loaded", 0, 2.5, "kg", 6.0, rir = 0, notes = "Set note"),
+        ))
+        val phone = workout.copy(row = workout.row.copy(title = "Upper", notes = "Session note", source = "android"))
+        assertEquals("""
+            Workout #4 · Thu 2026-01-01 · Upper
+            ref: w
+            Curl — Exercise note
+              1. 2.5 kg × 6 · RIR 0 — Set note
+              2. 3.5 (unit unknown) × 4.5
+            Hold
+              1. bodyweight × 25 s
+            Session notes: Session note
+        """.trimIndent(), formatHistoryWorkout(phone))
+        val imported = phone.copy(row = phone.row.copy(title = "2026-01-01 - Upper", source = "import"))
+        assertEquals("""
+            Workout #4 · Thu 2026-01-01 · Upper
+            ref: w
+            Curl
+              1. 2.5 kg × 6 · RIR 0
+              2. 3.5 (unit unknown) × 4.5
+            Hold
+              1. bodyweight × 25 s
+        """.trimIndent(), formatHistoryWorkout(imported))
+    }
+
     @Test fun compactExerciseHistoryOmitsNotesAndRetainsPerformance() {
         val row = SessionRow("workout", "2026-10-30", "Verbose session title", "SESSION NOTE", "pushed", 0, 0, 1, null, 1, null, light = true)
         val exercise = SessionExerciseRow("e", "workout", 0, "curl", "Curl", notes = "EXERCISE NOTE")

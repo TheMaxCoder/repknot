@@ -304,19 +304,23 @@ private fun number(value: Double): String = if (value % 1.0 == 0.0) value.toLong
 
 /** One set as shared text: `25 kg × 10`, `9p × 12`, `bodyweight × 5.5`, `60 s`. */
 internal fun formatSet(set: SetRow): String {
-    val load = when (set.unit) {
-        null -> null
-        "bodyweight" -> "bodyweight"
-        "plates" -> set.load?.let { "${number(it)}p" }
-        else -> set.load?.let { "${number(it)} ${set.unit}" }
+    val unit = set.unit?.takeIf { it.isNotBlank() }
+    val recordedLoad = set.load
+    val load = when {
+        recordedLoad != null && unit == "plates" -> "${number(recordedLoad)}p"
+        recordedLoad != null -> "${number(recordedLoad)} ${unit ?: "(unit unknown)"}"
+        unit == "bodyweight" -> "bodyweight"
+        unit != null -> "Load — $unit"
+        else -> null
     }
     val amount = listOfNotNull(set.reps?.let(::number), set.durationS?.let { "$it s" }).joinToString(" · ")
-    return listOfNotNull(load, amount.ifEmpty { null }).joinToString(" × ")
+    return listOfNotNull(load, amount.ifEmpty { null }).joinToString(" × ").ifEmpty { "Missing values" }
 }
 
 internal fun formatSession(snapshot: SessionSnapshot): String {
     val row = snapshot.row
-    val date = LocalDate.parse(row.performedOn).format(DateTimeFormatter.ofPattern("EEE yyyy-MM-dd", Locale.ENGLISH))
+    val date = runCatching { LocalDate.parse(row.performedOn).format(DateTimeFormatter.ofPattern("EEE yyyy-MM-dd", Locale.ENGLISH)) }
+        .getOrDefault(row.performedOn)
     val setsByExercise = snapshot.sets.groupBy { it.sessionExerciseId }
     return buildString {
         append("Workout"); row.number?.let { append(" #$it") }; append(" · $date · ${row.title}\nref: ${row.id}")

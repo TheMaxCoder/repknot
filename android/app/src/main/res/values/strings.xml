@@ -154,6 +154,8 @@
     <string name="share">Share</string>
     <string name="copy">Copy</string>
     <string name="clipboard_workout">Workout</string>
+    <string name="copy_workout">Copy workout</string>
+    <string name="workout_copied">Workout copied</string>
     <string name="error_sync_action">Action failed. Check your connection and try again; local changes are retained.</string>
     <string name="previous_exercise">Previous</string>
     <string name="next_exercise">Next</string>
