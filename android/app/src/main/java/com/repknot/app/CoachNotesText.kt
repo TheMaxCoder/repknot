@@ -1,6 +1,7 @@
 package com.repknot.app
 
 import com.repknot.domain.CoachNoteGroups
+import com.repknot.domain.CoachNoteItem
 import java.text.BreakIterator
 import java.time.LocalDate
 import java.time.OffsetDateTime
@@ -33,5 +34,20 @@ internal fun coachNoteLines(text: String): Pair<String, String> {
 }
 
 /** Do not put a cue for another workout on the current workout’s Home card. */
+internal fun coachHomeCueItem(groups: CoachNoteGroups): CoachNoteItem? =
+    groups.forWorkout.firstOrNull() ?: groups.general.firstOrNull()
+
 internal fun coachHomeCue(groups: CoachNoteGroups): String? =
-    (groups.forWorkout.firstOrNull() ?: groups.general.firstOrNull())?.text?.let { coachNoteLines(it).first }
+    coachHomeCueItem(groups)?.text?.let { coachNoteLines(it).first }
+
+internal fun coachCueExercise(item: CoachNoteItem, names: Map<String, String>): String? =
+    item.exerciseId?.let { names[it] }
+
+internal fun briefHeadline(note: CoachNoteUi): String? {
+    if (note.items.isEmpty() || note.headline.isBlank()) return null
+    fun normalized(text: String) = text.trim().trimEnd('.', '!').trimEnd()
+    val headline = normalized(note.headline)
+    return note.headline.takeUnless {
+        note.items.any { item -> normalized(coachNoteLines(item.text).first).equals(headline, ignoreCase = true) }
+    }
+}

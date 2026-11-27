@@ -30,12 +30,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private fun month(date: String): String = runCatching { LocalDate.parse(date).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)) }.getOrDefault(date)
-private fun duration(s: SessionSnapshot): String? {
-    val start = s.row.startedAt ?: return null
-    val end = s.row.finishedAt ?: return null
-    if (end < start) return null
-    return "${(end - start) / 60000} min"
-}
 @Composable
 private fun ArchiveLayout(content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

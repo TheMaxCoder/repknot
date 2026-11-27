@@ -8,6 +8,13 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+internal fun duration(s: SessionSnapshot): String? {
+    val start = s.row.startedAt ?: return null
+    val end = s.row.finishedAt ?: return null
+    if (end < start) return null
+    return "${(end - start) / 60000} min"
+}
+
 private val completedStatuses = setOf("finished", "pushed", "conflict", "conflict_deleted")
 
 val historyOrder: Comparator<SessionSnapshot> = compareByDescending<SessionSnapshot> { it.row.performedOn }

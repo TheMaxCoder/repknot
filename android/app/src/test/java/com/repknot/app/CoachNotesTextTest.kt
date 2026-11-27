@@ -37,6 +37,22 @@ class CoachNotesTextTest {
         assertEquals("General cue", coachHomeCue(groupCoachNotes(notes, today, setOf(2, 3))))
         assertNull(coachHomeCue(groupCoachNotes(notes, today, setOf(1, 2, 3))))
     }
+    @Test fun exerciseNameRequiresKnownId() {
+        val item = CoachNoteItem("focus", "Cue", "row", 0)
+        assertEquals("Row", coachCueExercise(item, mapOf("row" to "Row")))
+        assertNull(coachCueExercise(item.copy(exerciseId = null), mapOf("row" to "Row")))
+        assertNull(coachCueExercise(item, emptyMap()))
+    }
+
+    @Test fun headlineOnlyShowsWhenDistinctAndItemsExist() {
+        val item = CoachNoteItem("focus", "Keep steady. More context.", null, 0)
+        val note = CoachNoteUi("id", "date", null, "A different headline", listOf(item))
+        assertEquals("A different headline", briefHeadline(note))
+        assertNull(briefHeadline(note.copy(headline = "  ")))
+        assertNull(briefHeadline(note.copy(headline = "  KEEP STEADY!  ")))
+        assertNull(briefHeadline(note.copy(items = emptyList())))
+    }
+
     @Test fun labels() {
         assertEquals(listOf("Go up", "Hold", "Technique", "Recovery", "Focus", "Focus"),
             listOf("progress", "hold", "technique", "recovery", "focus", "other").map(::kindLabel))

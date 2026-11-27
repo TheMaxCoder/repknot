@@ -32,6 +32,18 @@ class SessionShareTest {
         """.trimIndent(), formatSession(SessionSnapshot(session, exercises, sets)))
     }
 
+    @Test fun headerIncludesLightAndValidDuration() {
+        fun header(light: Boolean, start: Long?, end: Long?) = formatSession(
+            SessionSnapshot(session.copy(light = light, startedAt = start, finishedAt = end), emptyList(), emptyList())
+        ).lineSequence().first()
+        val base = "Workout #42 · Sat 2026-10-31 · Push 1"
+        assertEquals("$base · Light day · 2 min", header(true, 1000, 121000))
+        assertEquals("$base · Light day", header(true, null, null))
+        assertEquals("$base · 2 min", header(false, 1000, 121000))
+        assertEquals(base, header(false, null, null))
+        assertEquals(base, header(false, 2000, 1000))
+    }
+
     @Test fun setsShowPlatesHalfLoadsAndDurations() {
         assertEquals("9p × 12", formatSet(SetRow("s", "r", "e", 0, 9.0, "plates", 12.0)))
         assertEquals("22.5 lb × 8", formatSet(SetRow("s", "r", "e", 0, 22.5, "lb", 8.0)))

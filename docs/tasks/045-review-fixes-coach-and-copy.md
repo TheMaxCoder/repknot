@@ -1,6 +1,6 @@
 # 045 — Review fixes: coach cue context, brief headline, copied workout header
 
-Status: ready · starting commit `54527fa`
+Status: in progress · starting commit `54527fa`
 
 Source: independent review of the commits up to `54527fa` (findings P2, P2, P3). Owner
 agreed to fix all three before pushing.
@@ -49,13 +49,22 @@ Out of scope (do not modify): domain `CoachNotes.kt` grouping, the stored note f
    `SessionShareTest` expectation only if its fixture is light or has timestamps; record any change.
 5. `scripts/check --offline` must pass. Commit (one commit for 1+2, one for 3 is fine).
 
+## Progress
+- Implemented scoped exercise labels, distinct full-brief headlines, and shared History/copy
+  duration formatting; added the specified JVM cases. Existing `SessionShareTest` expected text
+  was unchanged: its fixture has neither light day nor timestamps.
+
 ## Verification
-- Worker: `scripts/check --offline`; `git diff --check`.
-- Lead: emulator (test2 synthetic data) visual check of the Home cue and brief with a
+- `scripts/check --offline` — passed (debug build, lint and available unit tests).
+- `git diff --check` — passed.
+- Pending lead: emulator (test2 synthetic data) visual check of the Home cue and brief with a
   scoped note and a distinct headline; paste of a copied light workout.
 
 ## Decisions and discoveries
-(worker fills in)
+- The existing History duration rule is shared unchanged. Headline comparisons trim whitespace
+  and trailing periods/exclamation marks and ignore case.
 
 ## Handoff
-(worker fills in)
+- Implementation and automated checks are complete; next, lead performs the synthetic emulator
+  visual and copy/paste checks above, then marks the task done. No known blockers or unfinished
+  code changes.

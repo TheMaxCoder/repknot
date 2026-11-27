@@ -20,7 +20,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.repknot.app.CoachNotesUiState
 import com.repknot.app.R
-import com.repknot.app.coachHomeCue
+import com.repknot.app.coachHomeCueItem
+import com.repknot.app.coachCueExercise
+import com.repknot.app.briefHeadline
 import com.repknot.app.coachDate
 import com.repknot.app.coachNoteDate
 import com.repknot.app.coachNoteLines
@@ -32,7 +34,7 @@ import java.time.ZoneId
 fun CoachNotesCard(state: CoachNotesUiState, exerciseIds: Set<String>, open: () -> Unit) {
     val note = state.note ?: return
     val groups = groupCoachNotes(note.items, exerciseIds, state.done)
-    val cue = coachHomeCue(groups)
+    val cue = coachHomeCueItem(groups)
     val remaining = note.items.size - groups.done.size
     Surface(
         onClick = open, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer,
@@ -44,8 +46,14 @@ fun CoachNotesCard(state: CoachNotesUiState, exerciseIds: Set<String>, open: () 
                 if (remaining > 0) Text(pluralStringResource(R.plurals.coach_notes_to_try, remaining, remaining),
                     style = MaterialTheme.typography.labelMedium)
             }
+            cue?.let { item ->
+                coachCueExercise(item, state.exerciseNames)?.let { name ->
+                    Text(name, style = MaterialTheme.typography.labelMedium,
+                        color = LocalContentColor.current.copy(alpha = .8f))
+                }
+            }
             Text(
-                cue ?: when {
+                cue?.let { coachNoteLines(it.text).first } ?: when {
                     note.items.isEmpty() -> note.headline.ifBlank { stringResource(R.string.coach_read_brief) }
                     remaining == 0 -> stringResource(R.string.coach_brief_all_done)
                     else -> stringResource(R.string.coach_brief_no_more_here)
@@ -76,6 +84,7 @@ fun CoachNotesScreen(state: CoachNotesUiState, workoutName: String?, exerciseIds
         val context = listOfNotNull(workoutName?.takeIf { it.isNotBlank() }, date)
         if (context.isNotEmpty()) Text(context.joinToString(" · "), style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+        briefHeadline(note)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         val groups = groupCoachNotes(note.items, exerciseIds, state.done)
         val active = groups.forWorkout + groups.general + groups.other
         val items = active + groups.done
@@ -97,6 +106,10 @@ fun CoachNotesScreen(state: CoachNotesUiState, workoutName: String?, exerciseIds
                         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                coachCueExercise(item, state.exerciseNames)?.let { name ->
+                                    Text(name, style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
                                 Text(action, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
                                     color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                                 if (contextText.isNotEmpty()) Text(contextText, style = MaterialTheme.typography.bodyMedium,

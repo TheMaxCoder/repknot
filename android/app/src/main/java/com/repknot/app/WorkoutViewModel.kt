@@ -323,7 +323,10 @@ internal fun formatSession(snapshot: SessionSnapshot): String {
         .getOrDefault(row.performedOn)
     val setsByExercise = snapshot.sets.groupBy { it.sessionExerciseId }
     return buildString {
-        append("Workout"); row.number?.let { append(" #$it") }; append(" · $date · ${row.title}\nref: ${row.id}")
+        append("Workout"); row.number?.let { append(" #$it") }; append(" · $date · ${row.title}")
+        if (row.light) append(" · Light day")
+        duration(snapshot)?.let { append(" · $it") }
+        append("\nref: ${row.id}")
         snapshot.exercises.sortedBy { it.position }.forEach { exercise ->
             append("\n${exercise.exerciseName}")
             exercise.notes?.let { append(" — $it") }
