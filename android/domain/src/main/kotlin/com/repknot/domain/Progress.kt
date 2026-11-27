@@ -95,6 +95,13 @@ private fun best(x: Exposure, earlier: List<Exposure>, p: Prescription?): Progre
     return null
 }
 
+private fun recent(normal: List<Exposure>, index: Int): List<Exposure> {
+    var start = index
+    while (start > 0 && ChronoUnit.DAYS.between(normal[start - 1].date, normal[start].date) < 14 &&
+        ChronoUnit.DAYS.between(normal[start - 1].date, normal[index].date) <= 42) start--
+    return normal.subList(start, index)
+}
+
 fun progress(history: List<PastSession>, prescriptions: List<Prescription>, today: LocalDate): List<ExerciseProgress> {
     val ids = ordered(history).flatMap { it.exercises }.map { it.exerciseId }.distinct()
     return ids.mapNotNull { id ->
@@ -102,15 +109,19 @@ fun progress(history: List<PastSession>, prescriptions: List<Prescription>, toda
         if (all.isEmpty()) return@mapNotNull null
         val normal = all.filterNot { it.light }
         val p = prescriptionFor(id, prescriptions)
-        val bests = normal.mapIndexedNotNull { i, e -> best(e, normal.take(i), p)?.let { i to it } }
+        val bests = normal.mapIndexedNotNull { i, e -> best(e, recent(normal, i), p)?.let { i to it } }
         val latestBest = bests.lastOrNull()
         val gap = (max(1, normal.size - 2) until normal.size).map { i ->
             ChronoUnit.DAYS.between(normal[i - 1].date, normal[i].date)
         }.lastOrNull { it >= 14 }
         val a = normal.getOrNull(normal.size - 2)
         val b = normal.lastOrNull()
-        val before = normal.dropLast(minOf(2, normal.size))
-        val top = before.takeLast(3).mapNotNull { it.topLoad }.maxOrNull()
+        val before = if (b == null) emptyList() else recent(normal, normal.lastIndex).dropLast(1)
+        val loads = before.takeLast(3).mapNotNull { it.topLoad }.sorted()
+        val usual = loads.getOrNull((loads.size - 1) / 2)
+        val lastThree = normal.takeLast(3)
+        val newNormal = lastThree.size == 3 && lastThree[0].topLoad != null &&
+            lastThree.all { it.topLoad == lastThree[0].topLoad }
         val base = if (a != null && b != null && a.topLoad == b.topLoad)
             before.filter { it.topLoad == a.topLoad && compare(a, it) != Comparison.NOT_COMPARABLE &&
                 compare(b, it) != Comparison.NOT_COMPARABLE }.takeLast(3) else emptyList()
@@ -118,8 +129,9 @@ fun progress(history: List<PastSession>, prescriptions: List<Prescription>, toda
         val result = when {
             gap != null -> ProgressStatus.NOT_ENOUGH_DATA to ProgressReason.BackAfterGap(gap)
             normal.size < 3 -> ProgressStatus.NOT_ENOUGH_DATA to ProgressReason.FewSessions(normal.size)
-            top != null && a!!.topLoad != null && b!!.topLoad != null && a.topLoad!! < top && b.topLoad!! < top ->
-                ProgressStatus.POSSIBLE_DECLINE to ProgressReason.LoadDown(top, b.topLoad!!, b.unit)
+            usual != null && a!!.topLoad != null && b!!.topLoad != null && a.topLoad!! < usual &&
+                b.topLoad!! < usual && !newNormal ->
+                ProgressStatus.POSSIBLE_DECLINE to ProgressReason.LoadDown(usual, b.topLoad!!, b.unit)
             base.size >= 2 && base.count { compare(a!!, it) == Comparison.WORSE } >= k &&
                 base.count { compare(b!!, it) == Comparison.WORSE } >= k ->
                 ProgressStatus.POSSIBLE_DECLINE to ProgressReason.BelowUsual(b!!.topLoad, b.unit)

@@ -69,6 +69,44 @@ class ProgressTest {
         assertEquals(ProgressStatus.MAINTAINING, oldBest.status)
     }
 
+    @Test fun recentUsualLoadAndNewNormal() {
+        fun result(vararg loads: Double): ExerciseProgress {
+            val history = loads.mapIndexed { i, load -> session(i * 7, listOf(set(load = load))) }
+            return progress(history, emptyList(), day.plusDays((loads.lastIndex * 7).toLong())).single()
+        }
+        assertNotEquals(ProgressStatus.POSSIBLE_DECLINE, result(50.0, 60.0, 50.0, 50.0, 50.0, 50.0).status)
+        val decline = result(60.0, 60.0, 60.0, 50.0, 50.0)
+        assertEquals(ProgressStatus.POSSIBLE_DECLINE, decline.status)
+        assertEquals(ProgressReason.LoadDown(60.0, 50.0, LoadUnit.KG), decline.reason)
+        assertNotEquals(ProgressStatus.POSSIBLE_DECLINE, result(60.0, 60.0, 60.0, 50.0, 50.0, 50.0).status)
+        assertEquals(ProgressReason.LoadDown(60.0, 55.0, LoadUnit.KG),
+            result(60.0, 60.0, 50.0, 55.0, 55.0).reason)
+    }
+
+    @Test fun recentWindowAndGapResetBestsAndUsual() {
+        fun result(days: List<Int>, loads: List<Double>): ExerciseProgress {
+            val history = days.zip(loads).map { (n, load) -> session(n, listOf(set(load = load))) }
+            return progress(history, emptyList(), day.plusDays(days.last().toLong())).single()
+        }
+        val window = result(listOf(0, 13, 26, 39, 52), listOf(70.0, 60.0, 60.0, 60.0, 65.0))
+        assertEquals(ProgressStatus.IMPROVING, window.status)
+        assertEquals(ProgressReason.MovedUp(65.0, LoadUnit.KG, day.plusDays(52)), window.reason)
+        val gap = result(listOf(0, 20, 27, 34, 41), listOf(70.0, 60.0, 60.0, 60.0, 65.0))
+        assertEquals(ProgressStatus.IMPROVING, gap.status)
+        assertEquals(ProgressReason.MovedUp(65.0, LoadUnit.KG, day.plusDays(41)), gap.reason)
+        val decline = result(listOf(0, 10, 20, 30, 40, 50, 60),
+            listOf(80.0, 50.0, 50.0, 50.0, 60.0, 45.0, 45.0))
+        assertEquals(ProgressStatus.POSSIBLE_DECLINE, decline.status)
+        assertEquals(ProgressReason.LoadDown(50.0, 45.0, LoadUnit.KG), decline.reason)
+    }
+
+    @Test fun belowUsualExcludesOldComparableSessions() {
+        val history = listOf(session(0), session(10), session(20, listOf(set(load = 25.0))),
+            session(30, listOf(set(load = 25.0))), session(40, listOf(set(8.0))), session(50, listOf(set(8.0))))
+        val result = progress(history, emptyList(), day.plusDays(50)).single()
+        assertFalse(result.reason is ProgressReason.BelowUsual)
+    }
+
     @Test fun readinessAndTarget() {
         val history = listOf(session(0, listOf(set(load = 25.0))), session(1), session(2))
         assertEquals(2, progress(history, listOf(p()), day.plusDays(3)).single().readyStreak)

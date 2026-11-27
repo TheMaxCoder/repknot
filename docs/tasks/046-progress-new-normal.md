@@ -1,6 +1,6 @@
 # 046 — Progress: judge against the new normal, not old loads
 
-Status: ready · starting commit `54527fa`
+Status: in progress · starting commit `718d1ac` (task was drafted against `54527fa`)
 
 ## Problem
 "Needs a look" (`POSSIBLE_DECLINE` / `LoadDown`) compares the last two sessions with the
@@ -63,8 +63,19 @@ Modify only `Progress.kt` (the `progress()` function and private helpers it need
 - Lead: re-run the local simulation against the real history (outside the repo) and confirm
   the one-off-heavy flag clears; emulator glance at Progress on test2.
 
+## Plan and progress
+- Implemented R1–R5 in the domain and added synthetic acceptance tests; existing assertions remain unchanged.
+- Worker checks passed. Lead verification remains pending.
+
 ## Decisions and discoveries
-(worker fills in)
+- The recent window is calculated separately for each exposure; light exposures do not break a run.
+- No existing test assertions required changes.
+
+## Verification results
+- `cd android && ./gradlew :domain:test --offline` — passed.
+- `scripts/check --offline` — passed (debug build, lint and available unit tests).
+- Lead real-history simulation and synthetic emulator glance — not run by worker.
 
 ## Handoff
-(worker fills in)
+- Lead: review the changes, rerun the local real-history simulation outside the repo, and glance at Progress on test2. Mark done after those checks.
+- No unresolved implementation questions or unfinished code changes.
