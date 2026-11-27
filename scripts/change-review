@@ -1,0 +1,122 @@
+#!/usr/bin/env -S python3 -I
+"""Pre-push change review: what did this batch of commits break or lose? (ADR 008)
+
+Usage: scripts/change-review [base-rev]
+
+A model that wrote none of the code reads the commits that are not on the remote yet
+(default range: origin/main..HEAD) in a clean temporary checkout with read-only tools, and
+reports regressions: behavior, information or flags the user had before and no longer has,
+plus plans that look wrong. The report lands in docs/reviews/push/YYYY-MM-DD-<head>.md for
+the lead to triage before asking to push; nothing is committed here.
+Env: CHANGE_REVIEW_MODEL (default openai-codex/gpt-6.1-sol), CHANGE_REVIEW_THINKING (high).
+"""
+import datetime, glob, os, subprocess, sys, tempfile
+
+MODEL = os.environ.get("CHANGE_REVIEW_MODEL", "openai-codex/gpt-6.1-sol")
+THINKING = os.environ.get("CHANGE_REVIEW_THINKING", "high")
+TIMEOUT = 3600
+MAX_DIFF = 200_000
+ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
+REPORTS = os.path.join(ROOT, "docs", "reviews", "push")
+
+SYSTEM = """You review a batch of commits before they are pushed. You did not write them and
+have no history with the project. The project is Repknot, a native Kotlin/Compose workout
+logger with a Supabase backend, built by one owner with AI coding agents.
+
+Your working directory is a clean checkout of the repository at the newest commit. You can
+read, grep, find and ls; you cannot run commands or change files. Read AGENTS.md, then the
+attached commits and the task files they touch (docs/tasks/), then whatever code you need.
+For every changed screen, formatter or rule, compare the old behavior (the diff's removed
+lines, git history in the attachment) with the new one.
+
+Look only for problems this batch introduces or makes worse:
+- regressions: something the user could see, do or rely on before that is now missing,
+  hidden, wrong or ambiguous (a label, a flag, a headline, a value, a status, an action);
+- a plan or spec that itself looks wrong: the code follows the task file, but the result
+  loses context or contradicts what the task says the owner wanted;
+- correctness bugs: wrong conditions, unhandled states, crashes, lifecycle or threading races;
+- data, sync or upload behavior that can lose, duplicate or strand records;
+- new behavior with no test where a wrong answer would mislead the user.
+
+Skip style, naming, formatting, refactoring ideas and anything a linter would catch. Do not
+praise. Every finding needs a concrete scenario: the input or state, and what the user sees
+before vs after. Only report what you checked in the files; say how sure you are. At most 5
+findings, most important first; "None." is a good answer when nothing is wrong. If a previous
+report is attached, do not repeat its dismissed findings.
+The repository is public: never quote personal data; describe instead.
+
+Answer in Markdown, exactly this shape:
+## Summary
+One or two sentences.
+## Findings
+### 1. <short title>
+- Where: path:line (one or more)
+- Scenario: input/state → what the user saw before → what they see now
+- Suggestion: the smallest fix
+- Confidence: high | medium | low
+(If nothing is worth reporting, write "None." under Findings.)
+"""
+
+
+def git(*args, cwd=ROOT):
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+
+def previous_report():
+    files = sorted(glob.glob(os.path.join(REPORTS, "*.md")), key=os.path.getmtime)
+    return files[-1] if files else None
+
+
+def main(argv):
+    if argv and argv[0] in ("-h", "--help"):
+        print(__doc__); return 0
+    base = git("rev-parse", "--verify", (argv[0] if argv else "origin/main") + "^{commit}").strip()
+    head = git("rev-parse", "HEAD").strip()
+    commits = git("rev-list", "--count", f"{base}..{head}").strip()
+    if commits == "0":
+        print("change-review: nothing to review"); return 0
+    today = datetime.date.today().isoformat()
+    out = os.path.join(REPORTS, f"{today}-{head[:7]}.md")
+    if os.path.exists(out):
+        print(f"change-review: {os.path.relpath(out, ROOT)} already exists", file=sys.stderr); return 1
+    previous = previous_report()
+
+    with tempfile.TemporaryDirectory() as tmp:
+        checkout = os.path.join(tmp, "repo")
+        git("worktree", "add", "--detach", "--quiet", checkout, head)
+        try:
+            context = os.path.join(tmp, "range.md")
+            log = git("log", "--reverse", "--format=### %h %s%n%n%b", "--stat", f"{base}..{head}")
+            diff = git("diff", "--no-color", "-U8", f"{base}..{head}")
+            if len(diff) > MAX_DIFF:
+                diff = diff[:MAX_DIFF] + "\n[diff truncated; read the files in the checkout]\n"
+            with open(context, "w", encoding="utf-8") as f:
+                f.write(f"# Commits {base[:7]}..{head[:7]} ({commits})\n\n{log}\n# Combined diff\n\n```diff\n{diff}```\n")
+                if previous:
+                    f.write(f"\n# Previous report ({os.path.basename(previous)})\n\n" + open(previous, encoding="utf-8").read())
+            print(f"change-review: {commits} commit(s) {base[:7]}..{head[:7]}, reviewer {MODEL} ({THINKING})", file=sys.stderr)
+            cmd = ["pi", "-p", "--no-session", "--tools", "read,grep,find,ls", "--no-extensions", "--no-skills",
+                   "--no-context-files", "--no-mcp", "--no-prompt-templates", "-na",
+                   "--model", MODEL, "--thinking", THINKING, "--system-prompt", SYSTEM,
+                   f"@{context}", "Review the attached commits for regressions before they are pushed."]
+            try:
+                r = subprocess.run(cmd, cwd=checkout, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT)
+            except subprocess.TimeoutExpired:
+                print("change-review: reviewer timed out", file=sys.stderr); return 1
+        finally:
+            git("worktree", "remove", "--force", checkout)
+
+    answer = r.stdout.strip()
+    if r.returncode != 0 or "## Findings" not in answer:
+        print(f"change-review: no usable report (exit {r.returncode}): {(r.stderr.strip() or answer)[-500:]}", file=sys.stderr)
+        return 1
+    os.makedirs(REPORTS, exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(f"# Change review {today}\n\nRange: `{base[:7]}..{head[:7]}` ({commits} commits) · Reviewer: {MODEL} ({THINKING})\n\n"
+                f"{answer}\n\n## Triage\n\nPending: the lead marks each finding fixed (commit), task (link) or dismissed (reason).\n")
+    print(f"change-review: wrote {os.path.relpath(out, ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

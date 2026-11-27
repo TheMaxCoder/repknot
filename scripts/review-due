@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Say which reviews are due (ADR 008). Prints nothing when none are; never fails.
+#   - change review: commits not on the remote whose non-doc changes no change review covered
+#   - weekly review (ADR 007): newest docs/reviews/ report older than 7 days
+# Usage: scripts/review-due [remote]   (default origin)
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)" || exit 0
+remote="${1:-origin}"
+
+unreviewed_code() {  # changed non-doc files not covered by the newest change review
+  local reviewed
+  reviewed="$(ls -t docs/reviews/push/*.md 2>/dev/null | head -1 | xargs -r sed -n 's/^Range: `[0-9a-f]*\.\.\([0-9a-f]*\)`.*/\1/p')"
+  local base="$remote/main"
+  if [ -n "$reviewed" ] && git merge-base --is-ancestor "$reviewed" HEAD 2>/dev/null \
+     && git merge-base --is-ancestor "$base" "$reviewed" 2>/dev/null; then base="$reviewed"; fi
+  git diff --name-only "$base" HEAD -- . ':!docs' 2>/dev/null
+}
+
+ahead="$(git rev-list --count "$remote/main..HEAD" 2>/dev/null || echo 0)"
+if [ "$ahead" != 0 ] && [ -n "$(unreviewed_code)" ]; then
+  echo "review-due: $ahead commit(s) ahead of $remote/main include code no change review has seen;" \
+       "run scripts/change-review before asking to push"
+fi
+
+last="$(ls docs/reviews/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*.md 2>/dev/null | sort | tail -1)"
+if [ -n "$last" ]; then
+  days=$(( ($(date +%s) - $(date -d "$(basename "$last" .md | cut -c1-10)" +%s)) / 86400 ))
+  [ "$days" -gt 7 ] && echo "review-due: weekly review last ran $days days ago ($(basename "$last")); run scripts/weekly-review"
+else
+  echo "review-due: no weekly review yet; run scripts/weekly-review"
+fi
+exit 0

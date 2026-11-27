@@ -4,7 +4,8 @@ Native Kotlin/Compose workout logger. Read `Repknot-PRD.md` for product scope,
 `docs/architecture.md` for boundaries, and `README.md` for setup.
 
 ## Start and resume
-- Read `docs/status.md` on entry. Follow the user's current request first.
+- Read `docs/status.md` on entry and run `scripts/review-due`; mention anything it reports.
+  Follow the user's current request first.
 - For “continue,” resume its linked current task; otherwise take the next ready
   item within the agreed scope. Backlog ideas are not blanket authorization.
 - Read the relevant task, architecture notes, and linked decisions, then inspect
@@ -61,6 +62,9 @@ commit (not push) on `main`.
   deviations from an ADR or the task plan, and guesses about requirements.
 - Record the task's starting commit in its file so the reviewer can diff the range.
   The final report lists commits, verification, open concerns, and the next action.
+- Before asking the owner to push, run `scripts/change-review` on the unpushed commits, triage
+  every finding in its report (fixed, task, dismissed with reason) and commit the report
+  ([ADR 008](docs/decisions/008-pre-push-change-review.md)).
 - Reviewers re-run checks rather than trusting reports, and verify claims against the diff.
 - Never print credential values (from `.env` or elsewhere) in output, logs, or commits.
 - No AI or tool attribution anywhere: no `Co-Authored-By:` trailers, "Generated with …"
@@ -120,6 +124,9 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 - `scripts/privacy-check --staged|--revs <range>|--history` — the pattern check by hand.
 - `scripts/push-gate --revs <range>` — the full pre-push gate without pushing, e.g.
   `--revs HEAD --not --remotes` before a first publish.
+- `scripts/change-review [base]` — pre-push regression review of `origin/main..HEAD` by another
+  model into `docs/reviews/push/`; the lead triages before asking to push (ADR 008).
+- `scripts/review-due` — says whether a change review or the weekly review is due (advisory).
 - `scripts/weekly-review` — weekly fresh-eyes review by another model into `docs/reviews/`;
   the lead triages each finding there ([ADR 007](docs/decisions/007-weekly-fresh-eyes-review.md)).
 
@@ -141,4 +148,5 @@ Early security is intentionally lightweight for synthetic development. Record te
 relaxations and revisit them before real health data. Run relevant checks, inspect the
 diff, and report limitations. Tests and check scripts may evolve; don't weaken them to
 hide failures. No mandatory CI or approval for every plan. The privacy gates above are the
-one deliberate blocking guard (task 036); add no other command-blocking hooks.
+one deliberate blocking guard (task 036); add no other command-blocking hooks (the pre-push
+review reminder only prints).

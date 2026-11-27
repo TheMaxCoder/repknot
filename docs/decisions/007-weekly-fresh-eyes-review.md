@@ -1,6 +1,6 @@
 # ADR 007 — Weekly fresh-eyes review
 
-Status: accepted · 2026-11-18
+Status: accepted · 2026-11-18 · per-push regression reviews added by [ADR 008](008-pre-push-change-review.md)
 
 ## Context
 Every change is checked (`scripts/check`, device tests) and pushes pass the privacy gate (036),
