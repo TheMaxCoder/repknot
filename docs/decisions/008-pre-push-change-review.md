@@ -19,8 +19,8 @@ All three were visible by reading the code with "what did the user have before?"
   regressions, wrong-spec results or correctness bugs, each with a before/after scenario.
   Reports go to `docs/reviews/push/`; the lead triages each finding (fixed, task, dismissed)
   in the same session and commits the report with the triage.
-- `scripts/review-due` says when a change review (unpushed code not covered by the newest
-  report) or the weekly review (older than 7 days) is due. Agents run it on session start and
+- `scripts/review-due` says when a change review (unpushed code not covered by a chain of
+  reports starting at the remote tip) or the weekly review (older than 7 days) is due. Agents run it on session start and
   mention what is due; `scripts/push-gate` prints it after the privacy gate. It never blocks.
 
 ## Alternatives
