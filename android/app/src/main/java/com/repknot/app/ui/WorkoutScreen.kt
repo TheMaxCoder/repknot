@@ -82,9 +82,13 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
     val alert = session?.let { restAlertPlan(it, overrides) }
     val alertText = alert?.let { stringResource(R.string.rest_alert_text, it.exerciseName, restText(it.targetS.toLong())) }
     LaunchedEffect(alert, alertText) {
-        if (alert != null && alertText != null && alert.atMillis > System.currentTimeMillis())
+        if (alert != null && alertText != null && alert.atMillis > System.currentTimeMillis()) {
             RestAlert.schedule(context, alert.atMillis, alertText)
-        else RestAlert.cancel(context)
+            RestCountdown.start(context, alert.atMillis - alert.targetS * 1000L, alert.atMillis, alert.exerciseName)
+        } else {
+            RestAlert.cancel(context)
+            RestCountdown.stop(context)
+        }
     }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     LaunchedEffect(session?.row?.status == "in_progress") {

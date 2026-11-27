@@ -34,6 +34,12 @@ fun restState(nowMillis: Long, status: String, sets: List<SetRow>): RestState? {
 fun restProgress(elapsedS: Long, targetS: Int): Float =
     if (targetS <= 0) 1f else (elapsedS.toFloat() / targetS).coerceIn(0f, 1f)
 
+fun restCountdownLevel(nowMillis: Long, startMillis: Long, endMillis: Long): Int {
+    if (endMillis <= startMillis || nowMillis >= endMillis) return 1000
+    if (nowMillis <= startMillis) return 0
+    return (((nowMillis.toDouble() - startMillis) / (endMillis.toDouble() - startMillis)) * 1000).toInt().coerceIn(0, 1000)
+}
+
 fun restText(seconds: Long): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
 fun elapsedWorkoutText(startedAt: Long?, nowMillis: Long, status: String): String? {

@@ -63,6 +63,14 @@ class WorkoutTimingTest {
         assertEquals(0f, restProgress(-1, 120), 0f)
     }
 
+    @Test fun countdownLevelClampsAndHandlesInvalidRange() {
+        assertEquals(0, restCountdownLevel(500, 1000, 3000))
+        assertEquals(500, restCountdownLevel(2000, 1000, 3000))
+        assertEquals(1000, restCountdownLevel(4000, 1000, 3000))
+        assertEquals(1000, restCountdownLevel(1000, 1000, 1000))
+        assertEquals(1000, restCountdownLevel(1000, 2000, 1000))
+    }
+
     @Test fun formatRest() {
         assertEquals("0:05", restText(5))
         assertEquals("1:47", restText(107))

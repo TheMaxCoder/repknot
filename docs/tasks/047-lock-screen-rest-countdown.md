@@ -1,6 +1,6 @@
 # 047 — Rest countdown on the lock screen
 
-Status: ready · starting commit `54527fa` (run after 045 lands; independent files)
+Status: in progress · starting commit `f65e446` (045 landed)
 
 ## Outcome
 While a rest is running, an ongoing notification shows the rest countdown with a **wavy
@@ -67,15 +67,20 @@ strip, check-in reminder, any MediaSession/media API, sync and data modules.
   existing alert fires; logging another set restarts it; finishing the workout removes it;
   music-style media card unaffected. Screenshot cropped to the notification.
 
+## Plan and progress
+- Done: implement the countdown service, notification resources, timing helper, and wiring; JVM tests added.
+- Pending: lead verifies the device acceptance and installs on the owner's phone.
+
 ## Verification
-- Worker: `scripts/check --offline`; `git diff --check`.
-- Lead: device check above; then install on the owner's phone.
+- Worker: `scripts/check --offline` passed (debug build, lint, JVM tests); `git diff --check` passed. No countdown/service lint warnings remain; existing unrelated lint warnings remain.
+- Lead: device check above; then install on the owner's phone (not yet run).
 
 ## Review flags
 New permissions (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`) and a foreground service.
 
 ## Decisions and discoveries
-(worker fills in)
+- Review: new foreground-service permissions and special-use service require scrutiny.
+- The vector's intrinsic width is 200dp to avoid Android lint's vector-size warning; its viewport retains ten wave periods.
 
 ## Handoff
-(worker fills in)
+- Next: lead reviews the foreground service and permissions, then performs the synthetic API 36 lock-screen checks in Acceptance, including a cropped screenshot; install on the owner's phone afterward. Visual appearance and service behavior on device remain unverified.
