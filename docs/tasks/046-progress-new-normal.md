@@ -1,6 +1,6 @@
 # 046 — Progress: judge against the new normal, not old loads
 
-Status: in progress · starting commit `718d1ac` (task was drafted against `54527fa`)
+Status: done · starting commit `718d1ac` (task was drafted against `54527fa`)
 
 ## Problem
 "Needs a look" (`POSSIBLE_DECLINE` / `LoadDown`) compares the last two sessions with the
@@ -79,3 +79,10 @@ Modify only `Progress.kt` (the `progress()` function and private helpers it need
 ## Handoff
 - Lead: review the changes, rerun the local real-history simulation outside the repo, and glance at Progress on test2. Mark done after those checks.
 - No unresolved implementation questions or unfinished code changes.
+
+## Lead review (2026-11-28)
+- Diff read against R1–R5; `./gradlew :domain:test --offline --rerun` passed in the worktree;
+  cherry-picked onto `main` (worktree branch `task-046`).
+- Real-history simulation (outside the repo, LoadDown rule only): false flags from older
+  heavier sessions are gone; nothing is newly flagged.
+- Emulator (test2): Progress screen renders normally.

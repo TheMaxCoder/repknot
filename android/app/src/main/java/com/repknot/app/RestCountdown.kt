@@ -15,6 +15,11 @@ import android.util.Log
 import android.widget.RemoteViews
 
 object RestCountdown {
+    // Stopping a service that was started with startForegroundService before it calls
+    // startForeground crashes the app, so a stop that arrives first is deferred to the service.
+    // Both sides run on the main thread.
+    internal var pendingStarts = 0
+    internal var stopRequested = false
     private const val START = "start"
     private const val END = "end"
     private const val EXERCISE = "exercise"
@@ -25,11 +30,14 @@ object RestCountdown {
         runCatching {
             context.startForegroundService(Intent(context, RestCountdownService::class.java)
                 .putExtra(START, startMillis).putExtra(END, endMillis).putExtra(EXERCISE, exerciseName))
+            pendingStarts++
+            stopRequested = false
         }.onFailure { Log.w("RestCountdown", "Could not start countdown service", it) }
     }
 
     fun stop(context: Context) {
-        context.stopService(Intent(context, RestCountdownService::class.java))
+        if (pendingStarts > 0) stopRequested = true
+        else context.stopService(Intent(context, RestCountdownService::class.java))
     }
 
     internal fun startMillis(intent: Intent) = intent.getLongExtra(START, 0)
@@ -68,13 +76,18 @@ class RestCountdownService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent == null) { stopSelf(); return START_NOT_STICKY }
+        RestCountdown.pendingStarts = (RestCountdown.pendingStarts - 1).coerceAtLeast(0)
         startMillis = RestCountdown.startMillis(intent)
         endMillis = RestCountdown.endMillis(intent)
         exercise = RestCountdown.exercise(intent)
         val now = System.currentTimeMillis()
         startForeground(ID, notification(now))
         handler.removeCallbacks(tick)
-        handler.post(tick)
+        if (RestCountdown.stopRequested && RestCountdown.pendingStarts == 0) {
+            RestCountdown.stopRequested = false
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+        } else handler.post(tick)
         return START_NOT_STICKY
     }
 

@@ -1,6 +1,6 @@
 # 045 — Review fixes: coach cue context, brief headline, copied workout header
 
-Status: in progress · starting commit `54527fa`
+Status: done · starting commit `54527fa`
 
 Source: independent review of the commits up to `54527fa` (findings P2, P2, P3). Owner
 agreed to fix all three before pushing.
@@ -68,3 +68,8 @@ Out of scope (do not modify): domain `CoachNotes.kt` grouping, the stored note f
 - Implementation and automated checks are complete; next, lead performs the synthetic emulator
   visual and copy/paste checks above, then marks the task done. No known blockers or unfinished
   code changes.
+
+## Lead review (2026-11-28)
+- Diff read against the spec; `scripts/check --offline` re-run: passed.
+- Not verified by the lead: the emulator visual check (test2 currently has no coach note on Home)
+  and a paste of a copied light workout. Covered by JVM tests only; owner-phone look pending.

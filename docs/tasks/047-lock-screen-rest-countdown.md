@@ -1,6 +1,6 @@
 # 047 — Rest countdown on the lock screen
 
-Status: in progress · starting commit `f65e446` (045 landed)
+Status: done · starting commit `f65e446` (045 landed)
 
 ## Outcome
 While a rest is running, an ongoing notification shows the rest countdown with a **wavy
@@ -84,3 +84,16 @@ New permissions (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`) and a f
 
 ## Handoff
 - Next: lead reviews the foreground service and permissions, then performs the synthetic API 36 lock-screen checks in Acceptance, including a cropped screenshot; install on the owner's phone afterward. Visual appearance and service behavior on device remain unverified.
+
+## Lead review (2026-11-28)
+- Fix by lead: stopping a service started with `startForegroundService` before it calls
+  `startForeground` crashes the app, so `RestCountdown.stop` now defers to the service while a
+  start is pending (`pendingStarts`/`stopRequested`, main thread only).
+- `scripts/check --offline` passed after the fix.
+- Emulator (test2, API 36): logging a set starts the foreground service; the notification shows
+  "Rest · {exercise}", a ticking countdown and the wavy bar in the shade and on the lock screen;
+  with the screen off for 45 s the bar kept advancing; at the target the service stopped and the
+  existing rest alert was posted; logging another set restarted it; deleting that set stopped it
+  without a crash. Emulator keyguard was enabled for the check and restored afterwards.
+- Known nit: the system Chronometer shows `02:21` (leading zero) where the app shows `2:21`.
+- Not verified: owner phone with music playing, a mirrored watch.

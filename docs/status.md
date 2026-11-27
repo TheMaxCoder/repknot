@@ -24,10 +24,9 @@ Updated: 2026-11-25
 
 ## Current task
 
-In progress (delegated, 2026-11-28): [045 — Review fixes](tasks/045-review-fixes-coach-and-copy.md)
-then [047 — Lock-screen rest countdown](tasks/047-lock-screen-rest-countdown.md) in this tree;
-[046 — Progress new normal](tasks/046-progress-new-normal.md) in a parallel worktree. Do not push
-the 044 commits before 045 lands.
+Done 2026-11-28 (delegated to Pi, lead-reviewed): [045 — Review fixes](tasks/045-review-fixes-coach-and-copy.md),
+[046 — Progress new normal](tasks/046-progress-new-normal.md), [047 — Lock-screen rest countdown](tasks/047-lock-screen-rest-countdown.md).
+Owner-phone look at all three pending; not pushed.
 
 [044 — Coach notes brief](tasks/044-coach-notes-brief.md) is done: compact workout
 card, one cue on Home, full-screen brief and existing checkmarks. Build and synthetic
