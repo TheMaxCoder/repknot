@@ -97,7 +97,7 @@ class SessionMappingTest {
     @Test fun startingSnapshotsThePrescriptionInProgramOrder() {
         var next = 0
         val (row, exercises) = startRows("s9", LocalDate.of(2026, 11, 3), program, push) { "id${next++}" }
-        assertEquals(SessionRow("s9", "2026-11-03", "Push 1", null, "in_progress", 0, 0, null, null, null, null, "p1", "push-1"), row)
+        assertEquals(SessionRow("s9", "2026-11-03", "Push 1", null, "in_progress", 1, 0, null, null, null, null, "p1", "push-1"), row)
         assertEquals(listOf(
             SessionExerciseRow("id0", "s9", 0, "pull-up-id", "Pull-up", 2, null, null, 2, 2, null, "bodyweight"),
             SessionExerciseRow("id1", "s9", 1, "press-id", "DB press", 3, 8, 12, 1, 2, 25.0, "kg"),

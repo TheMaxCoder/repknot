@@ -151,6 +151,8 @@ interface SessionDao {
     suspend fun substituteExercise(id: String, exerciseId: String, exerciseName: String) {
         val row = getExercise(id) ?: return
         if (get(row.sessionId)?.status != "in_progress") return
+        // Logged sets belong to the exercise they were done on; the UI hides Replace then, but a stale tap must not move them.
+        if (sets(row.sessionId).any { it.sessionExerciseId == id }) return
         val rows = exercises(row.sessionId)
         val updated = replace(rows, id, exerciseId, exerciseName)
         if (updated == rows) return

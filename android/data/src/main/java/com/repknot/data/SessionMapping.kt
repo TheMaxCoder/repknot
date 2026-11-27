@@ -122,12 +122,15 @@ fun SessionSnapshot.pushPayload(): PushPayload {
         })
 }
 
-/** A new in-progress session whose exercises snapshot the workout's prescription. */
+/**
+ * A new in-progress session whose exercises snapshot the workout's prescription. It starts at
+ * local revision 1, so a workout finished without any edit (no sets logged) still uploads.
+ */
 fun startRows(
     sessionId: String, performedOn: LocalDate, program: Program, workout: ProgramWorkout, newId: () -> String,
 ): Pair<SessionRow, List<SessionExerciseRow>> {
     require(program.workouts.any { it.key == workout.key }) { "Workout ${workout.key} is not in program ${program.id}" }
-    val row = SessionRow(sessionId, performedOn.toString(), workout.name, null, "in_progress", 0, 0, null, null, null, null,
+    val row = SessionRow(sessionId, performedOn.toString(), workout.name, null, "in_progress", 1, 0, null, null, null, null,
         program.id, workout.key)
     val exercises = workout.exercises.sortedBy { it.position }.mapIndexed { index, p ->
         SessionExerciseRow(newId(), sessionId, index, p.exerciseId, p.exerciseName, p.sets, p.repMin, p.repMax,

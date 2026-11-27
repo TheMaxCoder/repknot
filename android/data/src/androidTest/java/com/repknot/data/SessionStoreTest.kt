@@ -2,7 +2,12 @@ package com.repknot.data
 
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
+import com.repknot.domain.LoadUnit
+import com.repknot.domain.Prescription
+import com.repknot.domain.Program
+import com.repknot.domain.ProgramWorkout
 import kotlinx.coroutines.runBlocking
+import java.time.LocalDate
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
@@ -49,6 +54,28 @@ class SessionStoreTest {
         dao.removeExercise("a")
         dao.substituteExercise("a", "x", "X")
         assertEquals(before, dao.snapshot(id))
+    }
+
+    @Test fun aWorkoutStartedAndFinishedWithoutSetsStillUploads() = runBlocking {
+        val workout = ProgramWorkout("push-1", "Push 1", 0, listOf(Prescription(0, "press-id", "DB press", 3, 8, 12, 1, 2, 25.0, LoadUnit.KG)))
+        var next = 0
+        val (row, exercises) = startRows(id, LocalDate.of(2026, 10, 31), Program("p1", listOf(workout)), workout) { "ex${next++}" }
+        assertTrue(db.sessions().start(row, exercises))
+        db.sessions().finish(id)
+        assertEquals(0, db.sessions().pending().size)  // Upload not tapped yet
+        assertEquals(1, db.sessions().requestUpload(id))
+        assertEquals(listOf(id), db.sessions().pending().map { it.id })
+    }
+
+    @Test fun replacingAnExerciseWithLoggedSetsIsRefused() = runBlocking {
+        edit(20.0)
+        val exercise = db.sessions().exercises(id).single()
+        val before = db.sessions().snapshot(id)!!
+        db.sessions().substituteExercise(exercise.id, "row-id", "Row")
+        assertEquals(before, db.sessions().snapshot(id))
+        db.sessions().deleteSet(setId)
+        db.sessions().substituteExercise(exercise.id, "row-id", "Row")
+        assertEquals("Row", db.sessions().exercises(id).single().exerciseName)
     }
 
     @Test fun resumeReopensOnlyAFinishedWorkoutThatWasNeverUploaded() = runBlocking {

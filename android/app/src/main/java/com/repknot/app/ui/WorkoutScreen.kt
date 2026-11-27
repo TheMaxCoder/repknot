@@ -65,6 +65,8 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
     val session = state as? WorkoutUiState.Session
     val preview = state as? WorkoutUiState.Preview
     var editing by rememberSaveable { mutableStateOf(false) }
+    val screens = rememberSaveableStateHolder()
+    LaunchedEffect(editing) { if (!editing) screens.removeState("editor") }  // the editor opens fresh each time
     LaunchedEffect(session?.row?.id, session?.row?.status, preview?.workout?.key) {
         if (session?.row?.status != "in_progress" && preview == null) editing = false
     }
@@ -106,9 +108,11 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
             }
         }
     }) { padding ->
-        if (editing && (preview != null || session?.row?.status == "in_progress")) {
+        // The editor replaces the logger in composition; the holder keeps the logger's saveable state
+        // (unfinished set input, selected exercise, note drafts, scroll) across an editor round trip.
+        if (editing && (preview != null || session?.row?.status == "in_progress")) screens.SaveableStateProvider("editor") {
             WorkoutEditor(session, preview, vm, Modifier.padding(padding).consumeWindowInsets(padding)) { editing = false }
-        } else Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        } else screens.SaveableStateProvider("logger") { Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (session == null && preview != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 SettingsButton(signedOut, openSettings)
@@ -122,7 +126,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
                 is WorkoutUiState.Session -> SessionScreen(current, vm, coachNotes, { editing = true }) { now }
                 is WorkoutUiState.Preview -> PreviewScreen(current, vm, coachNotes) { editing = true }
             }
-        }
+        } }
     }
 }
 

@@ -1,6 +1,6 @@
 package com.repknot.data
 
-/** A local draft session like the app creates before any set is logged. */
+/** A local draft session at revision 0 (the app starts sessions at 1, see `startRows`). */
 fun draft(id: String, date: String = "2026-10-31") =
     SessionRow(id, date, "Push", null, "in_progress", 0, 0, null, null, null, null)
 
