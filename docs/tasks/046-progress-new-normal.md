@@ -86,3 +86,5 @@ Modify only `Progress.kt` (the `progress()` function and private helpers it need
 - Real-history simulation (outside the repo, LoadDown rule only): false flags from older
   heavier sessions are gone; nothing is newly flagged.
 - Emulator (test2): Progress screen renders normally.
+- Change review follow-up: History's exercise list now labels bests "recent best", since a best
+  is judged against the recent window (amends "all UI text unchanged" above).

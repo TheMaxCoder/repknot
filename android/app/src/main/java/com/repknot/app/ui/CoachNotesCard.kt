@@ -42,7 +42,13 @@ fun CoachNotesCard(state: CoachNotesUiState, exerciseIds: Set<String>, open: () 
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.coach_notes), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.coach_notes), style = MaterialTheme.typography.labelLarge)
+                // A replaced brief can keep the same first cue, so flag it until the brief is opened.
+                if (state.unseen) Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
+                    Text(stringResource(R.string.coach_new), Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall)
+                }
+                Spacer(Modifier.weight(1f))
                 if (remaining > 0) Text(pluralStringResource(R.plurals.coach_notes_to_try, remaining, remaining),
                     style = MaterialTheme.typography.labelMedium)
             }

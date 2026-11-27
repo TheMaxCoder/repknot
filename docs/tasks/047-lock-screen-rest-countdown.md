@@ -97,3 +97,11 @@ New permissions (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`) and a f
   without a crash. Emulator keyguard was enabled for the check and restored afterwards.
 - Known nit: the system Chronometer shows `02:21` (leading zero) where the app shows `2:21`.
 - Not verified: owner phone with music playing, a mirrored watch.
+- Owner phone bug (2026-11-28): after deleting a workout the countdown kept running. The
+  service had stopped, but a notification update posted just before `stopForeground` landed
+  after it (the system delays posts briefly), leaving an orphan without the foreground flag whose
+  system chronometer kept counting. Fix: every update expires at the rest end
+  (`setTimeoutAfter`), stop paths cancel the notification now and again 1.5 s later unless a new
+  rest is running, and the last second before the target sends no update. Emulator: discard
+  during a rest removed the notification within 1 s. The race itself is timing-dependent and was
+  not reproduced on demand; reinstalling cleared the orphan on the owner phone.

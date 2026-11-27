@@ -37,8 +37,25 @@ object RestCountdown {
 
     fun stop(context: Context) {
         if (pendingStarts > 0) stopRequested = true
-        else context.stopService(Intent(context, RestCountdownService::class.java))
+        else {
+            context.stopService(Intent(context, RestCountdownService::class.java))
+            clear(context)
+        }
     }
+
+    // The system posts notification updates with a short delay (notification assistant), so an
+    // update sent just before stopForeground can land after it and stay as an orphan without the
+    // foreground-service flag; its countdown then keeps running (owner phone, 2026-11-28). Cancel
+    // now and again once any pending update has landed. Each update also expires at the rest end.
+    internal fun clear(context: Context) {
+        val app = context.applicationContext
+        val manager = app.getSystemService(NotificationManager::class.java)
+        manager.cancel(ID)
+        Handler(Looper.getMainLooper()).postDelayed({ if (pendingStarts == 0 && !running) manager.cancel(ID) }, 1500)
+    }
+
+    internal var running = false
+    internal const val ID = 47001
 
     internal fun startMillis(intent: Intent) = intent.getLongExtra(START, 0)
     internal fun endMillis(intent: Intent) = intent.getLongExtra(END, 0)
@@ -58,6 +75,8 @@ class RestCountdownService : Service() {
                 stopSelf()
                 return
             }
+            // Leave the last second to stopForeground rather than racing it with an update.
+            if (endMillis - now < 1000) { handler.postDelayed(this, endMillis - now); return }
             getSystemService(NotificationManager::class.java).notify(ID, notification(now))
             handler.postDelayed(this, minOf(1000L, endMillis - now))
         }
@@ -82,6 +101,7 @@ class RestCountdownService : Service() {
         exercise = RestCountdown.exercise(intent)
         val now = System.currentTimeMillis()
         startForeground(ID, notification(now))
+        RestCountdown.running = true
         handler.removeCallbacks(tick)
         if (RestCountdown.stopRequested && RestCountdown.pendingStarts == 0) {
             RestCountdown.stopRequested = false
@@ -110,12 +130,15 @@ class RestCountdownService : Service() {
             .setContentIntent(open)
             .setStyle(Notification.DecoratedCustomViewStyle())
             .setCustomContentView(views)
+            .setTimeoutAfter((endMillis - now).coerceAtLeast(1))
             .build()
     }
 
     override fun onDestroy() {
         handler.removeCallbacks(tick)
         stopForeground(STOP_FOREGROUND_REMOVE)
+        RestCountdown.running = false
+        RestCountdown.clear(this)
         super.onDestroy()
     }
 
@@ -123,6 +146,6 @@ class RestCountdownService : Service() {
 
     companion object {
         private const val CHANNEL = "rest_countdown"
-        private const val ID = 47001
+        private const val ID = RestCountdown.ID
     }
 }

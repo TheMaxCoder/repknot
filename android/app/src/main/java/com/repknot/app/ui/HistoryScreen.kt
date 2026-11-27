@@ -183,7 +183,7 @@ fun ExerciseHistoryScreen(state: HistoryUiState, progress: ProgressUiState, id: 
             if (sessions.isEmpty()) Text("No recorded sessions yet.")
             Column {
                 sessions.forEach { s ->
-                    Text(exerciseHistoryLine(s, id) + if (item != null && s.row.id in item.bestSessionIds) " · best" else "",
+                    Text(exerciseHistoryLine(s, id) + if (item != null && s.row.id in item.bestSessionIds) " · recent best" else "",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             .clickable(role = Role.Button, onClickLabel = "Open workout") { openWorkout(s.row.id) }
