@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-11-25
+Updated: 2026-11-28
 
 ## Current state
 
@@ -24,9 +24,12 @@ Updated: 2026-11-25
 
 ## Current task
 
-Done 2026-11-28 (delegated to Pi, lead-reviewed): [045 — Review fixes](tasks/045-review-fixes-coach-and-copy.md),
+Next ready: [048 — Remember check-in deletion](tasks/048-check-in-delete-intent.md) (weekly review
+2026-11-28 finding 1; findings 2–4 fixed in 56fe6dd).
+
+Done 2026-11-28 (delegated to Pi, lead-reviewed, pushed): [045 — Review fixes](tasks/045-review-fixes-coach-and-copy.md),
 [046 — Progress new normal](tasks/046-progress-new-normal.md), [047 — Lock-screen rest countdown](tasks/047-lock-screen-rest-countdown.md).
-Owner-phone look at all three pending; not pushed.
+Owner-phone look at all three pending.
 
 [044 — Coach notes brief](tasks/044-coach-notes-brief.md) is done: compact workout
 card, one cue on Home, full-screen brief and existing checkmarks. Build and synthetic
