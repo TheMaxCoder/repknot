@@ -22,11 +22,11 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
    AGENTS.md "Device checks" says when to boot (not per change; once per push batch for UI work).
 2. [x] Maestro 2.13.0 + 3 flows in `e2e/` (start and discard a workout; a logged set survives
    force-stop; History opens a workout) and `scripts/e2e`, which records pass/fail per flow with
-   the commit and a dirty flag in the ignored `.e2e-results/`.
-3. [ ] `docs/features.json` + ADR 009: about 15 core journeys from the PRD, each with one check
-   (Maestro flow or named unit test), `passes`, `verified_at`, `verified_by`, `owner_check`.
-   Lead adds entries; worker never edits; only the reviewer flips `passes`: `change-review`
-   reports "Feature verdicts", the lead's triage commit applies exactly those.
+   the commit and a dirty flag in the ignored `.check-results/` (renamed from `.e2e-results/` in step 3).
+3. [x] `docs/features.json` (17 entries: 3 Maestro, 10 unit-test checks, 4 without a check yet) +
+   [ADR 009](../decisions/009-feature-list.md); `scripts/features` (status, validate, evidence,
+   apply); `scripts/check` runs validate and records its result; `scripts/change-review` attaches
+   the evidence and asks for "Feature verdicts". Only the reviewer flips `passes`.
 4. [ ] `scripts/check-docs` inside `scripts/check` (task statuses, links, passing features have a
    check file and an approving report); then slim `docs/status.md` back to a routing page.
 5. [ ] Module-rule check with FIX messages (detekt ForbiddenImport or Konsist): e.g. UI must not
@@ -48,6 +48,14 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
   labels and patterns. `common/start-at-home.yaml` discards a workout left by an earlier run.
   A check-in flow was dropped: saving one uploads to the dev backend at once, so each run would
   add rows to the synthetic account. Flows never tap Upload for the same reason.
+
+- Evidence is valid for HEAD when android/ and e2e/ are unchanged since the run's commit (a
+  docs-only commit does not invalidate it). `scripts/check` runs with args other than `--offline`
+  are partial and not evidence.
+- Append-only is enforced against the pushed base (merge-base with origin/main), so edits before
+  the first push are not caught; `FEATURES_BASE=<rev>` overrides the base for tests.
+- Each step now ends with a fresh-agent check: an agent with no chat history answers, from the
+  repo alone, how to use what the step added.
 
 ## Verification
 - Step 1 (2026-11-30): reuse path → READY, Home showed the synthetic account; cold boot via the

@@ -55,6 +55,13 @@ applied under `Verified:` / `Not verified:`.
   check the touched screens on the emulator; add or fix a flow when a journey changes.
 - Before asking to push: `scripts/e2e` once over the batch. `scripts/init --stop` afterwards.
 
+## Feature list
+`docs/features.json` says what the app does and whether a reviewer saw it proven
+([ADR 009](docs/decisions/009-feature-list.md)). When a task adds or changes a user-visible
+behavior, the lead appends an entry (next id, `passes: false`, a check if one exists); entries
+never change or disappear once pushed. Nobody edits `passes`: only the reviewer's verdicts,
+applied with `scripts/features apply`. Workers never edit the file.
+
 ## Commits and review handoff
 Work is reviewed from Git, so commit as you go; this is standing authorization to
 commit (not push) on `main`.
@@ -72,8 +79,10 @@ commit (not push) on `main`.
   deviations from an ADR or the task plan, and guesses about requirements.
 - Record the task's starting commit in its file so the reviewer can diff the range.
   The final report lists commits, verification, open concerns, and the next action.
-- Before asking the owner to push, run `scripts/change-review` on the unpushed commits, triage
-  every finding in its report (fixed, task, dismissed with reason) and commit the report
+- Before asking the owner to push: run `scripts/check` and `scripts/e2e` on the final commit
+  (their results are the feature evidence), then `scripts/change-review` on the unpushed commits;
+  triage every finding (fixed, task, dismissed with reason), run `scripts/features apply <report>`,
+  and commit the report with `docs/features.json`
   ([ADR 008](docs/decisions/008-pre-push-change-review.md)).
 - Reviewers re-run checks rather than trusting reports, and verify claims against the diff.
 - Never print credential values (from `.env` or elsewhere) in output, logs, or commits.
@@ -119,11 +128,12 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 `docs/delegation/README.md`. If you are the worker, execute the task; don't re-delegate.
 
 ## Commands
-- `scripts/check` — debug build, Android lint, and available unit tests.
+- `scripts/check` — feature-list rules, debug build, Android lint, unit tests; result recorded.
+- `scripts/features [status|validate|evidence|apply <report>]` — the feature list and its evidence.
 - `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).
 - `scripts/e2e [e2e/<flow>.yaml …]` — run the Maestro flows on the emulator (via `scripts/init`);
-  per-flow pass/fail with the commit goes to the ignored `.e2e-results/`.
+  per-flow pass/fail with the commit goes to the ignored `.check-results/`.
 - `cd android && ./gradlew :app:installDebug` — install on a connected device.
 - `scripts/db push` / `scripts/db test` — apply migrations / run pgTAP tests on the linked
   dev project (refuses any other project). Tests must roll back; see existing test layout.

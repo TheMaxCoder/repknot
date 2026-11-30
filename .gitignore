@@ -18,5 +18,5 @@
 # Local scratch (mockups, explorations)
 /work/
 
-# End-to-end results (scripts/e2e)
-/.e2e-results/
+# Check results, evidence for docs/features.json (scripts/check, scripts/e2e)
+/.check-results/

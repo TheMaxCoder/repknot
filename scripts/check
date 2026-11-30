@@ -1,5 +1,23 @@
 #!/usr/bin/env bash
-set -euo pipefail
+# Debug build, Android lint, unit tests, and the feature-list check (scripts/features validate).
+# Appends the result to .check-results/check.jsonl (ignored), tied to the commit:
+#   {"commit": "<sha>", "dirty": false, "ran_at": "...", "args": [], "result": "pass" | "fail"}
+# "dirty": uncommitted changes in android/; extra Gradle args other than --offline mark the run
+# partial, and scripts/features does not count it as evidence.
+set -uo pipefail
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+
+"$repo_root/scripts/features" validate || exit 1
+
 cd "$repo_root/android"
-exec ./gradlew :app:assembleDebug :app:lintDebug :data:lintDebug :app:testDebugUnitTest :data:testDebugUnitTest :domain:test "$@"
+status=0
+./gradlew :app:assembleDebug :app:lintDebug :data:lintDebug :app:testDebugUnitTest :data:testDebugUnitTest :domain:test "$@" || status=$?
+
+cd "$repo_root"
+mkdir -p .check-results
+dirty=false
+[ -z "$(git status --porcelain -- android)" ] || dirty=true
+result=pass; [ $status -eq 0 ] || result=fail
+python3 -I -c 'import json, sys; print(json.dumps({"commit": sys.argv[1], "dirty": sys.argv[2] == "true", "ran_at": sys.argv[3], "args": sys.argv[5:], "result": sys.argv[4]}))' \
+  "$(git rev-parse HEAD)" "$dirty" "$(date -Iseconds)" "$result" "$@" >> .check-results/check.jsonl
+exit $status

@@ -1,0 +1,259 @@
+[
+  {
+    "id": "F001",
+    "area": "workout",
+    "description": "Home shows the next workout in the rotation, and Start opens it in the logger",
+    "steps": [
+      "Open the app on Home",
+      "See the next workout in the rotation",
+      "Tap Start",
+      "The logger shows the first exercise and Log set"
+    ],
+    "check": "e2e/start-and-discard-workout.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F002",
+    "area": "logging",
+    "description": "A logged set is kept on the phone when the app is killed mid-workout",
+    "steps": [
+      "Start a workout",
+      "Log a set",
+      "Force-stop and relaunch the app",
+      "The workout resumes with the set listed"
+    ],
+    "check": "e2e/logged-set-survives-kill.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F003",
+    "area": "history",
+    "description": "History lists recorded workouts and opens one with its exercises and sets",
+    "steps": [
+      "Open History",
+      "Tap a recorded workout",
+      "See its exercises and recorded sets",
+      "Back returns to the list"
+    ],
+    "check": "e2e/history-opens-workout.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F004",
+    "area": "program",
+    "description": "The suggested workout follows the program rotation, also across program versions",
+    "steps": [
+      "Finish the suggested workout",
+      "Home suggests the next workout in the rotation, wrapping at the end",
+      "A republished program version continues the rotation"
+    ],
+    "check": "test:domain:com.repknot.domain.ProgramTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F005",
+    "area": "logging",
+    "description": "Each exercise shows the plan and the last matching performance, labeled as previous and not logged",
+    "steps": [
+      "Preview or start a workout",
+      "Each exercise shows Plan and Last",
+      "Previous values prefill the next set without counting as logged"
+    ],
+    "check": "test:app:com.repknot.app.WorkoutStateTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F006",
+    "area": "logging",
+    "description": "Set input accepts load, reps and RIR and rejects invalid values",
+    "steps": [
+      "Enter load, reps and RIR",
+      "Log set",
+      "Invalid values are refused"
+    ],
+    "check": "test:app:com.repknot.app.SetInputTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F007",
+    "area": "workout",
+    "description": "Exercises can be moved, added, removed and replaced within a session without changing the program",
+    "steps": [
+      "Open the workout editor",
+      "Move, add, remove or replace an exercise",
+      "Only this session changes; the program is untouched"
+    ],
+    "check": "test:data:com.repknot.data.ExerciseOrderTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F008",
+    "area": "progress",
+    "description": "Progress marks each exercise up, same or down against usual performance, flags dips, and leaves light days out",
+    "steps": [
+      "Finish workouts over several weeks",
+      "Open Progress",
+      "Each exercise shows ▲, = or ▼; dips are flagged; light days do not count"
+    ],
+    "check": "test:domain:com.repknot.domain.ProgressTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F009",
+    "area": "body",
+    "description": "The body card shows weight and waist trends, a verdict and a goal estimate from check-ins",
+    "steps": [
+      "Record check-ins over several weeks",
+      "Open Progress",
+      "See trends per week, the verdict and the estimated goal date"
+    ],
+    "check": "test:domain:com.repknot.domain.BodyTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F010",
+    "area": "rest",
+    "description": "The rest timer counts toward the program's rest target after each set",
+    "steps": [
+      "Log a set",
+      "The rest timer starts with the target for that exercise",
+      "It shows the time toward the target"
+    ],
+    "check": "test:app:com.repknot.app.WorkoutTimingTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F011",
+    "area": "body",
+    "description": "A check-in reminder is due on Monday, Wednesday and Friday mornings",
+    "steps": [
+      "Open the app on a reminder day after 08:00 without a check-in",
+      "Home shows the check-in as due"
+    ],
+    "check": "test:app:com.repknot.app.CheckInReminderTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F012",
+    "area": "coach",
+    "description": "Home shows the coach's cue for today's workout, and the brief keeps its published context",
+    "steps": [
+      "Coach publishes a brief",
+      "Home shows the cue for the next workout",
+      "Opening the brief shows its headline and items"
+    ],
+    "check": "test:app:com.repknot.app.CoachNotesTextTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F013",
+    "area": "sharing",
+    "description": "A shared workout lists sets grouped by exercise in order, with notes",
+    "steps": [
+      "Open a recorded workout",
+      "Copy or share it",
+      "The text lists each exercise's sets in order with notes"
+    ],
+    "check": "test:app:com.repknot.app.SessionShareTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F014",
+    "area": "workout",
+    "description": "Another workout can be chosen instead of the suggested one",
+    "steps": [
+      "On Home tap Other workouts",
+      "Pick a different workout",
+      "Start opens that workout"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F015",
+    "area": "upload",
+    "description": "A finished workout uploads only when Upload is tapped and creates exactly one record on the server",
+    "steps": [
+      "Finish a workout",
+      "It stays on the phone until Upload is tapped",
+      "After Upload the server has it once, with every set"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F016",
+    "area": "body",
+    "description": "A weight and waist check-in can be recorded",
+    "steps": [
+      "On Home open the due check-in",
+      "Enter weight and waist",
+      "Save; Progress shows the new values"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F017",
+    "area": "notes",
+    "description": "Notes can be added per exercise and per session",
+    "steps": [
+      "During a workout open an exercise's notes and Session notes",
+      "Write a note",
+      "The note shows in History for that workout"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  }
+]

@@ -5,9 +5,10 @@
 # Usage: scripts/e2e [--no-install] [e2e/<flow>.yaml ...]   (default: every flow in e2e/)
 #
 # Boots/reuses the emulator and installs the current build via scripts/init first.
-# Results: .e2e-results/latest.json (ignored) and one line per run in .e2e-results/history.jsonl:
+# Results: one JSON line per run appended to .check-results/e2e.jsonl (ignored):
 #   {"commit": "<sha>", "dirty": false, "ran_at": "...", "maestro": "2.13.0",
 #    "flows": {"e2e/<flow>.yaml": "pass" | "fail"}}
+# scripts/features reads them as evidence for docs/features.json.
 # "dirty": true means android/ or e2e/ had uncommitted changes, so the result proves nothing
 # about a commit. Flows never clear app state (that signs the test account out); they start
 # from common/start-at-home.yaml, which discards a leftover workout.
@@ -45,7 +46,7 @@ serial="${serial:-emulator-5554}"
 
 cd "$root"
 [ ${#flows[@]} -gt 0 ] || flows=(e2e)
-out="$root/.e2e-results"
+out="$root/.check-results"
 mkdir -p "$out"
 junit="$out/junit.xml"
 rm -f "$junit"
@@ -69,10 +70,10 @@ EOF
 jq -cn --arg commit "$commit" --argjson dirty "$dirty" --arg ran_at "$(date -Iseconds)" \
   --arg maestro "$have" --argjson flows "$results" \
   '{commit: $commit, dirty: $dirty, ran_at: $ran_at, maestro: $maestro, flows: $flows}' \
-  | tee "$out/latest.json" >> "$out/history.jsonl"
+  >> "$out/e2e.jsonl"
 
 echo
-jq -r '.flows | to_entries[] | "\(.value | ascii_upcase)  \(.key)"' "$out/latest.json"
+tail -1 "$out/e2e.jsonl" | jq -r '.flows | to_entries[] | "\(.value | ascii_upcase)  \(.key)"'
 $dirty && echo "note: uncommitted changes in android/ or e2e/; this run is not evidence for commit ${commit:0:7}"
-echo "results: .e2e-results/latest.json · stop the emulator when done: scripts/init --stop"
+echo "results: .check-results/e2e.jsonl · stop the emulator when done: scripts/init --stop"
 exit $status

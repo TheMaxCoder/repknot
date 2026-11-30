@@ -6,8 +6,10 @@ Usage: scripts/change-review [base-rev]
 A model that wrote none of the code reads the commits that are not on the remote yet
 (default range: origin/main..HEAD) in a clean temporary checkout with read-only tools, and
 reports regressions: behavior, information or flags the user had before and no longer has,
-plus plans that look wrong. The report lands in docs/reviews/push/YYYY-MM-DD-<head>.md for
-the lead to triage before asking to push; nothing is committed here.
+plus plans that look wrong. It also gives the feature verdicts for docs/features.json (ADR 009):
+the only way a feature's `passes` flag changes. The report lands in
+docs/reviews/push/YYYY-MM-DD-<head>.md for the lead to triage (and `scripts/features apply`)
+before asking to push; nothing is committed here.
 Env: CHANGE_REVIEW_MODEL (default openai-codex/gpt-6.1-sol), CHANGE_REVIEW_THINKING (high).
 """
 import datetime, glob, os, subprocess, sys, tempfile
@@ -55,6 +57,17 @@ One or two sentences.
 - Suggestion: the smallest fix
 - Confidence: high | medium | low
 (If nothing is worth reporting, write "None." under Findings.)
+## Feature verdicts
+- F001: flip-true — <why the evidence and the check prove the description>
+(One line per feature whose flag should change; omit features that stay as they are.)
+
+Feature verdicts: the attachment lists docs/features.json with the evidence at the newest
+commit. You are the only one who may change a feature's `passes` flag; the author never grades
+their own work. Say flip-true only when the evidence is `pass` AND, having read the check itself
+(the e2e/ flow, or the test class), you find it really exercises the description and steps; a
+check that passes without testing the behavior is not proof. Say flip-false for a passing feature
+whose evidence is `fail`, or that this batch changed so the check no longer proves it. A partial
+proof stays false: name what is missing. If no flag should change, write "None." under it.
 """
 
 
@@ -92,6 +105,10 @@ def main(argv):
                 diff = diff[:MAX_DIFF] + "\n[diff truncated; read the files in the checkout]\n"
             with open(context, "w", encoding="utf-8") as f:
                 f.write(f"# Commits {base[:7]}..{head[:7]} ({commits})\n\n{log}\n# Combined diff\n\n```diff\n{diff}```\n")
+                features = subprocess.run([os.path.join(ROOT, "scripts", "features"), "evidence"], cwd=ROOT,
+                                          capture_output=True, text=True)
+                if features.returncode == 0:
+                    f.write("\n" + features.stdout)
                 if previous:
                     f.write(f"\n# Previous report ({os.path.basename(previous)})\n\n" + open(previous, encoding="utf-8").read())
             print(f"change-review: {commits} commit(s) {base[:7]}..{head[:7]}, reviewer {MODEL} ({THINKING})", file=sys.stderr)
@@ -113,7 +130,8 @@ def main(argv):
     os.makedirs(REPORTS, exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
         f.write(f"# Change review {today}\n\nRange: `{base[:7]}..{head[:7]}` ({commits} commits) · Reviewer: {MODEL} ({THINKING})\n\n"
-                f"{answer}\n\n## Triage\n\nPending: the lead marks each finding fixed (commit), task (link) or dismissed (reason).\n")
+                f"{answer}\n\n## Triage\n\nPending: the lead marks each finding fixed (commit), task (link) or dismissed (reason),\n"
+                f"and applies the feature verdicts with `scripts/features apply {os.path.relpath(out, ROOT)}`.\n")
     print(f"change-review: wrote {os.path.relpath(out, ROOT)}")
     return 0
 
