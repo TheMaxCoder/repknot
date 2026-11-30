@@ -45,6 +45,16 @@ Native Kotlin/Compose workout logger. Read `Repknot-PRD.md` for product scope,
 - For one-shot changes, update durable docs only when project state or decisions
   change; the final report and Git diff are enough for trivial edits.
 
+## Device checks
+Boot the emulator only when a change can break something on a device; say which case
+applied under `Verified:` / `Not verified:`.
+- Docs, scripts, `domain`, `data` logic with JVM tests: `scripts/check` only.
+- Room schema, migrations, DAOs: also `ANDROID_SERIAL=emulator-5554 ./gradlew
+  :data:connectedDebugAndroidTest` after `scripts/init`.
+- UI, navigation, notifications, manifest, permissions: `scripts/init`, then check the
+  touched screens on the emulator.
+- Before asking to push: one emulator pass over the batch. `scripts/init --stop` afterwards.
+
 ## Commits and review handoff
 Work is reviewed from Git, so commit as you go; this is standing authorization to
 commit (not push) on `main`.
@@ -110,6 +120,8 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 
 ## Commands
 - `scripts/check` — debug build, Android lint, and available unit tests.
+- `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
+  (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).
 - `cd android && ./gradlew :app:installDebug` — install on a connected device.
 - `scripts/db push` / `scripts/db test` — apply migrations / run pgTAP tests on the linked
   dev project (refuses any other project). Tests must roll back; see existing test layout.

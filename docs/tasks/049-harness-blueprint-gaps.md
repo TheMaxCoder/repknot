@@ -1,0 +1,52 @@
+# 049 — Harness: close the blueprint gaps
+
+Status: in progress · starting commit `9e497b9`
+
+## Outcome
+The agent harness is moved step by step toward the published harness-engineering pattern
+(Fowler/Böckeler "Harness engineering for coding agent users"; OpenAI "Harness engineering";
+Anthropic "Effective harnesses for long-running agents" and "Harness design for long-running
+application development"). Repknot already has the map, task memory, roles and AI reviewers;
+the thin middle is a one-command boot, end-to-end checks, a machine-readable feature list and
+checks on the docs themselves. One gap at a time; each closed gap gets a steering-log entry
+(`docs/harness/steering-log.md`).
+
+## Scope
+- Lead-built (owner preference 2026-11-30), not delegated.
+- Map, don't rename: `docs/tasks/` stays the execution plans, `docs/decisions/` the ADRs.
+- No CI and no new blocking hooks (AGENTS.md); new checks go into `scripts/check` or print hints.
+- Out of scope: app behavior changes.
+
+## Plan / progress
+1. [x] `scripts/init` — boot or reuse the test emulator, install, launch, confirm alive; `--stop`.
+   AGENTS.md "Device checks" says when to boot (not per change; once per push batch for UI work).
+2. [ ] Maestro + 2–3 flows on synthetic data (log a set → force-stop → still listed; start a
+   workout from Home; record a check-in) and `scripts/e2e`, which records "passed at commit X".
+   New external tool: flag under Review. Flows must not `clearState` (signs test2 out).
+3. [ ] `docs/features.json` + ADR 009: about 15 core journeys from the PRD, each with one check
+   (Maestro flow or named unit test), `passes`, `verified_at`, `verified_by`, `owner_check`.
+   Lead adds entries; worker never edits; only the reviewer flips `passes`: `change-review`
+   reports "Feature verdicts", the lead's triage commit applies exactly those.
+4. [ ] `scripts/check-docs` inside `scripts/check` (task statuses, links, passing features have a
+   check file and an approving report); then slim `docs/status.md` back to a routing page.
+5. [ ] Module-rule check with FIX messages (detekt ForbiddenImport or Konsist): e.g. UI must not
+   import Room DAOs. New dependency: flag under Review.
+6. [ ] Widen the steering log beyond the worker miss log; trim AGENTS.md toward ~100 lines.
+7. [ ] Scorecard from git, the miss log and review reports (first-attempt pass rate, review rounds).
+
+## Decisions and discoveries
+- Cold boot ~30 s vs snapshot boot ~6 s (measured 2026-11-30). Cold boot chosen: state persists
+  like a real phone; a snapshot is ~3 GB and rolls back the app's data. Loading then deleting a
+  probe snapshot left the app's data without its APK; `scripts/init` reinstalled and the
+  synthetic account was intact. Revisit a fixed snapshot only if Maestro needs a fixed start state.
+- Emulator paths live in `.env` (`REPKNOT_AVD_HOME`, optional `REPKNOT_AVD`,
+  `REPKNOT_EMULATOR_SERIAL`); the script only ever addresses the emulator serial.
+
+## Verification
+- Step 1 (2026-11-30): reuse path → READY, Home showed the synthetic account; cold boot via the
+  script → booted in 27 s; `--stop` twice (stops, then "not running"); missing AVD and
+  `--no-install` without the app → FAILED with a FIX line; unknown flag → usage, exit 2.
+
+## Handoff
+Next action: step 2 (Maestro). Confirm step 1's steering entry fires: a fresh session uses
+`scripts/init` unprompted for a UI check.

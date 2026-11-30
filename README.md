@@ -105,8 +105,10 @@ cd android && ./gradlew :app:installDebug
 The app builds without a backend, but programs and exercises come from Supabase. To use
 your own project: copy `.env.example` to `.env`, `supabase link` it, run `scripts/db push`
 to apply the migrations, then add exercises and a program with `scripts/repknot`
-(`seed-exercises`, `publish-program`). Device tests need a connected phone:
-`cd android && ./gradlew :data:connectedDebugAndroidTest`.
+(`seed-exercises`, `publish-program`). Device tests need a connected phone or emulator:
+`cd android && ./gradlew :data:connectedDebugAndroidTest`. `scripts/init` boots a local
+emulator (configured in `.env`, see `.env.example`), installs the debug build and confirms
+the app starts.
 
 Some vendor Android builds block a fresh install's network access. If sign-in fails with
 "Unable to resolve host", allow Wi-Fi and mobile data for Repknot in the app settings.

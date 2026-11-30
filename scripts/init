@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Boot the synthetic-data test emulator (or reuse a running one), install the debug build,
+# launch Repknot and confirm it stays alive. Prints READY or FAILED with recent errors.
+#
+# Usage: scripts/init              boot/reuse, install, launch
+#        scripts/init --no-install boot/reuse, launch what is installed
+#        scripts/init --stop       shut the emulator down (it renders in software and keeps
+#                                  the CPU busy; stop it when checks are done)
+#
+# Only ever talks to the emulator serial, never to a phone that may also be attached.
+# Local config (paths stay out of this public repo), from the environment or .env:
+#   REPKNOT_AVD               AVD name (default Repknot_API36)
+#   REPKNOT_AVD_HOME          AVD directory (default: ANDROID_AVD_HOME, else ~/.android/avd)
+#   REPKNOT_EMULATOR_SERIAL   adb serial (default emulator-5554)
+# SDK: ANDROID_SDK_ROOT / ANDROID_HOME, else sdk.dir in android/local.properties.
+set -euo pipefail
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+APP=com.repknot.app
+BOOT_TIMEOUT=240
+
+fail() { echo "FAILED: $1" >&2; [ -n "${2:-}" ] && echo "  FIX: $2" >&2; exit 1; }
+
+# Read only the keys this script needs from .env; credentials there are never loaded.
+if [ -f "$root/.env" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [[ $line =~ ^(REPKNOT_AVD|REPKNOT_AVD_HOME|REPKNOT_EMULATOR_SERIAL)=(.*)$ ]]; then
+      [ -n "${!BASH_REMATCH[1]:-}" ] || export "${BASH_REMATCH[1]}=${BASH_REMATCH[2]%$'\r'}"
+    fi
+  done < "$root/.env"
+fi
+AVD="${REPKNOT_AVD:-Repknot_API36}"
+SERIAL="${REPKNOT_EMULATOR_SERIAL:-emulator-5554}"
+export ANDROID_AVD_HOME="${REPKNOT_AVD_HOME:-${ANDROID_AVD_HOME:-$HOME/.android/avd}}"
+
+sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+if [ -z "$sdk" ] && [ -f "$root/android/local.properties" ]; then
+  sdk="$(sed -n 's/^sdk\.dir=//p' "$root/android/local.properties" | tail -1)"
+fi
+[ -n "$sdk" ] && [ -d "$sdk" ] || fail "Android SDK not found" \
+  "set ANDROID_SDK_ROOT or sdk.dir in android/local.properties"
+export ANDROID_SDK_ROOT="$sdk"
+adb="$sdk/platform-tools/adb"; [ -x "$adb" ] || adb="$(command -v adb || true)"
+[ -n "$adb" ] || fail "adb not found" "install SDK platform-tools"
+emulator="$sdk/emulator/emulator"
+a() { "$adb" -s "$SERIAL" "$@"; }
+online() { [ "$(a get-state 2>/dev/null)" = device ]; }
+booted() { [ "$(a shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
+
+install=1
+case "${1:-}" in
+  "") ;;
+  --no-install) install=0 ;;
+  --stop)
+    if online; then a emu kill >/dev/null; echo "Stopped $SERIAL"; else echo "$SERIAL is not running"; fi
+    exit 0 ;;
+  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
+
+# 1. Emulator: reuse it if running, otherwise cold boot (~30 s; state persists between boots
+#    like a real phone). Snapshot boots (~6 s) are not used: they roll back the app's data, and
+#    loading then deleting one once left the app's data without its APK.
+start=$(date +%s)
+if online && booted; then
+  echo "Reusing $SERIAL"
+else
+  if ! pgrep -f -- "-avd $AVD( |$)" >/dev/null; then
+    [ -x "$emulator" ] || fail "emulator binary not found in the SDK" "install the SDK 'emulator' package"
+    [ -e "$ANDROID_AVD_HOME/$AVD.ini" ] || fail "AVD '$AVD' not found in ANDROID_AVD_HOME" \
+      "set REPKNOT_AVD / REPKNOT_AVD_HOME in .env (see the header of scripts/init)"
+    log="${XDG_RUNTIME_DIR:-/tmp}/repknot-emulator.log"
+    port="${SERIAL#emulator-}"
+    echo "Booting $AVD (log: $log)"
+    nohup "$emulator" -avd "$AVD" -port "$port" -no-window -no-audio -no-boot-anim -no-snapshot \
+      -gpu swiftshader_indirect >"$log" 2>&1 &
+  else
+    echo "Emulator process already starting; waiting for $SERIAL"
+  fi
+  until online && booted; do
+    sleep 2
+    [ $(( $(date +%s) - start )) -lt $BOOT_TIMEOUT ] || fail "$SERIAL not booted after ${BOOT_TIMEOUT}s" \
+      "read the emulator log; if a stale process hangs, run scripts/init --stop or kill it"
+  done
+  echo "Booted in $(( $(date +%s) - start ))s"
+fi
+
+# 2. Install the current debug build.
+if [ $install -eq 1 ]; then
+  echo "Installing debug build"
+  (cd "$root/android" && ANDROID_SERIAL="$SERIAL" ./gradlew --quiet :app:installDebug) \
+    || fail "installDebug failed" "run scripts/check to see the build error; on INSTALL_FAILED_UPDATE_INCOMPATIBLE run adb -s $SERIAL uninstall $APP (signs test2 out)"
+fi
+a shell pm path "$APP" >/dev/null 2>&1 || fail "$APP is not installed on $SERIAL" "run scripts/init without --no-install"
+
+# 3. Launch and confirm it stays alive.
+a logcat -c
+a shell am start -W -n "$APP/.MainActivity" >/dev/null
+sleep 3
+if a shell pidof "$APP" >/dev/null; then
+  echo "READY: $APP running on $SERIAL ($AVD)"
+  echo "  screen: $adb -s $SERIAL exec-out screencap -p > /tmp/repknot-screen.png"
+  echo "  stop:   scripts/init --stop"
+else
+  echo "FAILED: $APP is not running after launch. Recent crash and error log:" >&2
+  a logcat -d -b crash 2>/dev/null | tail -40 >&2
+  a logcat -d -t 30 '*:E' >&2
+  exit 1
+fi
