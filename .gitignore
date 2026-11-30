@@ -17,3 +17,6 @@
 
 # Local scratch (mockups, explorations)
 /work/
+
+# End-to-end results (scripts/e2e)
+/.e2e-results/

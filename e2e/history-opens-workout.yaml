@@ -1,0 +1,12 @@
+# History lists recorded workouts; opening one shows its exercises.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "History"
+- assertVisible: "Workouts"
+- tapOn:
+    text: "\\d{4}-\\d{2}-\\d{2} · \\d+ exercises"
+    index: 0
+- assertVisible: "Copy workout"
+- back
+- assertVisible: "Workouts"

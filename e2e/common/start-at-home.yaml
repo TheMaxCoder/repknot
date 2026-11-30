@@ -1,0 +1,12 @@
+# Launch without clearing state (that would sign the test account out), discard a workout
+# left over from an earlier run, and end on Home.
+appId: com.repknot.app
+---
+- launchApp:
+    stopApp: true
+- runFlow:
+    when:
+      visible: "Finish workout"
+    file: discard-workout.yaml
+- tapOn: "Home"
+- assertVisible: "Next in rotation"

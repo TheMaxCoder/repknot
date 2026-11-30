@@ -1,0 +1,12 @@
+# A logged set is kept on the phone when the app is force-stopped mid-workout.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- tapOn: "Log set"
+- assertVisible: "Logged sets · 1 / \\d+"
+- stopApp
+- launchApp
+- assertVisible: "Logged sets · 1 / \\d+"
+- assertVisible: "1\\. .* × \\d+.*"
+- runFlow: common/discard-workout.yaml

@@ -1,0 +1,8 @@
+# From the workout screen: menu → Discard workout → confirm. Ends on Home.
+appId: com.repknot.app
+---
+- tapOn:
+    text: "Workout menu"
+- tapOn: "Discard workout"
+- tapOn: "Discard"
+- assertVisible: "Next in rotation"

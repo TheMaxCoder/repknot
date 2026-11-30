@@ -51,9 +51,9 @@ applied under `Verified:` / `Not verified:`.
 - Docs, scripts, `domain`, `data` logic with JVM tests: `scripts/check` only.
 - Room schema, migrations, DAOs: also `ANDROID_SERIAL=emulator-5554 ./gradlew
   :data:connectedDebugAndroidTest` after `scripts/init`.
-- UI, navigation, notifications, manifest, permissions: `scripts/init`, then check the
-  touched screens on the emulator.
-- Before asking to push: one emulator pass over the batch. `scripts/init --stop` afterwards.
+- UI, navigation, notifications, manifest, permissions: `scripts/e2e` (flows in `e2e/`) and
+  check the touched screens on the emulator; add or fix a flow when a journey changes.
+- Before asking to push: `scripts/e2e` once over the batch. `scripts/init --stop` afterwards.
 
 ## Commits and review handoff
 Work is reviewed from Git, so commit as you go; this is standing authorization to
@@ -122,6 +122,8 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 - `scripts/check` — debug build, Android lint, and available unit tests.
 - `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).
+- `scripts/e2e [e2e/<flow>.yaml …]` — run the Maestro flows on the emulator (via `scripts/init`);
+  per-flow pass/fail with the commit goes to the ignored `.e2e-results/`.
 - `cd android && ./gradlew :app:installDebug` — install on a connected device.
 - `scripts/db push` / `scripts/db test` — apply migrations / run pgTAP tests on the linked
   dev project (refuses any other project). Tests must roll back; see existing test layout.

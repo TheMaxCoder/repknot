@@ -20,9 +20,9 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
 ## Plan / progress
 1. [x] `scripts/init` — boot or reuse the test emulator, install, launch, confirm alive; `--stop`.
    AGENTS.md "Device checks" says when to boot (not per change; once per push batch for UI work).
-2. [ ] Maestro + 2–3 flows on synthetic data (log a set → force-stop → still listed; start a
-   workout from Home; record a check-in) and `scripts/e2e`, which records "passed at commit X".
-   New external tool: flag under Review. Flows must not `clearState` (signs test2 out).
+2. [x] Maestro 2.13.0 + 3 flows in `e2e/` (start and discard a workout; a logged set survives
+   force-stop; History opens a workout) and `scripts/e2e`, which records pass/fail per flow with
+   the commit and a dirty flag in the ignored `.e2e-results/`.
 3. [ ] `docs/features.json` + ADR 009: about 15 core journeys from the PRD, each with one check
    (Maestro flow or named unit test), `passes`, `verified_at`, `verified_by`, `owner_check`.
    Lead adds entries; worker never edits; only the reviewer flips `passes`: `change-review`
@@ -42,11 +42,22 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
 - Emulator paths live in `.env` (`REPKNOT_AVD_HOME`, optional `REPKNOT_AVD`,
   `REPKNOT_EMULATOR_SERIAL`); the script only ever addresses the emulator serial.
 
+- Maestro: installed with mise (`maestro@cli-2.13.0`), outside the repo; not a Gradle
+  dependency. Its analytics are opted out with `MAESTRO_CLI_NO_ANALYTICS=1` in `scripts/e2e`.
+- Flows never `clearState` (it would sign test2 out) and avoid the account's numbers; they match
+  labels and patterns. `common/start-at-home.yaml` discards a workout left by an earlier run.
+  A check-in flow was dropped: saving one uploads to the dev backend at once, so each run would
+  add rows to the synthetic account. Flows never tap Upload for the same reason.
+
 ## Verification
 - Step 1 (2026-11-30): reuse path → READY, Home showed the synthetic account; cold boot via the
   script → booted in 27 s; `--stop` twice (stops, then "not running"); missing AVD and
   `--no-install` without the app → FAILED with a FIX line; unknown flag → usage, exit 2.
 
+- Step 2 (2026-11-30): `scripts/e2e` → 3/3 PASS (~80 s for the suite, plus install); a copy of
+  a flow with a wrong assertion → FAIL recorded, exit 1; a workout left open before a run was
+  discarded by the start flow and the flow passed; unknown option / missing flow → FAILED + FIX.
+
 ## Handoff
-Next action: step 2 (Maestro). Confirm step 1's steering entry fires: a fresh session uses
+Next action: step 3 (`docs/features.json` + ADR 009, reviewer-only flips). Confirm step 1's steering entry fires: a fresh session uses
 `scripts/init` unprompted for a UI check.

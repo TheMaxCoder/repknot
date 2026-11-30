@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Run the Maestro end-to-end flows in e2e/ on the synthetic test emulator and record the
+# result per flow, tied to the commit it ran on.
+#
+# Usage: scripts/e2e [--no-install] [e2e/<flow>.yaml ...]   (default: every flow in e2e/)
+#
+# Boots/reuses the emulator and installs the current build via scripts/init first.
+# Results: .e2e-results/latest.json (ignored) and one line per run in .e2e-results/history.jsonl:
+#   {"commit": "<sha>", "dirty": false, "ran_at": "...", "maestro": "2.13.0",
+#    "flows": {"e2e/<flow>.yaml": "pass" | "fail"}}
+# "dirty": true means android/ or e2e/ had uncommitted changes, so the result proves nothing
+# about a commit. Flows never clear app state (that signs the test account out); they start
+# from common/start-at-home.yaml, which discards a leftover workout.
+set -euo pipefail
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+MAESTRO_VERSION=2.13.0
+export MAESTRO_CLI_NO_ANALYTICS=1
+
+fail() { echo "FAILED: $1" >&2; [ -n "${2:-}" ] && echo "  FIX: $2" >&2; exit 1; }
+
+init_args=()
+flows=()
+for arg in "$@"; do
+  case "$arg" in
+    --no-install) init_args+=(--no-install) ;;
+    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -*) fail "unknown option $arg" "see scripts/e2e --help" ;;
+    *) [ -f "$root/$arg" ] || fail "no flow file $arg" "pass a path relative to the repo root, like e2e/<flow>.yaml"
+       flows+=("$arg") ;;
+  esac
+done
+
+command -v maestro >/dev/null || fail "maestro not installed" "mise use -g maestro@cli-$MAESTRO_VERSION"
+have="$(maestro --version 2>/dev/null | tail -1)"
+[ "$have" = "$MAESTRO_VERSION" ] || echo "warning: maestro $have, flows were written for $MAESTRO_VERSION" >&2
+command -v jq >/dev/null || fail "jq not installed" "install jq"
+
+serial="${REPKNOT_EMULATOR_SERIAL:-}"
+if [ -z "$serial" ] && [ -f "$root/.env" ]; then
+  serial="$(sed -n 's/^REPKNOT_EMULATOR_SERIAL=//p' "$root/.env" | tail -1 | tr -d '\r')"
+fi
+serial="${serial:-emulator-5554}"
+
+"$root/scripts/init" "${init_args[@]}"
+
+cd "$root"
+[ ${#flows[@]} -gt 0 ] || flows=(e2e)
+out="$root/.e2e-results"
+mkdir -p "$out"
+junit="$out/junit.xml"
+rm -f "$junit"
+commit="$(git rev-parse HEAD)"
+dirty=false
+[ -z "$(git status --porcelain -- android e2e)" ] || dirty=true
+
+status=0
+maestro --device "$serial" test --format junit --output "$junit" "${flows[@]}" || status=$?
+[ -s "$junit" ] || fail "maestro wrote no report (exit $status)" "read the maestro output above"
+
+# junit testcase names are flow names (file names without .yaml).
+results="$(python3 -I - "$junit" <<'EOF'
+import json, sys, xml.etree.ElementTree as ET
+cases = ET.parse(sys.argv[1]).getroot().iter("testcase")
+print(json.dumps({f"e2e/{c.get('name')}.yaml":
+                  "fail" if c.find("failure") is not None or c.find("error") is not None else "pass"
+                  for c in cases}))
+EOF
+)"
+jq -cn --arg commit "$commit" --argjson dirty "$dirty" --arg ran_at "$(date -Iseconds)" \
+  --arg maestro "$have" --argjson flows "$results" \
+  '{commit: $commit, dirty: $dirty, ran_at: $ran_at, maestro: $maestro, flows: $flows}' \
+  | tee "$out/latest.json" >> "$out/history.jsonl"
+
+echo
+jq -r '.flows | to_entries[] | "\(.value | ascii_upcase)  \(.key)"' "$out/latest.json"
+$dirty && echo "note: uncommitted changes in android/ or e2e/; this run is not evidence for commit ${commit:0:7}"
+echo "results: .e2e-results/latest.json · stop the emulator when done: scripts/init --stop"
+exit $status

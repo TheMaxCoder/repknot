@@ -1,0 +1,3 @@
+# Maestro workspace: top-level *.yaml files are flows; common/ holds shared steps.
+flows:
+  - "*"

@@ -24,8 +24,8 @@ Updated: 2026-11-28
 
 ## Current task
 
-Harness work: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (step 1 done:
-`scripts/init`; next: Maestro flows).
+Harness work: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–2 done:
+`scripts/init`, Maestro flows via `scripts/e2e`; next: `docs/features.json`).
 
 Next ready: [048 — Remember check-in deletion](tasks/048-check-in-delete-intent.md) (weekly review
 2026-11-28 finding 1; findings 2–4 fixed in 56fe6dd).

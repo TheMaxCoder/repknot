@@ -1,0 +1,8 @@
+# Home → Start opens the logger for the next workout; discarding returns to Home.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- assertVisible: "Log set"
+- assertVisible: "Finish workout"
+- runFlow: common/discard-workout.yaml

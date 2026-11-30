@@ -54,7 +54,8 @@ supabase/       migrations and pgTAP tests
   publishable key, and receipt writes go through one owner-scoped function. pgTAP tests
   check that a second user can't read or change the first user's data.
 - **Tests**: JVM tests for domain rules and screen text, device tests for Room and every
-  schema migration since real data landed, pgTAP for the database.
+  schema migration since real data landed, pgTAP for the database, and Maestro flows in
+  `e2e/` that drive the real app on an emulator (`scripts/e2e`).
 
 ## How I built it
 
@@ -108,7 +109,8 @@ to apply the migrations, then add exercises and a program with `scripts/repknot`
 (`seed-exercises`, `publish-program`). Device tests need a connected phone or emulator:
 `cd android && ./gradlew :data:connectedDebugAndroidTest`. `scripts/init` boots a local
 emulator (configured in `.env`, see `.env.example`), installs the debug build and confirms
-the app starts.
+the app starts; `scripts/e2e` then runs the Maestro flows (needs the
+[Maestro CLI](https://maestro.mobile.dev) 2.13.0).
 
 Some vendor Android builds block a fresh install's network access. If sign-in fails with
 "Unable to resolve host", allow Wi-Fi and mobile data for Repknot in the app settings.
