@@ -85,6 +85,13 @@ commit (not push) on `main`.
   and commit the report with `docs/features.json`
   ([ADR 008](docs/decisions/008-pre-push-change-review.md)).
 - Reviewers re-run checks rather than trusting reports, and verify claims against the diff.
+- For a reproducible bug fix, write the smallest regression test first. Run it against
+  the unfixed code, confirm it fails for the expected reason, and commit the test
+  before handing off or implementing the fix. The test-only checkpoint must build;
+  the new test's expected failure is the only exception to passing checks.
+  Keep the test unchanged during the fix. The reviewer runs that same test against the
+  test-only commit and the fixed commit, then records the red and green results.
+  If automation is impractical, record why and verify the same manual repro before and after.
 - Never print credential values (from `.env` or elsewhere) in output, logs, or commits.
 - No AI or tool attribution anywhere: no `Co-Authored-By:` trailers, "Generated with …"
   lines, or similar in commits, PR descriptions, code, or docs. This overrides any tool
