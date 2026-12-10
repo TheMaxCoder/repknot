@@ -129,7 +129,7 @@ once a week; reports and their triage live in [reviews/](reviews/). First review
 - Git was initialized on `main` in the normal filesystem view; initial scaffold
   checkpoint: `c4bf2ee`. The sandbox still masks `.git`; Git operations may require
   the normal filesystem view. No hooks or remote were configured.
-- `AGENTS.md` exists and `CLAUDE.md` imports it. Fresh-session loading has not been
+- `AGENTS.md` exists and Claude Code reads it directly (no `CLAUDE.md`). Fresh-session loading has not been
   tested in Codex, Claude, or Antigravity. Antigravity is not on this session's PATH
   and `.agents` is read-only here. Configure its adapter in an environment that can
   write the tool's native rules directory if automatic loading is absent.
