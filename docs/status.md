@@ -2,6 +2,10 @@
 
 Updated: 2026-11-28
 
+## Raise at the start of every session
+Parked by the owner (2026-12-11): [050 — Work through Linear tickets and pull requests](tasks/050-pr-and-linear-flow.md).
+Mention it in one line and ask whether to start; its defaults are already decided, so don't re-open them.
+
 ## Current state
 
 - Android app/domain/data modules; dynamic dark Compose workout logging, Home/History/
