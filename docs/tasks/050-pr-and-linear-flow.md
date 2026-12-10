@@ -55,6 +55,25 @@ lays the plumbing and runs a trial with the Claude session as lead.
       (after CI has run once, so the check name exists).
 - [ ] Land all of the above as **PR #1 through the new flow** (ticket `REP-1`).
 
+## Phase 2 rule: the lead is a role, not an agent (owner requirement, 2026-12-11)
+Any agent or CLI must be able to take over as orchestrator by changing one setting, so phase 1
+choices must not tie the flow to one agent:
+- **The job is a file.** The lead's steps, limits and "ask the owner" cases live in one plain
+  Markdown file in the repo (e.g. `docs/lead.md`), with no tool-specific syntax. A run is always
+  "read `docs/lead.md` and do one pass".
+- **The state is outside the agent.** Linear (status, labels, comments), GitHub (branch, PR, CI)
+  and the repo. A new lead learns everything from those, never from a previous lead's chat.
+- **The actions are commands.** The lead acts only through a small repo script (e.g.
+  `scripts/lead status | start <ticket> | check <ticket> | note <ticket> "<text>"`). The script
+  wraps the Linear CLI, `gh` and `scripts/delegate`, so swapping the lead, the Linear CLI or the
+  worker each changes one place. `scripts/delegate` already works this way for workers
+  (`DELEGATE_MODEL`).
+- **Each lead signs its work.** Every comment the script posts names the lead that ran it, and
+  each lead uses its own Linear key, so the board shows who did what after a swap.
+- **The switch is one line.** Which CLI runs a lead pass (Dot, Claude, Codex, Pi, a future one)
+  is a single setting next to the script, not spread through the rules.
+- Phase 1 already follows this: nothing in it depends on which agent leads.
+
 ## Trial: five tickets, then judge
 Run the next five pieces of work (048 is first in line) through the full cycle. After five, the
 owner and the lead answer in this file:
@@ -66,6 +85,7 @@ Keep, trim or drop the flow based on those answers.
 
 ## Progress
 - 2026-12-11: parked. Defaults and plumbing list agreed in a dotfiles session; nothing set up yet.
+- 2026-12-11: added the phase 2 rule that any agent can take the lead role.
 
 ## Handoff
 Next action: ask the owner to do the "Owner only" steps, starting with the Linear workspace.
