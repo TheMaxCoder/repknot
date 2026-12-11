@@ -1,0 +1,23 @@
+# Commands
+
+The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scripts/e2e`,
+`installDebug`) are in `AGENTS.md`. The rest:
+
+- `scripts/db push` / `scripts/db test` — apply migrations / run pgTAP tests on the linked
+  dev project (refuses any other project). Tests must roll back; see existing test layout.
+- `scripts/repknot …` — CLI as the signed-in user (`--as test2` for the second user).
+- `scripts/airtable-normalize <export-dir>` — regenerate import-ready CSVs from a
+  private Airtable export (`private-data/README.md` describes the layout).
+- `scripts/coach-export [dir]` — read-only JSON snapshot of the owner's data for the separate
+  coach workspace `../health` (its `./refresh` calls this).
+- `scripts/delegate <task-file> [feedback]` — run a task through the worker model;
+  logs go to the ignored `.delegate-logs/`.
+- `scripts/install-hooks` — enable the privacy gates for this clone (once).
+- `scripts/privacy-check --staged|--revs <range>|--history` — the pattern check by hand.
+- `scripts/push-gate --revs <range>` — the full pre-push gate without pushing, e.g.
+  `--revs HEAD --not --remotes` before a first publish.
+- `scripts/change-review [base]` — pre-push regression review of `origin/main..HEAD` by another
+  model into `docs/reviews/push/`; the lead triages before asking to push (ADR 008).
+- `scripts/review-due` — says whether a change review or the weekly review is due (advisory).
+- `scripts/weekly-review` — weekly fresh-eyes review by another model into `docs/reviews/`;
+  the lead triages each finding there ([ADR 007](docs/decisions/007-weekly-fresh-eyes-review.md)).
