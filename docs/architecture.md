@@ -152,6 +152,12 @@ The result carries source exposures and exclusion reasons. It uses the Progress
 comparison rules with additional eligibility checks. It has no UI, network,
 persistence or publication path. See [ADR 010](decisions/010-portable-coach.md).
 
+[Task 053](tasks/053-coach-evaluation.md) adds a test-only JVM projection
+(`:domain:coachCases`) and standalone evaluation under `scripts/coach-eval/`.
+The latter checks fixed synthetic evidence and closed choices before comparing
+independent assessments. Only an explicit trial invokes local adapters. There
+is no connection to the app's runtime, live export or publication commands.
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,

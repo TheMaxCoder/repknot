@@ -12,13 +12,15 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M2, read-only coaching evaluation.** [052](052-weekly-replay.md)
-implemented M1 from `1a6fbe3`. Find its commit with `git log -1 -- docs/tasks/052-weekly-replay.md`.
-Read [ADR 010](../decisions/010-portable-coach.md), the current instructions and
-`WeeklyReview.kt` with its tests. Start a child task for an offline fake provider.
-Use the synthetic mixed week and conflicting short/long trends to test that a
-proposal cannot invent evidence, omit material warnings or change a program.
-No blocker for this slice. No provider, private snapshot or credentials needed.
+**Next: M3, portable continuity.** [052](052-weekly-replay.md) completed M1
+in `2472ae4`. [053](053-coach-evaluation.md) completed the constrained M2
+experiment from that baseline. Find its commit with
+`git log -1 -- docs/tasks/053-coach-evaluation.md`. Read [ADR 010](../decisions/010-portable-coach.md)
+and current instructions. Start a child task for an isolated synthetic workspace.
+First prove a correction and an open experiment survive a fresh process, with
+an old summary unable to restore a deleted or superseded fact. No blocker for
+this test. Two variants from one provider in M2 do not prove cross-provider
+portability. Verify separate provider access before claiming that later step.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
@@ -86,16 +88,16 @@ This plan itself initiates no such operations.
 
 ### M2 — Test coaching judgment before integrating the phone
 
-- [ ] Give a read-only adapter a minimized evidence packet and require structured
+- [x] Give a read-only adapter a minimized evidence packet and require structured
   findings, citations, proposed action or hold, uncertainty and follow-up. Validate
   references and numbers in code. Test with a fake adapter before a supported CLI.
-- [ ] For consequential or uncertain claims research primary sources with generic
+- [x] For consequential or uncertain claims research primary sources with generic
   queries. Check the actual passages, applicability, date and contradicting evidence.
   Never include private records in searches. Record gaps instead of guessing.
-- [ ] A distinct reviewer first assesses the same facts without seeing the primary
+- [x] A distinct reviewer first assesses the same facts without seeing the primary
   answer, then critiques it against keeping the plan. Resolve disputes from evidence.
   Require this for strategic proposals. Sample ordinary reviews when useful.
-- [ ] Replay identical cases with and without review. Record unsupported claims,
+- [x] Replay identical cases with and without review. Record unsupported claims,
   unnecessary changes, missed exceptions, corrected errors, time and usage. Include
   a plausible but unjustified reduction in visits and a warranted change. Fail
   any fabricated statistic or unauthorized action. Verify refusal, timeout and
