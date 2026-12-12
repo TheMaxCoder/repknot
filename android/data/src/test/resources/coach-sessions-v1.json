@@ -1,0 +1,20 @@
+[
+  {"id":"latest","number":12,"performed_on":"2025-03-09","revision":2,"light":false,"exercises":[
+    {"id":"b3","position":30,"exercise_id":"press","exercise_name":"Press","sets":[
+      {"id":"b31","position":0,"unit":"lb","load":41,"reps":7,"rir":1}]},
+    {"id":"b1","position":10,"exercise_id":"row","exercise_name":"Row","planned_sets":2,"sets":[
+      {"id":"b12","position":2,"unit":"kg","load":23,"reps":6},
+      {"id":"b11","position":1,"unit":"kg","load":11,"reps":3}]},
+    {"id":"b2","position":20,"exercise_id":"hang","exercise_name":"Hang","sets":[
+      {"id":"b21","position":0,"unit":"bodyweight","duration_s":24}]}
+  ]},
+  {"id":"prior","number":11,"performed_on":"2025-03-04","revision":1,"light":false,"exercises":[
+    {"id":"a1","position":0,"exercise_id":"row","exercise_name":"Row","planned_sets":2,"sets":[
+      {"id":"a11","position":0,"unit":"kg","load":11,"reps":9},
+      {"id":"a12","position":1,"unit":"kg","load":23,"reps":4}]},
+    {"id":"a2","position":1,"exercise_id":"hang","exercise_name":"Hang","sets":[
+      {"id":"a21","position":0,"unit":"bodyweight","duration_s":29}]},
+    {"id":"a3","position":2,"exercise_id":"press","exercise_name":"Press","sets":[
+      {"id":"a31","position":0,"unit":"lb","load":41,"reps":6,"rir":2}]}
+  ]}
+]

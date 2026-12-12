@@ -45,6 +45,24 @@ class CoachSnapshotTest {
         }
     }
 
+    @Test fun sharedUploadedSessionsReproduceTheWireEvidence() {
+        fun resource(name: String) = requireNotNull(javaClass.getResourceAsStream(name)).bufferedReader().use { it.readText() }
+        val uploaded = codec.decodeFromString<List<ServerSession>>(resource("/coach-sessions-v1.json"))
+        val archive = uploaded.map { s ->
+            val row = SessionRow(s.id, s.performedOn, "Example", null, "pushed", 1, 1, s.revision,
+                null, s.number, null, light = s.light, uploadRequested = true)
+            SessionSnapshot(row, s.exerciseRows(), s.setRows())
+        }
+        val access = requireNotNull(coachSnapshot(archive, day).current())
+        val frame = resource("/coach-v1.jsonl").lineSequence().first()
+        val slot = requireNotNull(CoachSlot.pending(access)).receive(access, frame)
+        assertEquals(ReviewSignal.UP, slot.visible(access)?.signal)
+        val ids = listOf("prior", "latest")
+        assertNotNull(access.resolve(CoachEvidence("hang", "BODYWEIGHT", "DOWN", ids)))
+        assertNotNull(access.resolve(CoachEvidence("press", "LB", "HOLD", ids)))
+        assertEquals(3, access.review.findings.size)
+    }
+
     @Test fun changeToAnySourceOrWindowInvalidatesEarlierReply() {
         for (row in listOf(prior.row.copy(baseRevision = 2), prior.row.copy(localRevision = 4),
             prior.row.copy(uploadRequested = false), prior.row.copy(baseRevision = null),
