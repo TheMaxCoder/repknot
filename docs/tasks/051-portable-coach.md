@@ -12,10 +12,11 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**M6 in progress.** [062](062-quick-input.md) landed in `b9355fc`.
-[063](063-current-rest.md) started in parallel from `9eeb1dd` and integrated
-on top of 062. See `git log -1 -- docs/tasks/063-current-rest.md` for the
-integration commit. Both have device checks recorded in their task files.
+**M6 in progress.** [062](062-quick-input.md) and [063](063-current-rest.md)
+landed in `b9355fc` and `1639c04` with offline device checks. M5 cue follow-up
+[064](064-cue-evidence.md) is complete: red checkpoint `ac41746`, fix via
+`git log -1 -- docs/tasks/064-cue-evidence.md`. Build, lint, JVM and replay
+checks passed. No pending coach edits. Leave unrelated harness and review files alone.
 
 **Next: optional push-to-talk.** Start a child task for an explicitly invoked
 on-device dictation draft in Quick input. Inspect manifest and platform support
@@ -30,7 +31,7 @@ The live pilot is gated below. No automation or publication is approved.
 | M2 | [053 evaluation](053-coach-evaluation.md) |
 | M3 | [054 portable continuity](054-coach-continuity.md), [055 event replay](055-coach-events.md) |
 | M4 | [056 synthetic delivery and live prerequisites](056-coach-delivery.md), [ADR 011](../decisions/011-coach-delivery.md) |
-| M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md), [061 preview limits](061-preview-bounds.md) |
+| M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md), [061 preview limits](061-preview-bounds.md), [064 cue evidence](064-cue-evidence.md) |
 | M6 | [062 local inboxes](062-quick-input.md), [063 current rest](063-current-rest.md) |
 
 The app runs local calculations. Laptop adapters, event processing and the
@@ -40,10 +41,8 @@ permission for the specific data and providers. No background service, live
 mailbox or model-driven publication is enabled.
 
 For the remaining coach work, keep product and design choices with the lead.
-Delegate bounded implementation with settled acceptance checks to Pi Astra 6.3 Medium
-when useful. Set `DELEGATE_MODEL=openai-codex/gpt-6.3-astra` and
-`DELEGATE_THINKING=medium` for `scripts/delegate`.
-Review the diff and rerun checks locally.
+When working directly in Pi, implement locally without launching another
+worker. Review the diff and rerun checks locally.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child

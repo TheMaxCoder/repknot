@@ -347,5 +347,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F024",
+    "area": "workout",
+    "description": "Exercise comparisons stay hidden when a recent workout is disputed or the exercise has missing set units",
+    "steps": [
+      "Compare two complete sessions including a local finish",
+      "Mark the latest session disputed or add a set with no unit to the exercise",
+      "Confirm the cue disappears even with an older comparable session"
+    ],
+    "check": "test:data:com.repknot.data.SessionMappingTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

@@ -20,7 +20,9 @@ fun exerciseCue(p: Prescription, startedAt: Long?, history: List<PastSession>): 
     if (later.id == earlier.id || later.light || earlier.light) return null
 
     fun setsFor(session: PastSession): List<PastSet>? {
+        if (session.disputed) return null
         val exercise = session.exercises.singleOrNull { it.exerciseId == p.exerciseId } ?: return null
+        if (exercise.hasOmittedSets) return null
         val sets = exercise.sets
         if (sets.size != p.sets || (exercise.plannedSets ?: 0) > sets.size) return null
         if (sets.distinctBy { it.position }.size != sets.size) return null

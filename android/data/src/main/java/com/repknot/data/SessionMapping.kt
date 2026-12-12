@@ -153,9 +153,13 @@ fun pastSessions(rows: List<SessionRow>, exercises: List<SessionExerciseRow>, se
             else LocalDate.parse(row.performedOn).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
         PastSession(row.id, row.programId, row.programWorkoutKey, finishedAt,
             exercisesBySession[row.id].orEmpty().map { e ->
-                PastExercise(e.position, e.exerciseId, setsByExercise[e.id].orEmpty().mapNotNull { s ->
+                val source = setsByExercise[e.id].orEmpty()
+                val mapped = source.mapNotNull { s ->
                     s.unit?.let { PastSet(s.position, s.load, parseUnit(it), s.reps, s.durationS, s.rir) }
-                }, exerciseName = e.exerciseName, plannedSets = e.plannedSets)
-            }, light = row.light)
+                }
+                PastExercise(e.position, e.exerciseId, mapped, exerciseName = e.exerciseName,
+                    plannedSets = e.plannedSets, hasOmittedSets = mapped.size != source.size)
+            }, light = row.light, disputed = row.serverSnapshot != null ||
+                (row.status != "finished" && row.status != "pushed" && row.status != "in_progress"))
     }
 }

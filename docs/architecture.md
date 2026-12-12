@@ -205,7 +205,10 @@ schema or Room changes yet.
 
 [Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
 the first logged set. It compares the two latest matching sessions only when
-load, unit and set counts agree. Active exercise notes take precedence.
+load, unit and set counts agree. [Task 064](tasks/064-cue-evidence.md) keeps
+disputed sessions and exercises with omitted sets in history but blocks the
+comparison if either selected exposure is affected. It never substitutes an
+older match. Active exercise notes take precedence.
 Dismissal stays in the exercise card’s saved UI state. No session write,
 target adjustment or provider call is involved.
 
