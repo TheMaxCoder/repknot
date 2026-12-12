@@ -11,6 +11,9 @@ behind a reusable interface. This is the execution record across sessions. The
 local executive page is optional reading and contains no required instructions.
 
 ## Resume here
+
+[081 audit and continuity](081-live-continuity.md) distinguishes replay evidence
+from the live pilot. Use its gap list before starting another integration.
 [080 event delivery](080-event-coach.md) replaced the interval timer. Observe normal sync and resume.
 [079 live briefs](079-live-briefs.md) is active. Next observe the next normal sync and Home refresh.
 Owner authorized automatic Health briefs under ADR 013. Mailbox deployment and
@@ -77,15 +80,10 @@ comparison in the ordinary debug app (`3469de5` through the 078 commit).
 Eight offline journeys, signed-in synthetic checks, build checks and 38 replays
 passed. No outstanding coaching edits; separate harness work untouched.
 
-**Next: owner pilot feedback (M6).** On Home open Review recent workouts.
-Check that the dated comparisons match the workout history and are useful.
-Do not request private values or screenshots. Before any hosted delivery agree
-on source scope, retention, deployment and an authenticated request protocol.
-Do not reuse lab IDs or its HTTP policy.
-Live source, auth and transport still require separate authorization. Never use
-the linked project as scratch. Preserve separate harness work.
-Do not forward inbox messages, access real records, deploy infrastructure or
-enable automation. The live pilot remains gated below.
+The original synthetic restrictions below applied before 079. Live Health
+briefs and event delivery now have approval. Keep Quick Input local and the
+prepared-result mailbox isolated. Do not reuse lab IDs, data or HTTP policy.
+Preserve separate harness work.
 
 | Milestone | Implementation and verification records |
 |---|---|
@@ -96,11 +94,9 @@ enable automation. The live pilot remains gated below.
 | M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md), [061 preview limits](061-preview-bounds.md), [064 cue evidence](064-cue-evidence.md) |
 | M6 | [062 local inboxes](062-quick-input.md), [063 current rest](063-current-rest.md), [065 voice input](065-voice-input.md) |
 
-The app runs local calculations. Laptop adapters, event processing and the
-receiver have synthetic evidence only. Before any live pilot complete the
-integration checklist in 056, recheck the current Health rules and obtain
-permission for the specific data and providers. No background service, live
-mailbox or model-driven publication is enabled.
+Earlier checks cover their stated environments only. The phone runs local
+calculations, while authenticated briefs reach Home under ADR 013. The
+separate ADR 011 receiver remains a lab feature.
 
 For the remaining coach work, keep product and design choices with the lead.
 When working directly in Pi, implement locally without launching another
@@ -216,7 +212,8 @@ This plan itself initiates no such operations.
 - [x] Prove both projections from one synthetic refresh and reject mixed owners,
   truncated nested records and changed inventories (068).
 - [x] Check interrupted writes and concurrent refreshes in temporary storage (069).
-- [ ] Verify the live source separately before relying on complete pages or inventory consistency.
+- [x] Check workout inventories, program children and check-in pages in 081.
+  Mailbox authorization remains separate.
 - [x] In synthetic replay, select scoped context, invalidate advice after relevant
   corrections and test a read-only adapter without publish or retention access (070).
   Real provider isolation and Health context selection remain unverified.

@@ -58,6 +58,11 @@ Program versions (task 038, [ADR 006](decisions/006-program-versions-and-coach-p
 the coach workspace publishes new versions directly; the rotation counts sessions from every
 cached version with the active program's key, matched by workout key.
 
+[Verified coaching reads](tasks/081-live-continuity.md) check paged workout rows against
+independent inventories before generating the Health view. Private automation
+uses a transient directory per read. Health retains follow-up decisions alongside
+briefs and compares evidence at review time. No new Android storage or authority.
+
 [Live Health briefs](decisions/013-live-briefs.md) use this same notes path. A private
 [listener](decisions/014-workout-signal.md) receives empty signals on uploaded
 workout changes, including Session notes. Health checks metadata before export and
