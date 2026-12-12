@@ -1,6 +1,6 @@
 # 080 — Event-driven Health reviews
 
-In progress. Start b45f2ed. Replace 079 polling with a private wake signal.
+Done. Start b45f2ed. Replace 079 polling with a private wake signal.
 Accept on isolated authorization and failure checks, live private delivery,
 reconnect catch-up and no idle exports. Keep phone logging independent.
 
@@ -17,4 +17,8 @@ passed 1 authenticated case. python3 -B -m unittest discover -s scripts/coach-ev
 passed 38. Local Realtime functions are stubs. A separate empty owner signal
 reached the installed listener and caused a metadata check only. First connection
 failed, a fresh subscription succeeded. No live workout was edited for testing.
-Next finish listener handoff and confirm restart and timer state.
+The listener restarted, subscribed and reconciled unchanged data. Listener
+enabled and active. Legacy timer disabled and inactive. Health deno check
+automation/listen.ts, deno test automation/listen_test.ts (2) and python3 -B
+-m unittest discover -s automation (7) passed. See ADR 014. Next observe
+normal phone upload and physical resume. Nightly runtime pending.

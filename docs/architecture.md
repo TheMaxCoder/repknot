@@ -59,7 +59,8 @@ the coach workspace publishes new versions directly; the rotation counts session
 cached version with the active program's key, matched by workout key.
 
 [Live Health briefs](decisions/013-live-briefs.md) use this same notes path. A private
-user timer checks for uploaded workout changes, including Session notes, and
+[listener](decisions/014-workout-signal.md) receives empty signals on uploaded
+workout changes, including Session notes. Health checks metadata before export and
 rechecks the export before publication. Quick input remains device-local.
 
 Coach notes (task 034, [ADR 005](decisions/005-coach-notes.md)): coach tools publish

@@ -11,6 +11,7 @@ behind a reusable interface. This is the execution record across sessions. The
 local executive page is optional reading and contains no required instructions.
 
 ## Resume here
+[080 event delivery](080-event-coach.md) replaced the interval timer. Observe normal sync and resume.
 [079 live briefs](079-live-briefs.md) is active. Next observe the next normal sync and Home refresh.
 Owner authorized automatic Health briefs under ADR 013. Mailbox deployment and
 private inbox transfer remain separate.
