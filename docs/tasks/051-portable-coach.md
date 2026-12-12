@@ -23,11 +23,16 @@ checks passed. No pending coach edits. Leave unrelated harness and review files 
 Build, lint, JVM, 19 replay tests and seven offline journeys passed. Actual
 speech recognition and accuracy on the test phone remain an owner check.
 
-**Next: laptop evidence parity.** Start a child task for the first item in
-[056's integration checklist](056-coach-delivery.md#integration-checklist-before-a-live-pilot).
-Use a synthetic revision-bearing fixture to reproduce the Android evidence and
-revision digest independently on the laptop. Test mismatches and missing or
-stale revisions before any mailbox work. The existing export omits revisions.
+[066 laptop evidence parity](066-laptop-evidence.md) proved the shared
+synthetic revision digest and three exercise findings (`f4f09ec` and the
+Python replay commit). `scripts/check` and 28 replay tests passed.
+
+**Next: scoped snapshot source.** Start a child task for the remaining source
+boundary in [056's checklist](056-coach-delivery.md#integration-checklist-before-a-live-pilot).
+Use isolated synthetic data to prove a trusted laptop reader can supply one
+owner's complete revision-bearing window without notes. Reject mixed owners,
+partial reads and changes during retrieval. The existing export omits revisions.
+Keep this offline; no live account or mailbox until separately authorized.
 Do not forward inbox messages, access real records, deploy infrastructure or
 enable automation. The live pilot remains gated below.
 
@@ -36,7 +41,7 @@ enable automation. The live pilot remains gated below.
 | M1 | [052 weekly replay](052-weekly-replay.md) |
 | M2 | [053 evaluation](053-coach-evaluation.md) |
 | M3 | [054 portable continuity](054-coach-continuity.md), [055 event replay](055-coach-events.md) |
-| M4 | [056 synthetic delivery and live prerequisites](056-coach-delivery.md), [ADR 011](../decisions/011-coach-delivery.md) |
+| M4 | [056 synthetic delivery and live prerequisites](056-coach-delivery.md), [066 laptop evidence](066-laptop-evidence.md), [ADR 011](../decisions/011-coach-delivery.md) |
 | M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md), [061 preview limits](061-preview-bounds.md), [064 cue evidence](064-cue-evidence.md) |
 | M6 | [062 local inboxes](062-quick-input.md), [063 current rest](063-current-rest.md), [065 voice input](065-voice-input.md) |
 

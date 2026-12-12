@@ -203,6 +203,14 @@ and revisions binds the whole comparison window. Pending completions can
 inform local feedback but suppress remote results. No runtime wiring, backend
 schema or Room changes yet.
 
+[Task 066](tasks/066-laptop-evidence.md) independently derives the eligible
+v1 findings in `scripts/coach-eval/evidence.py`. The offline replay takes one
+owner's complete uploaded window, training day and request. It verifies the
+revision digest before returning exercise, unit, signal and ordered session IDs.
+The synthetic fixture is shared with Android, not a live reader. The caller
+must establish ownership and snapshot completeness; a digest authenticates
+neither. Keep this projection aligned with `weeklyReview` and `compare`.
+
 [Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
 the first logged set. It compares the two latest matching sessions only when
 load, unit and set counts agree. [Task 064](tasks/064-cue-evidence.md) keeps

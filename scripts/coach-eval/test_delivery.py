@@ -1,10 +1,11 @@
 """Synthetic laptop job and Android receiver must agree on both wire frames."""
-import hashlib
+from datetime import date
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
+from evidence import _window, focuses
 from events import Events
 from memory import Memory
 
@@ -23,12 +24,13 @@ class DeliveryTest(unittest.TestCase):
                 events = Events(store)
                 events.workout("snapshot", 1, due=100)
                 job = events.claim(now=100)
-                versions = sorted([["prior", "1"], ["latest", "2"]])
-                material = "weekly-v1\n2025-03-09\n" + json.dumps(versions, separators=(",", ":"))
-                digest = hashlib.sha256(material.encode()).hexdigest()
+                sessions = json.loads(FRAMES.with_name("coach-sessions-v1.json").read_text())
+                day = date(2025, 3, 9)
+                digest, _ = _window(sessions, day)
                 request = dict(version=1, account="owner", workout="latest", revision=digest,
                                requestId="ticket", issued=100, expires=200)
-                finding = dict(exercise="row", unit="KG", signal="UP", sessions=["prior", "latest"])
+                choices = focuses(sessions, owner="owner", through=day, request=request, now=110)
+                finding = next(choice for choice in choices if choice["exercise"] == "row")
                 frame = json.dumps(dict(request=request, focus=finding), separators=(",", ":"))
                 self.assertEqual(proposal, frame)
                 self.assertTrue(events.finish(job, frame, now=110))
