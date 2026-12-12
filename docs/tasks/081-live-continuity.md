@@ -90,3 +90,23 @@ from evidence. Check a physical reconnect. Continue numerical validation and
 assess disputed results before extending authority. No new app deployment,
 program change, public release or new provider. No new emulator run for
 laptop code and docs. Existing unrelated harness and review files preserved.
+
+## Pilot exit checks
+
+Checkpoint: Repknot ab7574b and Health 61892f4. Recheck the running units
+and current code before interpreting later results. Read Health instructions
+and automation/README.md for the private workflow. Record only qualitative
+outcomes in this public task. Use owner confirmation for handset observations.
+
+- [ ] Follow a normal upload through signal or reconnect, review decision,
+  readback if published and Home refresh. Check repeat delivery and a physical
+  wake. An unchanged-history skip does not prove a new upload.
+- [ ] Follow a due decision through comparable evidence, reported adherence
+  or explicit uncertainty, outcome and a justified continue, replace or close.
+  Verify a continued test preserves its deadline and corrected evidence
+  invalidates stale advice. A scheduled date alone is insufficient.
+- [ ] Compare planned and actual time, edits, reversals, interruptions,
+  unsupported claims and missed follow-ups with the owner. Mark missing
+  observations unknown. Confirm the disable path preserves ordinary logging.
+- [ ] Record the owner's pilot verdict, remaining issues and next task.
+  Update the matching 051 exits with evidence. Keep unrelated exits open.

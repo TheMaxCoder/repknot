@@ -12,14 +12,49 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-[081 audit and continuity](081-live-continuity.md) distinguishes replay evidence
-from the live pilot. Use its gap list before starting another integration.
-[080 event delivery](080-event-coach.md) replaced the interval timer. Observe normal sync and resume.
-[079 live briefs](079-live-briefs.md) is active. Next observe the next normal sync and Home refresh.
-Owner authorized automatic Health briefs under ADR 013. Mailbox deployment and
-private inbox transfer remain separate.
+**In progress — live advisory pilot.** Read [081](081-live-continuity.md)
+first. [079](079-live-briefs.md) publishes Home briefs and
+[080](080-event-coach.md) triggers reviews. The separate prepared-result
+receiver remains isolated. Keep Quick Input local. Preserve harness work.
 
-**M6 in progress.** [062](062-quick-input.md) and [063](063-current-rest.md)
+Next, check for a normal upload since the 081 checkpoint and follow the
+[081 pilot checks](081-live-continuity.md#pilot-exit-checks). If real evidence
+is pending, work on M1 numerical verification with synthetic fixtures. Never
+manufacture a workout or publish a test to the owner account.
+
+## What counts as done
+
+A checked item below records its own trial only. A replay, lab build, shadow
+run and ordinary phone use prove different things. **051 stays in progress**
+until each applicable exit below has evidence or the owner explicitly changes
+scope. Record the environment, commit, check and result in the linked task
+before checking an exit. Keep personal evidence in Health. A missing permission
+or future observation stays open. Closing 081 alone does not close 051.
+
+- [ ] **M1 — Evidence.** Trace every displayed numerical claim to comparable
+  records, test rejection of invented values and reconcile matched phone and
+  laptop comparisons. Counted export pages alone prove input coverage.
+- [ ] **M2 — Judgment.** Verify primary sources for consequential claims and
+  measure blind-review errors and overhead against the baseline. Demonstrate
+  a disputed or unsupported change is withheld. Same-provider critique alone
+  does not establish independent strategic review.
+- [ ] **M3 — Continuity.** Observe a real follow-up through disposition.
+  Verify fresh-provider recovery, correction, forgetting and deduplication
+  across restart with approved data. Keep additional provider consent separate.
+- [ ] **M4 — Delivery.** Verify the ordinary upload, wake and Home path.
+  For prepared results prove account binding, expiry, withdrawal, retry,
+  sign-out, restart and disabled logging safety on the intended delivery path.
+  Existing briefs and the lab receiver have different guarantees.
+- [ ] **M5 — Offline use.** Link the offline journey and recovery evidence.
+  For each enabled adjustment show bounds, explanation, undo after refresh
+  and preserved history. Verify strategic review and exact approval separately.
+- [ ] **M6 — Pilot.** Complete the 081 observations and owner review. Verify
+  voice on the handset. Resolve question consent, retention, deletion and
+  replies before any transfer. Keep product ideas separate.
+
+## Earlier implementation checkpoints
+
+**M6 local input.** [062](062-quick-input.md) and [063](063-current-rest.md)
 landed in `b9355fc` and `1639c04` with offline device checks. M5 cue follow-up
 [064](064-cue-evidence.md) is complete: red checkpoint `ac41746`, fix via
 `git log -1 -- docs/tasks/064-cue-evidence.md`. Build, lint, JVM and replay
@@ -226,7 +261,7 @@ This plan itself initiates no such operations.
 - [x] Deliver and withdraw a synthetic result over HTTP into the Android data test receiver (076).
 - [x] Verify the isolated app Home card, restart, dismissal and sign-out against local services (077).
 - [ ] Complete the remaining 056 auth, transport, app restart and upload checks
-  under separate authorization before a live pilot.
+  under separate authorization before deploying the prepared-result mailbox.
 
 ### M5 — Make the phone useful offline
 
@@ -255,9 +290,10 @@ This plan itself initiates no such operations.
   workout record or creates a public issue. Keep longer conversations on the laptop.
 - [ ] Before transferring any exercise question, agree on consent, retention,
   deletion and reply handling. The v1 finding contract cannot carry a conversation.
-- [ ] Pilot first in shadow mode. Compare planned and actual duration, edits,
+- [ ] Complete the supervised pilot. Briefs went live before the planned
+  comparison. Compare planned and actual duration, edits,
   reversals, interruptions, unsupported claims and missed follow-ups. Review the
-  outcomes with the owner before enabling real automation. Keep a disable path.
+  outcomes with the owner before expanding automation. Keep a disable path.
 
 ## Verification and handoff
 
