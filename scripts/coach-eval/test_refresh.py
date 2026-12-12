@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
+from assessment import Guidance, Snapshot, assess
 from evidence import _window, focuses
 
 
@@ -68,6 +69,10 @@ class RefreshTest(unittest.TestCase):
         choices = focuses(rows, owner="owner", through=DAY, request=frame["request"], now=110)
         self.assertIn(frame["focus"], choices)
         self.assertEqual(3, len(choices))
+        guidance = Guidance("Only show the requested comparison", "Maintain performance",
+                            {"row": "Requested comparison"})
+        snapshot = Snapshot("owner", DAY, frame["request"], rows, guidance, now=110)
+        self.assertEqual(frame, json.loads(assess(lambda: snapshot, lambda _: "SHOW 3")))
 
     def test_refuse_cross_owner_or_partial_reads(self):
         cases = {}

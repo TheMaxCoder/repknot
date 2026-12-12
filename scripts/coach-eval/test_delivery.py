@@ -5,7 +5,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from evidence import _window, focuses
+from assessment import Guidance, Snapshot, assess
+from evidence import _window
 from events import Events
 from memory import Memory
 
@@ -29,9 +30,17 @@ class DeliveryTest(unittest.TestCase):
                 digest, _ = _window(sessions, day)
                 request = dict(version=1, account="owner", workout="latest", revision=digest,
                                requestId="ticket", issued=100, expires=200)
-                choices = focuses(sessions, owner="owner", through=day, request=request, now=110)
-                finding = next(choice for choice in choices if choice["exercise"] == "row")
-                frame = json.dumps(dict(request=request, focus=finding), separators=(",", ":"))
+                guidance = Guidance("Surface the requested comparison only.", "Maintain performance",
+                                    {"row": "Requested comparison"})
+                snapshot = Snapshot("owner", day, request, sessions, guidance, now=110)
+
+                def select(packet):
+                    for item in json.loads(packet)["observations"]:
+                        if item.get("context") == "Requested comparison":
+                            return f"SHOW {item['choice']}"
+                    return "QUIET"
+
+                frame = assess(lambda: snapshot, select)
                 self.assertEqual(proposal, frame)
                 self.assertTrue(events.finish(job, frame, now=110))
             finally:

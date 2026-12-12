@@ -38,10 +38,16 @@ replay tests now require Deno. See `git log -1 -- docs/tasks/068-refresh-views.m
 [069 refresh handoff](069-refresh-handoff.md) passed 32 replay tests including
 synthetic interruption and concurrency checks (`git log -1 -- docs/tasks/069-refresh-handoff.md`).
 
-**Next: read-only assessment (M4).** Exercise minimal context, optional silence,
-corrections during assessment and no publishing or automatic retention in an
-offline replay. Live read consistency and independent inventory acquisition remain
-unverified. Do not run a real refresh, change Health or enable transport.
+[070 shadow assessment](070-shadow-assessment.md) proved scoped synthetic
+selection, silence and stale-reply checks. `scripts/check` and 38 replay tests
+passed (`git log -1 -- docs/tasks/070-shadow-assessment.md`).
+
+**Next: isolated source and delivery verification (M4), pending authorization.**
+Use an isolated local database with invented owners to test complete revision
+reads and independent inventory guarantees before the mailbox checks in 056.
+Podman is available; a database image would need to be obtained. Never use the
+linked project as scratch. No real Health refresh, real provider, deployment,
+publication or pilot. Preserve separate harness work.
 Do not forward inbox messages, access real records, deploy infrastructure or
 enable automation. The live pilot remains gated below.
 
@@ -175,9 +181,9 @@ This plan itself initiates no such operations.
   truncated nested records and changed inventories (068).
 - [x] Check interrupted writes and concurrent refreshes in temporary storage (069).
 - [ ] Verify the live source separately before relying on complete pages or inventory consistency.
-- [ ] In synthetic replay, select context under Health's rules, invalidate advice
-  after relevant corrections, and prove a read-only job cannot publish or retain
-  a review. Keep provider sessions disposable. No live permission implied.
+- [x] In synthetic replay, select scoped context, invalidate advice after relevant
+  corrections and test a read-only adapter without publish or retention access (070).
+  Real provider isolation and Health context selection remain unverified.
 - [ ] Complete the remaining 056 mailbox, withdrawal, restart and upload checks
   under separate authorization before a live pilot.
 

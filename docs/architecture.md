@@ -186,6 +186,14 @@ checks a synthetic batch against independent before/after session inventories
 and nested counts, then passes an allowlisted view to the laptop evidence tests.
 The live exporter still selects compact inputs only; no technical file is saved.
 
+[069](tasks/069-refresh-handoff.md) simulates a locked refresh in temporary
+storage. A generation marker and transient hashes protect the assessment
+reader, not ordinary readers of the live export. [070](tasks/070-shadow-assessment.md)
+replays an assessment with host-selected guidance and numbered observations.
+The host accepts silence or one selection, rechecks context and revisions,
+and creates the v1 frame itself. Neither simulation invokes a real provider.
+Run both with `python3 -B -m unittest discover -s scripts/coach-eval` (requires Deno).
+
 ## Offline coaching evaluation
 
 [Task 052](tasks/052-weekly-replay.md) adds a pure domain replay in
