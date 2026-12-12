@@ -158,6 +158,11 @@ The latter checks fixed synthetic evidence and closed choices before comparing
 independent assessments. Only an explicit trial invokes local adapters. There
 is no connection to the app's runtime, live export or publication commands.
 
+[Task 054](tasks/054-coach-continuity.md) exercises a disposable SQLite
+workspace with versioned source references. Corrections invalidate dependent
+content atomically. The fresh-session handoff uses current JSON records only.
+This is a synthetic evaluation, with no production memory store selected.
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,

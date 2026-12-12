@@ -12,15 +12,10 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M3, portable continuity.** [052](052-weekly-replay.md) completed M1
-in `2472ae4`. [053](053-coach-evaluation.md) completed the constrained M2
-experiment from that baseline. Find its commit with
-`git log -1 -- docs/tasks/053-coach-evaluation.md`. Read [ADR 010](../decisions/010-portable-coach.md)
-and current instructions. Start a child task for an isolated synthetic workspace.
-First prove a correction and an open experiment survive a fresh process, with
-an old summary unable to restore a deleted or superseded fact. No blocker for
-this test. Two variants from one provider in M2 do not prove cross-provider
-portability. Verify separate provider access before claiming that later step.
+**Next: M3 event replay.** [054](054-coach-continuity.md) proved an isolated
+handoff in both directions from baseline `65a8053`. Start a child task for
+offline workout, week and follow-up events, restart, retries and stale results.
+Use synthetic local clocks and no permanent service. No blocker.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
@@ -105,10 +100,10 @@ This plan itself initiates no such operations.
 
 ### M3 — Prove continuity and unattended preparation
 
-- [ ] In a synthetic workspace persist portable facts, conversations, preferences,
+- [x] In a synthetic workspace persist portable facts, conversations, preferences,
   decisions and follow-ups with provenance. Read the health repo instructions before
   private integration. Keep generated exports read-only. Respect retention rules.
-- [ ] Reconstruct an open experiment in a fresh second adapter without native
+- [x] Reconstruct an open experiment in a fresh second adapter without native
   thread state. Correct a preference and verify stale summaries cannot restore it.
   Demonstrate the switch with two supported providers before claiming portability.
 - [ ] Replay workout completion, weekly review and due follow-ups. Deduplicate
