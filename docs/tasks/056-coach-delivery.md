@@ -31,3 +31,12 @@ requires serialized updates and durable storage from its eventual caller.
 The first six JVM tests cover disconnect, cache restoration, terminal states,
 stale access, malformed input and references. Next verify a shared frame
 against a synthetic laptop job and exercise fallback to ordinary logging.
+
+Step 3 replay after `cb1de9e`. The shared synthetic JSON lines pin proposal and
+receipt bytes. A Python job survives restart and disappears on correction.
+The Android test replays loss before commit, retries and verifies ordinary
+rotation and prefill after disable. These are independent fixture checks,
+not a network transfer or device persistence test. `scripts/check` passed
+including eight receiver tests. `python3 -B -m unittest discover -s scripts/coach-eval`
+passed 19 tests. Next derive a reproducible snapshot revision and local
+review from `SessionDao.allSnapshots()` values. No unrelated work staged.

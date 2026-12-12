@@ -4,6 +4,12 @@ import com.repknot.domain.LoadUnit
 import com.repknot.domain.PastExercise
 import com.repknot.domain.PastSession
 import com.repknot.domain.PastSet
+import com.repknot.domain.Prefill
+import com.repknot.domain.Prescription
+import com.repknot.domain.Program
+import com.repknot.domain.ProgramWorkout
+import com.repknot.domain.prefill
+import com.repknot.domain.todaysWorkout
 import com.repknot.domain.ReviewSession
 import com.repknot.domain.weeklyReview
 import java.time.LocalDate
@@ -14,7 +20,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CoachDeliveryTest {
-    private val request = CoachRequest(1, "owner", "latest", "snapshot", "ticket", 100, 200)
+    private val request = CoachRequest(1, "owner", "latest", "snapshot-1", "ticket", 100, 200)
     private val day = LocalDate.of(2025, 3, 9)
     private fun session(id: String, ago: Long, reps: Double): ReviewSession {
         val time = day.minusDays(ago).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
@@ -94,5 +100,36 @@ class CoachDeliveryTest {
             assertEquals(slot.ack, replay.ack)
             assertFalse(Json.encodeToString(replay).contains("prior"))
         }
+    }
+
+    @Test fun laptopFrameAndReceiptAgreeAfterInterruptedSave() {
+        val frames = requireNotNull(javaClass.getResourceAsStream("/coach-v1.jsonl"))
+            .bufferedReader().use { it.readLines() }
+        val saved = Json.encodeToString(pending)
+        val candidate = pending.receive(access, frames.first())
+        assertEquals(frames.last(), Json.encodeToString(candidate.ack))
+        // Lose the candidate before the atomic commit. Only the old slot survives.
+        val restored = Json.decodeFromString<CoachSlot>(saved)
+        assertNull(restored.ack)
+        val retry = restart(restored.receive(access, frames.first()))
+        assertEquals(candidate.ack, retry.ack)
+        assertSame(access.review.findings.single(), retry.visible(access))
+    }
+
+    @Test fun disablingDropsFocusAndPreservesStockRotationAndPrefill() {
+        val lift = Prescription(0, "row", "Row", 1, null, null, null, null, null, LoadUnit.KG)
+        val first = ProgramWorkout("first", "First", 0, listOf(lift))
+        val next = ProgramWorkout("second", "Second", 1, listOf(lift))
+        val program = Program("base", listOf(first, next))
+        val latest = session("latest", 0, 6.0).session.copy(programId = program.id, programWorkoutKey = first.key)
+        val history = listOf(latest)
+        val scope = access.copy(review = weeklyReview(listOf(session("prior", 5, 4.0), ReviewSession(latest)), day))
+        val result = received.visible(scope)
+        assertNotNull(result)
+        val disabled = restart(received.reconcile(null))
+        assertNull(disabled.receive(scope, wire()).visible(scope))
+        assertEquals(next, todaysWorkout(program, history))
+        assertEquals(Prefill.Previous("latest", listOf(PastSet(0, 23.0, LoadUnit.KG, 6.0, null, null))),
+            prefill(lift, history))
     }
 }

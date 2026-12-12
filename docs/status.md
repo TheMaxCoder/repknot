@@ -9,7 +9,7 @@ Mention it in one line and ask whether to start; its defaults are already decide
 ## Coaching roadmap
 
 [051 — Portable workout coach](tasks/051-portable-coach.md) is in progress. For “continue the coach”,
-resume M4 by tracing read-only coach delivery. The harness handoff below remains separate.
+resume M4 at the snapshot mapping in task 051. The harness handoff below remains separate.
 
 ## Current state
 

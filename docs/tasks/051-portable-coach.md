@@ -14,8 +14,10 @@ local executive page is optional reading and contains no required instructions.
 
 **M4 in progress.** [056](056-coach-delivery.md) starts at `05ef958`
 after [055](055-coach-events.md). [ADR 011](../decisions/011-coach-delivery.md)
-selects authenticated sync with a separate mailbox. Next test the laptop job
-to Android receiver boundary with shared synthetic frames. No live publication.
+selects authenticated sync with a separate mailbox. Receiver `cb1de9e` and shared synthetic replay
+(`git log -1 -- scripts/coach-eval/test_delivery.py`) agree. Next derive the
+request revision and local review from a consistent session snapshot. Keep
+unuploaded work private. No live publication.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
