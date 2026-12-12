@@ -31,13 +31,15 @@ Python replay commit). `scripts/check` and 28 replay tests passed.
 clarify that Health is the sole coaching workspace. No separate history reader
 or parallel memory database. See `git log -1 -- docs/tasks/067-health-workspace.md`.
 
-**Next: one refresh, two views (M4).** Start a child task for the source
-boundary in [056's checklist](056-coach-delivery.md#integration-checklist-before-a-live-pilot).
-Use an offline synthetic test around the existing `scripts/coach-export`
-session mapping. Isolate the pure mapping from sign-in and writes. Prove the
-compact Health output stays compatible while the same raw rows supply a
-minimal technical view to 066. Test duplicate names, corrections and omitted
-fields. Do not run a real refresh, change Health or enable transport.
+[068 refresh views](068-refresh-views.md) extracted the compact mapping
+(`e18ac76`) and proved the synthetic two-view handoff through 066. The 31
+replay tests now require Deno. See `git log -1 -- docs/tasks/068-refresh-views.md`.
+
+**Next: coherent refresh handoff (M4).** Prove in temporary synthetic storage
+that interrupted or overlapping writes cannot pair new evidence with old
+Health files. Avoid additional permanent history. Live read consistency and
+independent inventory acquisition remain unverified. Do not run a real refresh,
+change Health or enable transport.
 Do not forward inbox messages, access real records, deploy infrastructure or
 enable automation. The live pilot remains gated below.
 
@@ -167,9 +169,10 @@ This plan itself initiates no such operations.
   stock logger intact. No personal publication as a test.
 
 - [x] Review Health's instructions, refresh, retention and publication boundaries (067).
-- [ ] Prove both projections from one synthetic refresh, then reject mixed owners,
-  incomplete nested records, pagination drift and partial writes. Never combine
-  a new technical result with old coaching context.
+- [x] Prove both projections from one synthetic refresh and reject mixed owners,
+  truncated nested records and changed inventories (068).
+- [ ] Check interrupted writes and concurrent refreshes. Verify the live source
+  separately before relying on complete pages or inventory consistency.
 - [ ] In synthetic replay, select context under Health's rules, invalidate advice
   after relevant corrections, and prove a read-only job cannot publish or retain
   a review. Keep provider sessions disposable. No live permission implied.

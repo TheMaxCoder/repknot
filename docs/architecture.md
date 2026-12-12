@@ -180,6 +180,12 @@ before identifiers are removed. It does not mirror Health's files to the phone
 or turn the replay database into personal memory. Existing brief publication
 is separate from read-only prepared findings.
 
+[Task 068](tasks/068-refresh-views.md) isolates the shared compact mapper in
+`scripts/coach-sessions.ts`. The offline `scripts/coach-eval/refresh.ts` replay
+checks a synthetic batch against independent before/after session inventories
+and nested counts, then passes an allowlisted view to the laptop evidence tests.
+The live exporter still selects compact inputs only; no technical file is saved.
+
 ## Offline coaching evaluation
 
 [Task 052](tasks/052-weekly-replay.md) adds a pure domain replay in
