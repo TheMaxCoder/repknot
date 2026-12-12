@@ -63,6 +63,26 @@ class CoachSnapshotTest {
         assertEquals(3, access.review.findings.size)
     }
 
+    @Test fun isolatedDatabaseFrameResolvesOnlyBeforeCorrectionOrWithdrawal() {
+        val frame = requireNotNull(javaClass.getResourceAsStream("/coach-db-v1.json")).bufferedReader().use { it.readLine() }
+        val owner = "00000000-0000-4000-a000-000000000001"
+        val first = "10000000-0000-4000-a000-000000000001"
+        val last = "10000000-0000-4000-a000-000000000002"
+        val bound = request.copy(account = owner, workout = last, requestId = "20000000-0000-4000-a000-000000000001",
+            revision = "07832315123efc4c736db9f37672e05ea97283963d85ed07a5bf08d9ec4d25e3")
+        // Initial insert plus one exercise and one set produce server revision 3.
+        val archive = listOf(snapshot(first, 5, 3, 4.0), snapshot(last, 0, 3, 6.0)).map { entry ->
+            entry.copy(exercises = entry.exercises.map { it.copy(exerciseId = "30000000-0000-4000-a000-000000000001") })
+        }
+        val access = requireNotNull(coachSnapshot(archive, day).access(bound, owner, owner, true, 110))
+        val received = requireNotNull(CoachSlot.pending(access)).receive(access, frame)
+        assertEquals(ReviewSignal.UP, received.visible(access)?.signal)
+        assertNull(received.withdraw(bound).receive(access, frame).visible(access))
+        val edited = archive.last().let { it.copy(row = it.row.copy(baseRevision = 4)) }
+        val stale = coachSnapshot(listOf(archive.first(), edited), day).access(bound, owner, owner, true, 111)
+        assertNull(received.visible(stale))
+    }
+
     @Test fun changeToAnySourceOrWindowInvalidatesEarlierReply() {
         for (row in listOf(prior.row.copy(baseRevision = 2), prior.row.copy(localRevision = 4),
             prior.row.copy(uploadRequested = false), prior.row.copy(baseRevision = null),

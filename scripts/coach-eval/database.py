@@ -96,7 +96,8 @@ def project(sql, between=None):
 
 
 def seed(sql):
-    sql("insert into exercises(slug,name,default_unit) values ('example','Example','kg');", A)
+    sql("insert into exercises(id,slug,name,default_unit) values "
+        "('30000000-0000-4000-a000-000000000001','example','Example','kg');", A)
     for key, reps in [(PRIOR, 4), (LATEST, 6)]:
         if push(sql, key, reps)["status"] != "applied":
             raise RuntimeError("Initial upload failed")
@@ -111,6 +112,70 @@ def snapshot(views):
 
 
 class DatabaseTest(unittest.TestCase):
+    def test_immutable_owner_mailbox_and_terminal_withdrawal(self):
+        with database() as sql:
+            sql((HERE / "mailbox.sql").read_text())
+            seed(sql)
+            current = snapshot(project(sql))
+            request = current.request
+            ticket = request["requestId"]
+            frame = assess(lambda: current, lambda _: "SHOW 1")
+            expected = (HERE.parents[1] / "android/data/src/test/resources/coach-db-v1.json").read_text().strip()
+            self.assertEqual(expected, frame)
+
+            # All SQL values below are fixed synthetic fixtures, never user or adapter text.
+            create = (f"insert into coach_requests(request_id,body) values "
+                      f"('{ticket}','{json.dumps(request)}')")
+            deliver = f"insert into coach_results(request_id,frame) values ('{ticket}','{frame}')"
+            withdraw = f"insert into coach_withdrawals(request_id) values ('{ticket}')"
+            fetch = f"select row_to_json(i) from coach_inbox i where request_id='{ticket}';"
+
+            def denied(statement, owner):
+                sql(f"""do $$ begin
+                    {statement};
+                    raise exception 'unexpected permission';
+                  exception when insufficient_privilege then null;
+                  end $$;""", owner)
+
+            sql(create, A)
+            pending = json.loads(sql(fetch, A))
+            self.assertEqual(request, pending["body"])
+            self.assertIsNone(pending["frame"])
+            self.assertFalse(pending["withdrawn"])
+            denied(create.replace(A, B), B)  # other owner's workout
+            denied(deliver, B)
+            denied(withdraw, B)
+            denied(deliver.replace(request["revision"], "0" * 64), A)
+            for _ in range(2):
+                sql(f"{deliver} on conflict do nothing;", A)
+                self.assertEqual(expected, json.loads(sql(fetch, A))["frame"])
+            # An inconsistent retry must not replace the first request or result.
+            sql(create.replace('"expires": 200', '"expires": 201') + " on conflict do nothing;", A)
+            sql(deliver.replace('"UP"', '"DOWN"') + " on conflict do nothing;", A)
+            stored = json.loads(sql(fetch, A))
+            self.assertEqual(request, stored["body"])
+            self.assertEqual(expected, stored["frame"])
+            self.assertEqual("", sql(fetch, B))
+            for table in ("coach_requests", "coach_results", "coach_withdrawals"):
+                denied(f"delete from {table}", A)
+                denied(f"update {table} set request_id=request_id", A)
+                self.assertEqual("0", sql(f"select count(*) from {table};", B))
+                self.assertEqual("f", sql(f"select has_table_privilege('anon','{table}','select,insert');"))
+            sql(withdraw, A)
+            self.assertEqual("", sql(fetch, B))
+            self.assertEqual("0", sql("select count(*) from coach_withdrawals;", B))
+            # A second request is withdrawn while its result is in flight.
+            next_id = ticket[:-1] + "2"
+            sql(create.replace(ticket, next_id), A)
+            sql(withdraw.replace(ticket, next_id), A)
+            sql(deliver.replace(ticket, next_id), A)
+            for key in (ticket, next_id):
+                terminal = json.loads(sql(fetch.replace(ticket, key), A))
+                self.assertTrue(terminal["withdrawn"])
+                self.assertIsNone(terminal["frame"])
+            # Failed mailbox writes must not affect the ordinary workout RPC.
+            self.assertEqual("applied", push(sql, LATEST, 5, local=2, base=3)["status"])
+
     def test_upload_retry_isolation_and_edit_during_read(self):
         with database() as sql:
             seed(sql)

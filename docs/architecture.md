@@ -236,6 +236,13 @@ The synthetic fixture is shared with Android, not a live reader. The caller
 must establish ownership and snapshot completeness; a digest authenticates
 neither. Keep this projection aligned with `weeklyReview` and `compare`.
 
+[071](tasks/071-isolated-coach-db.md) runs the actual migrations and workout
+RPCs in disposable local PostgreSQL. Synthetic subjects exercise row policies,
+independent inventories and the 068–070 projections. A test-only mailbox
+stores immutable requests, exact result text and separate terminal withdrawals.
+The receiver and database tests share a frame. This does not implement live
+authentication, transport, durable phone state or a production migration.
+
 [Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
 the first logged set. It compares the two latest matching sessions only when
 load, unit and set counts agree. [Task 064](tasks/064-cue-evidence.md) keeps

@@ -42,12 +42,16 @@ synthetic interruption and concurrency checks (`git log -1 -- docs/tasks/069-ref
 selection, silence and stale-reply checks. `scripts/check` and 38 replay tests
 passed (`git log -1 -- docs/tasks/070-shadow-assessment.md`).
 
-**Next: isolated source and delivery verification (M4), pending authorization.**
-Use an isolated local database with invented owners to test complete revision
-reads and independent inventory guarantees before the mailbox checks in 056.
-Podman is available; a database image would need to be obtained. Never use the
-linked project as scratch. No real Health refresh, real provider, deployment,
-publication or pilot. Preserve separate harness work.
+[071 isolated database](071-isolated-coach-db.md) verified local sync,
+revision reads and owner-scoped mailbox behavior (`6ae9539` and `git log -1 -- docs/tasks/071-isolated-coach-db.md`).
+Both database tests, `scripts/check` and 38 replay tests passed. No active containers.
+
+**Next: receiver persistence and lifecycle (M4).** Start a child task for
+[056](056-coach-delivery.md#integration-checklist-before-a-live-pilot)'s local
+receiver state. Test atomic receipt/dismissal, restart, expiry, sign-out, disable
+and delayed replies with synthetic inputs. Keep production sync and UI unwired.
+Live source, auth and transport still require separate authorization. Never use
+the linked project as scratch. Preserve separate harness work.
 Do not forward inbox messages, access real records, deploy infrastructure or
 enable automation. The live pilot remains gated below.
 
@@ -184,7 +188,9 @@ This plan itself initiates no such operations.
 - [x] In synthetic replay, select scoped context, invalidate advice after relevant
   corrections and test a read-only adapter without publish or retention access (070).
   Real provider isolation and Health context selection remain unverified.
-- [ ] Complete the remaining 056 mailbox, withdrawal, restart and upload checks
+- [x] Validate synthetic mailbox and withdrawal policies alongside the real
+  workout migrations in isolated local PostgreSQL (071).
+- [ ] Complete the remaining 056 auth, transport, restart and upload checks
   under separate authorization before a live pilot.
 
 ### M5 — Make the phone useful offline

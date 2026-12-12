@@ -8,6 +8,11 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
 - `scripts/repknot …` — CLI as the signed-in user (`--as test2` for the second user).
 - `scripts/airtable-normalize <export-dir>` — regenerate import-ready CSVs from a
   private Airtable export (`private-data/README.md` describes the layout).
+- `python3 -B scripts/coach-eval/database.py` — synthetic sync and mailbox checks
+  in temporary local PostgreSQL 17 (rootless Podman, Python and Deno). Downloads
+  the pinned image if missing. No host port, database URL or workspace mount.
+  Removes its containers after the run; the image stays cached. This is not a
+  Supabase authentication or Android transport test. Do not deploy the replay SQL.
 - `scripts/coach-export [dir]` — read-only JSON snapshot of the owner's data for the separate
   coach workspace `../health` (its `./refresh` calls this).
 - `scripts/delegate <task-file> [feedback]` — run a task through the worker model;
