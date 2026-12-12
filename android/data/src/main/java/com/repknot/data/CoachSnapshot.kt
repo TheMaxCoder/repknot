@@ -1,6 +1,7 @@
 package com.repknot.data
 
 import com.repknot.domain.LoadUnit
+import com.repknot.domain.ReviewGap
 import com.repknot.domain.ReviewSession
 import com.repknot.domain.WeeklyReview
 import com.repknot.domain.weeklyReview
@@ -62,6 +63,17 @@ internal fun coachSnapshot(archive: List<SessionSnapshot>, through: LocalDate): 
         MessageDigest.getInstance("SHA-256").digest(material.toByteArray()).joinToString("") { "%02x".format(it) }
     } else null
     return CoachSnapshot(weeklyReview(inputs, through), revision)
+}
+
+/** On-demand local review, not an uploaded-evidence request. Include offline finishes,
+ * but do not compare across disputed history or silently substitute the current day. */
+fun localWorkoutReview(archive: List<SessionSnapshot>, today: LocalDate): WeeklyReview? {
+    val through = archive.asSequence().map { it.row }
+        .filter { it.status == "pushed" || it.status == "finished" }
+        .map { LocalDate.parse(it.performedOn) }
+        .filter { it <= today }.maxOrNull() ?: return null
+    val review = coachSnapshot(archive, through).review
+    return review.takeUnless { it.warnings.any { gap -> gap.gap == ReviewGap.CONFLICT } }
 }
 
 /** Local-only completion view. Anchor even a reopened summary to its training day. */

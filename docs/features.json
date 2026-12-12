@@ -392,5 +392,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F027",
+    "area": "workout",
+    "description": "The signed-in phone owner can open a read-only comparison of recent local workouts from Home in the debug pilot",
+    "steps": [
+      "Tap Review recent workouts on Home with the bound account signed in",
+      "Check the week ending date and the evidence for each comparison or the no-match explanation",
+      "Close and verify the workout is unchanged"
+    ],
+    "check": "e2e/local-workout-review.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

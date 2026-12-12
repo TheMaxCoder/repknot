@@ -68,9 +68,16 @@ stack (`3d97b9a` through the 077 commit). Both app scenarios, seven ordinary
 offline journeys, 38 replays, build checks, lab lint and release compilation
 passed. No open coaching edits. Standard builds remain unwired.
 
-**Next: M4 pilot boundary.** The disposable app exercise is complete. Before
-any live pilot agree with the owner on source scope, retention, deployment and
-an authenticated request protocol. Do not reuse lab IDs or its HTTP policy.
+[078 read-only phone pilot](078-phone-review.md) installed a local-only
+comparison in the ordinary debug app (`3469de5` through the 078 commit).
+Eight offline journeys, signed-in synthetic checks, build checks and 38 replays
+passed. No outstanding coaching edits; separate harness work untouched.
+
+**Next: owner pilot feedback (M6).** On Home open Review recent workouts.
+Check that the dated comparisons match the workout history and are useful.
+Do not request private values or screenshots. Before any hosted delivery agree
+on source scope, retention, deployment and an authenticated request protocol.
+Do not reuse lab IDs or its HTTP policy.
 Live source, auth and transport still require separate authorization. Never use
 the linked project as scratch. Preserve separate harness work.
 Do not forward inbox messages, access real records, deploy infrastructure or

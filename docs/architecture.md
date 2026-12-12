@@ -268,7 +268,15 @@ archive before and after a mailbox fetch. A daily UTC ticket with a fixed
 synthetic workout and request ID is a lab convention, not a live request
 protocol. Home renders local evidence only, and can dismiss it or sign out.
 The app does not push a session to get advice. Ordinary debug and release
-builds have empty hooks and no lab network policy or Home card.
+builds have empty lab hooks and no lab network policy or prepared-result card.
+
+[078](tasks/078-phone-review.md) adds a separate on-demand local comparison
+on Home in debuggable builds. It requires the signed-in user to match the
+existing device binding. The dialog observes Room invalidations only while open
+and started. It uses a transactional local snapshot and the existing weekly
+comparison ending on the latest nonfuture completed training day, including
+offline finishes. It suppresses disputed history, shows the comparison sets and
+does not store or send the review. There is no hosted mailbox or model call.
 
 [Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
 the first logged set. It compares the two latest matching sessions only when

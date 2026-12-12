@@ -1,0 +1,22 @@
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- scrollUntilVisible:
+    element: "Review recent workouts"
+    direction: DOWN
+- tapOn: "Review recent workouts"
+- assertVisible: "Workout comparison"
+- runFlow:
+    when:
+      visible: "Sign in with this phone’s workout account to review.*"
+    commands:
+      - assertNotVisible: "Week ending .*"
+      - assertNotVisible: "Latest eligible workout"
+- runFlow:
+    when:
+      notVisible: "Sign in with this phone’s workout account to review.*"
+    commands:
+      - assertVisible: "Week ending .*"
+- tapOn: "Close"
+- assertNotVisible: "Workout comparison"
+- assertVisible: "Review recent workouts"

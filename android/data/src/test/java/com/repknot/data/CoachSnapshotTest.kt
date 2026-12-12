@@ -29,6 +29,21 @@ class CoachSnapshotTest {
     private val prior = snapshot("prior", 5, 1, 4.0)
     private fun CoachSnapshot.current() = access(request, "owner", "owner", true, 110)
 
+    @Test fun localReviewDatesOfflineEvidenceAndIgnoresDraftsAndFutureWork() {
+        val finish = latest.copy(row = latest.row.copy(status = "finished", uploadRequested = false, baseRevision = null))
+        val draft = snapshot("draft", -1, 1, 7.0).let { it.copy(row = it.row.copy(status = "in_progress")) }
+        val future = snapshot("future", -60, 1, 8.0)
+        assertNull(localWorkoutReview(listOf(draft, future), day.plusDays(30)))
+        val review = requireNotNull(localWorkoutReview(listOf(future, draft, finish, prior), day.plusDays(30)))
+        assertEquals(day, review.through)
+        assertEquals(ReviewSignal.UP, review.findings.single().signal)
+        assertEquals(listOf("prior", "latest"), review.findings.single().evidence.map { it.sessionId })
+        val disputed = prior.copy(row = prior.row.copy(status = "conflict"))
+        assertNull(localWorkoutReview(listOf(finish, disputed), day))
+        assertTrue(localWorkoutReview(listOf(prior, finish.copy(sets = emptyList())), day)!!
+            .findings.none { it.signal == ReviewSignal.UP })
+    }
+
     @Test fun completionNeedsTheExactFinishedRowButNoUpload() {
         val row = latest.row.copy(status = "finished", uploadRequested = false, baseRevision = null)
         val archive = listOf(prior, latest.copy(row = row))

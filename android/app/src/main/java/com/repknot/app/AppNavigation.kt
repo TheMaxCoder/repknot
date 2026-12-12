@@ -127,6 +127,7 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                                 }
                             }
                             CoachNotesCard(coachNotesState, coachExerciseIds, openCoachNotes)
+                            LocalWorkoutReviewButton()
                             AttentionRows(progressState, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn)
                         }
                     } else holder.SaveableStateProvider("workout") {

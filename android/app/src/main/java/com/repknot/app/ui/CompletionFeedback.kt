@@ -58,7 +58,7 @@ internal fun CompletionFeedback(session: WorkoutUiState.Session, review: Workout
 }
 
 @Composable
-private fun Evidence(title: String, findings: List<ExerciseFinding>) {
+internal fun Evidence(title: String, findings: List<ExerciseFinding>) {
     Text(title, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary)
     findings.forEach { finding ->

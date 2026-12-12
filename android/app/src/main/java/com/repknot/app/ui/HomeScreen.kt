@@ -14,6 +14,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.repknot.app.CoachNotesUiState
+import com.repknot.app.LocalWorkoutReviewButton
 import com.repknot.app.ProgressUiState
 import com.repknot.app.R
 import com.repknot.app.WorkoutUiState
@@ -77,6 +78,7 @@ fun HomeScreen(today: WorkoutUiState.Today, progress: ProgressUiState,
         }
     }
     CoachNotesCard(coachNotes, exercises.map { it.exerciseId }.toSet(), openCoachNotes)
+    LocalWorkoutReviewButton()
     AttentionRows(progress, openProgress, openCheckIn)
     if (choosing) {
         ModalBottomSheet(onDismissRequest = { choosing = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
