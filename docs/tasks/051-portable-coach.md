@@ -12,16 +12,19 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M5 session planning.** [057](057-offline-feedback.md) starts at
-`076aa9e` and covers local feedback at Finish. Locate its commit with
-`git log -1 -- docs/tasks/057-offline-feedback.md`. Start a child task for
-a deterministic time-budget replay. Inspect the preview editor draft, set
-timings and rest overrides. Compare keeping the entire plan against a shorter
-version using transparent priorities, workload and uncertainty. Test that a
-suggestion is session-only and preserves completed work before wiring Start
-and Edit. No live integration required. [056](056-coach-delivery.md) tracks
-mailbox prerequisites. Existing exercise notes are unchanged. Contextual
-cues from the new coach remain open until evidence and delivery are wired.
+**Next: M5 offline coach verification.** [057](057-offline-feedback.md)
+landed in `092f72a`. [058](058-time-budget.md) covers timing replay in
+`6a5c487` and the preview UI (locate with `git log -1 -- docs/tasks/058-time-budget.md`).
+Start a child task to exercise manual changes, Finish and reconnect as one
+synthetic journey. Check prior sets, rotation, duplicate handling and late
+results. Include an active program version change while a preview is open.
+No real data or publication. [056](056-coach-delivery.md) tracks mailbox
+prerequisites for validated cues. Remaining checks are listed under M5.
+
+For the remaining coach work, keep product and design choices with the lead.
+Delegate bounded implementation with settled acceptance checks to Pi Sol High
+when useful. Use the model and thinking overrides in `scripts/delegate`.
+Review the diff and rerun checks locally.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
@@ -134,7 +137,7 @@ This plan itself initiates no such operations.
 - [x] Show compact completion feedback and a weekly trend in the existing
   finish screen. Make the underlying comparison inspectable. No chat required.
 - [ ] Show validated contextual cues beside the relevant exercise, weight or timer.
-- [ ] Prepare the next workout and time-budget alternatives using priorities,
+- [x] Prepare the next workout and time-budget alternatives using priorities,
   recent workload, upcoming sessions, observed timings and rest. Show uncertainty
   when timings are sparse. Offer a shorter plan in one tap, editable before Start.
 - [ ] In airplane mode launch, edit, start, log, resume after process death and

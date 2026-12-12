@@ -148,6 +148,27 @@ private fun PreviewScreen(preview: WorkoutUiState.Preview, vm: WorkoutViewModel,
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+    if (preview.limits.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FilterChip(selected = preview.selected == null, onClick = { vm.selectBudget(preview, null) },
+                    label = { Text(stringResource(R.string.budget_full)) })
+                preview.limits.forEach { limit ->
+                    FilterChip(selected = preview.selected == limit, onClick = { vm.selectBudget(preview, limit) },
+                        label = { Text(stringResource(R.string.budget_minutes, limit)) })
+                }
+            }
+            preview.estimate?.let { plan ->
+                val total = preview.workout.exercises.sumOf { it.sets }
+                Text(stringResource(R.string.budget_summary, plan.minutes, plan.counts.sum(), total),
+                    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(if (plan.counts.sum() == total) R.string.budget_fits else R.string.budget_reason),
+                    style = MaterialTheme.typography.bodySmall)
+                if (plan.sparse) Text(stringResource(R.string.budget_sparse),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
     preview.exercises.forEachIndexed { index, exercise ->
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             HorizontalDivider()

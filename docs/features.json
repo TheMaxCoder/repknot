@@ -271,5 +271,21 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F019",
+    "area": "workout",
+    "description": "Choose a time budget for one workout preview offline",
+    "steps": [
+      "Preview the next workout and select 30 min",
+      "Check the estimated time and set count, then restore Full",
+      "Select 20 min, open Edit and return, start and log a set",
+      "Restart and confirm the set remains, discard and check the next preview defaults to Full"
+    ],
+    "check": "e2e/time-budget.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

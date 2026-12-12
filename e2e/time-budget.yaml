@@ -1,0 +1,25 @@
+# Time options affect this preview only. The selected workout survives a restart.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Preview"
+- tapOn: "30 min"
+- assertVisible: "About .* min · .* sets"
+- tapOn: "Full"
+- assertNotVisible: "About .* min · .* sets"
+- tapOn: "20 min"
+- assertVisible: "Today only.*"
+- tapOn: "Edit"
+- tapOn: "Done"
+- assertVisible: "About .* min · .* sets"
+- tapOn: "Start workout"
+- assertNotVisible: "20 min"
+- tapOn: "Log set"
+- stopApp
+- launchApp
+- assertVisible: "Logged sets · 1 / 2"
+- runFlow: common/discard-workout.yaml
+- tapOn: "Preview"
+- assertVisible: "30 min"
+- assertNotVisible: "About .* min · .* sets"
+- back

@@ -11,6 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
@@ -28,7 +29,9 @@ sealed interface WorkoutUiState {
     /** A workout looked at before starting it; nothing is stored until `start`. */
     data class Preview(val programName: String, val workout: ProgramWorkout, val suggested: Boolean,
                        val exercises: List<PreviewExerciseUi>, val rows: List<SessionExerciseRow> = emptyList(),
-                       val choices: List<ExerciseRow> = emptyList()) : WorkoutUiState
+                       val choices: List<ExerciseRow> = emptyList(),
+                       val limits: List<Int> = emptyList(), val selected: Int? = null,
+                       val estimate: TimePlan? = null) : WorkoutUiState
 }
 data class ExerciseUi(val row: SessionExerciseRow, val sets: List<SetRow>, val previous: Prefill, val suggestion: SetSuggestion, val previousOn: LocalDate?, val target: TodayTarget?, val deltas: List<SetDelta>, val programRestS: Int?)
 data class SetSuggestion(val load: Double?, val unit: LoadUnit, val reps: Double?)
@@ -112,7 +115,7 @@ class WorkoutViewModel(
 ) : ViewModel() {
     private val currentId = MutableStateFlow(current.get())
     private val previewKey = MutableStateFlow<String?>(null)
-    private val previewDraft = MutableStateFlow<List<SessionExerciseRow>?>(null)
+    private val previewDraft = MutableStateFlow<PreviewDraft?>(null)
     private var undoToken: Pair<SessionExerciseRow, Int>? = null
     private val mutableState = MutableStateFlow<WorkoutUiState>(WorkoutUiState.Loading)
     val state: StateFlow<WorkoutUiState> = mutableState.asStateFlow()
@@ -144,7 +147,8 @@ class WorkoutViewModel(
                 mutableState.value = when {
                     snapshot != null -> sessionState(snapshot, history, reference.activeExercises(),
                         snapshot.row.programId?.let { reference.getWorkouts(it) }.orEmpty(), reference.getPrescriptions())
-                    program != null && key != null -> previewState(program, programRow?.name, key, history, draft, reference.activeExercises())
+                    program != null && key != null -> previewState(program, programRow?.name, key, history, draft?.rows, reference.activeExercises())
+                        ?.copy(limits = draft?.plans?.keys.orEmpty().toList(), selected = draft?.selected, estimate = draft?.plan)
                         ?: todayState(program, programRow?.name, history)
                     else -> todayState(program, programRow?.name, history)
                 }
@@ -169,9 +173,42 @@ class WorkoutViewModel(
         if (previewKey.value == workoutKey && previewDraft.value != null) return@action
         val program = reference.activeProgram() ?: return@action
         val workout = program.workouts.firstOrNull { it.key == workoutKey } ?: return@action
-        previewDraft.value = startRows(uuid(), today(), program, workout, ::uuid).second
+        val date = today()
+        val draft = PreviewDraft(startRows(uuid(), date, program, workout, ::uuid).second)
+        previewDraft.value = draft
         previewKey.value = workoutKey
         undoToken = null
+        // Optional preparation never blocks Start. Discard results after edits, closure or Start.
+        viewModelScope.launch {
+            try {
+                val plans = withContext(Dispatchers.Default) {
+                    val history = budgetHistory(sessions.allSnapshots(), date)
+                    val workouts = reference.getWorkouts(program.id)
+                    val prescriptions = reference.getPrescriptions()
+                    val overrides = restOverrides.value
+                    val rests = workout.exercises.associate { exercise ->
+                        val id = exercise.exerciseId
+                        val target = programRestS(workoutKey, program.id, workouts, prescriptions, id)
+                        id to restTargetS(id, target, overrides)
+                    }
+                    listOf(20, 30, 45).mapNotNull { limit ->
+                        timePlan(workout, program, limit, rests, history.recentSets, history.intervalsS)
+                            ?.let { limit to it }
+                    }.toMap()
+                }
+                if (previewDraft.value === draft) previewDraft.value = draft.copy(plans = plans)
+            } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                Log.w("WorkoutPreview", "Timing unavailable")
+            }
+        }
+    }
+
+    fun selectBudget(preview: WorkoutUiState.Preview, limit: Int?) = action {
+        val draft = previewDraft.value ?: return@action
+        if (current.get() == null && previewKey.value == preview.workout.key && draft.rows == preview.rows) {
+            previewDraft.value = draft.select(limit)
+        }
     }
     fun closePreview() { previewKey.value = null; previewDraft.value = null; undoToken = null }
     /** Abandons the current workout if it never left the phone (see SessionDao.discard); back to today's workout. */
@@ -185,7 +222,7 @@ class WorkoutViewModel(
         val workout = program.workouts.firstOrNull { it.key == workoutKey } ?: return@action
         val id = uuid()
         val (row, exercises) = startRows(id, today(), program, workout, ::uuid)
-        val rows = if (previewKey.value == workoutKey) previewDraft.value?.map { it.copy(sessionId = id) } ?: exercises else exercises
+        val rows = if (previewKey.value == workoutKey) previewDraft.value?.rows?.map { it.copy(sessionId = id) } ?: exercises else exercises
         if (sessions.start(row.copy(startedAt = now()), rows)) { current.set(id); currentId.value = id; closePreview() }
     }
     fun logSet(exerciseId: String, setId: String?, load: String, unit: LoadUnit, reps: String, rir: String) {
@@ -213,20 +250,20 @@ class WorkoutViewModel(
     }
     fun insertExercise(exerciseId: String, afterIndex: Int) = action {
         val exercise = reference.activeExercises().firstOrNull { it.id == exerciseId } ?: return@action
-        val draft = previewDraft.value
+        val draft = previewDraft.value?.rows
         if (previewKey.value != null && draft != null) {
             val sessionId = draft.firstOrNull()?.sessionId ?: uuid()
-            previewDraft.value = insertAt(draft, SessionExerciseRow(uuid(), sessionId, 0, exercise.id, exercise.name), afterIndex + 1)
+            previewDraft.value = PreviewDraft(insertAt(draft, SessionExerciseRow(uuid(), sessionId, 0, exercise.id, exercise.name), afterIndex + 1))
         } else {
             val id = current.get() ?: return@action
             sessions.insertExercise(SessionExerciseRow(uuid(), id, 0, exercise.id, exercise.name), afterIndex + 1)
         }
     }
     fun removeExercise(id: String) = action {
-        val draft = previewDraft.value
+        val draft = previewDraft.value?.rows
         if (previewKey.value != null && draft != null) {
             val index = draft.indexOfFirst { it.id == id }
-            if (index >= 0) { undoToken = draft[index] to index; previewDraft.value = remove(draft, id) }
+            if (index >= 0) { undoToken = draft[index] to index; previewDraft.value = PreviewDraft(remove(draft, id)) }
         } else {
             val sessionId = current.get() ?: return@action
             val row = sessions.getExercise(id)?.takeIf { it.sessionId == sessionId } ?: return@action
@@ -239,19 +276,19 @@ class WorkoutViewModel(
     fun undoRemove() = action {
         val (row, index) = undoToken ?: return@action
         undoToken = null
-        val draft = previewDraft.value
-        if (previewKey.value != null && draft != null) previewDraft.value = insertAt(draft, row, index)
+        val draft = previewDraft.value?.rows
+        if (previewKey.value != null && draft != null) previewDraft.value = PreviewDraft(insertAt(draft, row, index))
         else if (current.get() == row.sessionId) sessions.insertExercise(row, index)
     }
     fun moveExerciseTo(id: String, index: Int) = action {
-        val draft = previewDraft.value
-        if (previewKey.value != null && draft != null) previewDraft.value = moveTo(draft, id, index)
+        val draft = previewDraft.value?.rows
+        if (previewKey.value != null && draft != null) previewDraft.value = PreviewDraft(moveTo(draft, id, index))
         else if (sessions.getExercise(id)?.sessionId == current.get()) sessions.moveExerciseTo(id, index)
     }
     fun replace(id: String, exerciseId: String) = action {
         val exercise = reference.activeExercises().firstOrNull { it.id == exerciseId } ?: return@action
-        val draft = previewDraft.value
-        if (previewKey.value != null && draft != null) previewDraft.value = replace(draft, id, exercise.id, exercise.name)
+        val draft = previewDraft.value?.rows
+        if (previewKey.value != null && draft != null) previewDraft.value = PreviewDraft(replace(draft, id, exercise.id, exercise.name))
         else if (sessions.getExercise(id)?.sessionId == current.get()) sessions.substituteExercise(id, exercise.id, exercise.name)
     }
     fun moveExercise(id: String, delta: Int) = exerciseAction(id) { sessions.moveExercise(id, delta) }

@@ -23,6 +23,13 @@ starts the clock. A draft is lost on process death. The rest strip remains visib
 the normal footer holds the rest timer and Finish action. Session headers omit date and global
 navigation; selection/preview retain their navigation.
 
+Preview prepares optional 20, 30 and 45 minute estimates from a local snapshot
+([058](tasks/058-time-budget.md)). Preparation runs off the main thread and can
+only attach choices to the unchanged draft. Full restores the original rows.
+Each time option only removes rows or reduces planned set counts. Manual edits
+retire all choices. Start persists the visible prescription through the existing
+session path. No program, history, timer or upload changes are required.
+
 The app shell (task 030, [ADR 004](decisions/004-app-navigation-and-history.md)) has
 Home, History and Progress bottom destinations with independent saveable detail stacks.
 Settings opens from the originating page; detail Back returns to that origin. Reselecting

@@ -1,6 +1,6 @@
 # 058 — Time-budget preview
 
-Status: in progress · starting commit 092f72a94232309b54efa8f76dee110ea65b121d
+Status: done · starting commit 092f72a94232309b54efa8f76dee110ea65b121d
 
 ## Outcome and plan
 Part of [051](051-portable-coach.md), M5, under ADR 010. Offer a session-only
@@ -47,3 +47,24 @@ and four domain tests cover boundaries and an exhaustive synthetic budget sweep.
 
 Verified steps 1–2 with scripts/check and python3 -B -m unittest discover -s
 scripts/coach-eval (19 passed). Next wire the preview and test on device.
+
+## Preview integration after 6a5c487
+Offer feasible presets (20, 30 and 45 minutes) beside Full. Preparing choices
+is optional and does not hold the action lock. The result can only attach to
+the original draft by identity. Rebuild each choice from that draft, reindex
+surviving rows, clear options after structural edits and use the existing
+Start path. No active session input, program mutation or remote call.
+
+Reviewed the timing projection and tests. scripts/check passed with the new
+draft tests. Checked Full and two shorter estimates visually in airplane
+mode with no active default network on the synthetic emulator. Limited
+history is labeled. Presets and timing constants need pilot calibration.
+
+scripts/init installed the debug build. scripts/e2e --no-install passed all
+five flows on the working tree offline, including selecting a shorter workout,
+opening Edit, starting, logging and restarting with the reduced target intact.
+Also manually removed an exercise in the shortened preview and verified the
+edited list kept its reduced targets and retired the options. Restored network
+settings and ran scripts/init --stop. No physical phone, real history, upload
+or cross-version refresh tested. F019 awaits independent review. No unfinished
+changes for 058. Next see [051](051-portable-coach.md) for M5 reconnect checks.
