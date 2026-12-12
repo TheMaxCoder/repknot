@@ -20,6 +20,16 @@ class CoachSnapshotTest {
     private val prior = snapshot("prior", 5, 1, 4.0)
     private fun CoachSnapshot.current() = access(request, "owner", "owner", true, 110)
 
+    @Test fun completionNeedsTheExactFinishedRowButNoUpload() {
+        val row = latest.row.copy(status = "finished", uploadRequested = false, baseRevision = null)
+        val archive = listOf(prior, latest.copy(row = row))
+        assertEquals(ReviewSignal.UP, completionReview(archive, row)?.findings?.single()?.signal)
+        assertNull(completionReview(archive, row.copy(localRevision = 5)))
+        val draft = row.copy(status = "in_progress")
+        assertNull(completionReview(listOf(latest.copy(row = draft)), draft))
+        assertNull(completionReview(listOf(prior), row))
+    }
+
     @Test fun laptopDigestMatchesRegardlessOfOrderAndResolvesTheSharedFrame() {
         val frame = requireNotNull(javaClass.getResourceAsStream("/coach-v1.jsonl")).bufferedReader().use {
             it.readLine()

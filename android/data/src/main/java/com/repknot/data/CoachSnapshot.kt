@@ -63,3 +63,9 @@ internal fun coachSnapshot(archive: List<SessionSnapshot>, through: LocalDate): 
     } else null
     return CoachSnapshot(weeklyReview(inputs, through), revision)
 }
+
+/** Local-only completion view. Anchor even a reopened summary to its training day. */
+fun completionReview(archive: List<SessionSnapshot>, row: SessionRow): WeeklyReview? {
+    if (row.status !in setOf("finished", "pushed") || archive.singleOrNull { it.row.id == row.id }?.row != row) return null
+    return coachSnapshot(archive, LocalDate.parse(row.performedOn)).review
+}

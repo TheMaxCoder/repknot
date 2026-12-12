@@ -255,5 +255,21 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F018",
+    "area": "workout",
+    "description": "Finishing a workout shows local comparisons and a weekly trend before upload",
+    "steps": [
+      "Start a workout, log a set and finish",
+      "See Workout review and Last 7 days while the workout is still local",
+      "Open How this compares to inspect the comparison rules",
+      "Resume the workout and see the review disappear"
+    ],
+    "check": "e2e/workout-review.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

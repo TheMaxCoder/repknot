@@ -8,6 +8,7 @@ import com.repknot.data.*
 import com.repknot.domain.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -150,6 +151,18 @@ class WorkoutViewModel(
             }
         }
     }
+
+    /** Collected only while the finish screen is visible. Review errors never stop the logger. */
+    internal fun review(row: SessionRow): Flow<WorkoutReview?> = sessions.observeAllSessions()
+        .mapLatest {
+            completionReview(sessions.allSnapshots(), row)?.let { workoutReview(it, row.id) }
+        }
+        .catch { error ->
+            if (error is CancellationException || error !is Exception) throw error
+            Log.w("WorkoutReview", "Local comparison unavailable")
+            emit(null)
+        }
+        .flowOn(Dispatchers.Default)
 
     fun toggleRestTarget(exerciseId: String, current: Int) { setRestOverride(exerciseId, toggledRestTarget(current)) }
     fun preview(workoutKey: String) = action {

@@ -143,14 +143,25 @@ Sync model: [ADR 001](decisions/001-sync-model.md) — server data cached and re
 open, in-progress sessions phone-only, finished sessions pushed whole with retry and
 revision-based conflict detection. No general sync framework.
 
+## Offline completion feedback
+
+[Task 057](tasks/057-offline-feedback.md) shows a collapsible local review
+under the workout header after Finish, including before upload. The ViewModel
+observes session changes while the review is displayed and reads the archive
+transactionally off the main thread. The training date anchors the comparison.
+The session subset and seven-day trend use the latest eligible result per
+exercise against its previous comparable exposure within 28 days. A match
+requires the same position, unit, mode, top load and number of top sets.
+Details use the existing exposure formatter. Resume removes the review.
+This path needs no coaching account, model response or upload.
+
 ## Offline coaching evaluation
 
 [Task 052](tasks/052-weekly-replay.md) adds a pure domain replay in
 `WeeklyReview.kt`. It compares the latest eligible exposure from the last seven
 calendar days with the prior and earliest comparable entries in a 28-day window.
 The result carries source exposures and exclusion reasons. It uses the Progress
-comparison rules with additional eligibility checks. It has no UI, network,
-persistence or publication path. See [ADR 010](decisions/010-portable-coach.md).
+comparison rules with additional eligibility checks. Task 057 consumes it locally. See [ADR 010](decisions/010-portable-coach.md).
 
 [Task 053](tasks/053-coach-evaluation.md) adds a test-only JVM projection
 (`:domain:coachCases`) and standalone evaluation under `scripts/coach-eval/`.

@@ -12,15 +12,16 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M5 offline feedback.** [056](056-coach-delivery.md) covers the M4
-synthetic contract from `05ef958` through `git log -1 -- docs/tasks/056-coach-delivery.md`.
-[ADR 011](../decisions/011-coach-delivery.md) selects authenticated sync with
-a separate mailbox. No live transport yet. Start a child task to map a
-finished workout to a local, inspectable comparison on its completion screen.
-Use `coachSnapshot` and include unuploaded completions. Keep logging independent,
-skip new Home reading, and check the synthetic flow on device. No dependency
-on cloud delivery. Before piloting remote feedback implement the integration
-checklist in 056. Keep live records and publication out of tests.
+**Next: M5 session planning.** [057](057-offline-feedback.md) starts at
+`076aa9e` and covers local feedback at Finish. Locate its commit with
+`git log -1 -- docs/tasks/057-offline-feedback.md`. Start a child task for
+a deterministic time-budget replay. Inspect the preview editor draft, set
+timings and rest overrides. Compare keeping the entire plan against a shorter
+version using transparent priorities, workload and uncertainty. Test that a
+suggestion is session-only and preserves completed work before wiring Start
+and Edit. No live integration required. [056](056-coach-delivery.md) tracks
+mailbox prerequisites. Existing exercise notes are unchanged. Contextual
+cues from the new coach remain open until evidence and delivery are wired.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
@@ -130,8 +131,9 @@ This plan itself initiates no such operations.
 
 ### M5 — Make the phone useful offline
 
-- [ ] Show compact completion feedback, a weekly trend and contextual cues in
-  existing screens. Make the underlying comparison inspectable. No chat required.
+- [x] Show compact completion feedback and a weekly trend in the existing
+  finish screen. Make the underlying comparison inspectable. No chat required.
+- [ ] Show validated contextual cues beside the relevant exercise, weight or timer.
 - [ ] Prepare the next workout and time-budget alternatives using priorities,
   recent workload, upcoming sessions, observed timings and rest. Show uncertainty
   when timings are sparse. Offer a shorter plan in one tap, editable before Start.

@@ -112,7 +112,11 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
         // (unfinished set input, selected exercise, note drafts, scroll) across an editor round trip.
         if (editing && (preview != null || session?.row?.status == "in_progress")) screens.SaveableStateProvider("editor") {
             WorkoutEditor(session, preview, vm, Modifier.padding(padding).consumeWindowInsets(padding)) { editing = false }
-        } else screens.SaveableStateProvider("logger") { Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
+        } else screens.SaveableStateProvider("logger") {
+            val scroll = rememberScrollState()
+            val completed = session?.row?.status in setOf("finished", "pushed")
+            LaunchedEffect(completed) { if (completed) scroll.scrollTo(0) }
+            Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(scroll).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (session == null && preview != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 SettingsButton(signedOut, openSettings)
@@ -217,6 +221,12 @@ private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel,
         }
     }
     if (session.row.light) Text(stringResource(R.string.light_day), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+    if (session.row.status == "finished" || session.row.status == "pushed") {
+        key(session.row) {
+            val review by remember(session.row) { vm.review(session.row) }.collectAsState(initial = null)
+            review?.let { CompletionFeedback(session, it) }
+        }
+    }
     if (index >= 0) {
         val exercise = session.exercises[index]
         holder.SaveableStateProvider(exercise.row.id) {
