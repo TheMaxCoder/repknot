@@ -6,6 +6,11 @@ Updated: 2026-11-28
 Parked by the owner (2026-12-11): [050 — Work through Linear tickets and pull requests](tasks/050-pr-and-linear-flow.md).
 Mention it in one line and ask whether to start; its defaults are already decided, so don't re-open them.
 
+## Coaching roadmap
+
+[051 — Portable workout coach](tasks/051-portable-coach.md) is ready. For “continue the coach”,
+resume the synthetic read-only replay in M1. The harness handoff below remains separate.
+
 ## Current state
 
 - Android app/domain/data modules; dynamic dark Compose workout logging, Home/History/
