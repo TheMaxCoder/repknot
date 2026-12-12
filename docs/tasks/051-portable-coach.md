@@ -18,11 +18,18 @@ landed in `b9355fc` and `1639c04` with offline device checks. M5 cue follow-up
 `git log -1 -- docs/tasks/064-cue-evidence.md`. Build, lint, JVM and replay
 checks passed. No pending coach edits. Leave unrelated harness and review files alone.
 
-**In progress: [065 optional push-to-talk](065-voice-input.md).** Add explicitly
-invoked on-device dictation drafts in Quick input. Keep typing available. Verify unavailable recognition, denial, cancellation,
-context switches and late results. Never auto-save, execute a command or fall
-back to sending audio to a remote service. Preserve the offline inbox boundary.
-The live pilot is gated below. No automation or publication is approved.
+[065 optional push-to-talk](065-voice-input.md) landed after `bdbe129` in
+`6e40286` and the integration commit (`git log -1 -- docs/tasks/065-voice-input.md`).
+Build, lint, JVM, 19 replay tests and seven offline journeys passed. Actual
+speech recognition and accuracy on the test phone remain an owner check.
+
+**Next: laptop evidence parity.** Start a child task for the first item in
+[056's integration checklist](056-coach-delivery.md#integration-checklist-before-a-live-pilot).
+Use a synthetic revision-bearing fixture to reproduce the Android evidence and
+revision digest independently on the laptop. Test mismatches and missing or
+stale revisions before any mailbox work. The existing export omits revisions.
+Do not forward inbox messages, access real records, deploy infrastructure or
+enable automation. The live pilot remains gated below.
 
 | Milestone | Implementation and verification records |
 |---|---|
@@ -170,7 +177,7 @@ This plan itself initiates no such operations.
 
 - [x] Add contextual text, offline capture and explicit local timer actions.
   Text never executes commands. Expire timer requests instead of replaying.
-- [ ] Add optional push-to-talk. Test permission denial, unavailable transcription,
+- [x] Add optional push-to-talk. Test permission denial, unavailable transcription,
   cancel, ambiguous commands and context changes.
 - [x] Keep app ideas in a separate private inbox. Verify an idea never sends a
   workout record or creates a public issue. Keep longer conversations on the laptop.

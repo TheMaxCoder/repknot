@@ -362,5 +362,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F025",
+    "area": "workout",
+    "description": "Quick input offers optional on-device dictation into an editable draft and keeps typing available",
+    "steps": [
+      "Open Quick input on a supported device, grant microphone access and hold to speak",
+      "Release, edit the transcript and verify that only Save retains the message",
+      "Cancel another attempt or deny access and confirm typed input still works"
+    ],
+    "check": "e2e/quick-input.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

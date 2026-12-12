@@ -229,6 +229,14 @@ the session. The timer and alerts use the same derived target. A new set or
 base target invalidates the extension. The normal target toggle still works
 from the saved default. No pending action is stored.
 
+[Task 065](tasks/065-voice-input.md) adds optional dictation to both Quick
+input categories. On Android 12+ use only the platform on-device recognizer
+when available. Request microphone access explicitly; granting it does not
+start listening. Each press has a disposable recognizer. Only its final result
+may append to the current editable draft. Cancel on background or context
+change and ignore late callbacks. No audio is stored by the app. No generic
+recognizer, remote fallback, automatic save or command interpretation.
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,

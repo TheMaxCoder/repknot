@@ -32,7 +32,9 @@ internal fun QuickInputDialog(
     val app = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var category by remember { mutableStateOf(Category.Question) }
-    var draft by remember(category) { mutableStateOf("") }
+    var draft by remember(context, category) { mutableStateOf("") }
+    val voice = remember(context, category) { VoiceDraft { draft = it } }
+    val dictating = voice.state.active
     var items by remember(category) { mutableStateOf<List<QuickInput>?>(null) }
     var busy by remember { mutableStateOf(false) }
     var failed by remember(category) { mutableStateOf(false) }
@@ -61,7 +63,11 @@ internal fun QuickInputDialog(
     }
     LaunchedEffect(category) { load() }
 
-    AlertDialog(onDismissRequest = { if (!busy) dismiss() }, title = { Text(stringResource(R.string.quick_input)) },
+    fun cancelOrClose() {
+        if (voice.state.active) voice.cancel() else if (!busy) dismiss()
+    }
+
+    AlertDialog(onDismissRequest = ::cancelOrClose, title = { Text(stringResource(R.string.quick_input)) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 if (category == Category.Question && draft.isEmpty() && captured != null) {
@@ -71,7 +77,7 @@ internal fun QuickInputDialog(
                         val seconds = captured.baseTargetS + if (extended) EXTRA_REST_S else 0
                         Text(stringResource(R.string.quick_rest_target, restText(seconds.toLong())),
                             style = MaterialTheme.typography.labelLarge)
-                        FilledTonalButton(onClick = {
+                        FilledTonalButton(enabled = !dictating, onClick = {
                             if (category == Category.Question && draft.isEmpty() &&
                                 changeRest(captured, context.sessionExerciseId, action)) timerChanged = true
                         }) { Text(stringResource(if (extended) R.string.quick_rest_undo else R.string.quick_rest_add)) }
@@ -82,7 +88,12 @@ internal fun QuickInputDialog(
                     for (choice in Category.entries) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
                             selected = choice == category, enabled = !busy, role = Role.RadioButton,
-                            onClick = { category = choice }), verticalAlignment = Alignment.CenterVertically) {
+                            onClick = {
+                                if (category != choice) {
+                                    voice.cancel()
+                                    category = choice
+                                }
+                            }), verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(choice == category, onClick = null, enabled = !busy)
                             Text(stringResource(choice.label), Modifier.padding(start = 12.dp))
                         }
@@ -93,11 +104,12 @@ internal fun QuickInputDialog(
                 CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
                     key(category) {
                         OutlinedTextField(draft, { if (it.length <= QUICK_INPUT_LIMIT) draft = it },
-                            modifier = Modifier.fillMaxWidth(), enabled = !busy, minLines = 2, maxLines = 4,
+                            modifier = Modifier.fillMaxWidth(), enabled = !busy && !dictating, minLines = 2, maxLines = 4,
                             label = { Text(stringResource(R.string.quick_text)) },
                             supportingText = { Text("${draft.length}/$QUICK_INPUT_LIMIT") })
                     }
                 }
+                VoiceInput(voice, draft, enabled = !busy && items != null)
                 if (failed) {
                     Text(stringResource(R.string.quick_error), color = MaterialTheme.colorScheme.error)
                     if (items == null) TextButton(onClick = { load() }) { Text(stringResource(R.string.quick_retry)) }
@@ -106,7 +118,7 @@ internal fun QuickInputDialog(
                     HorizontalDivider()
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(item.text, Modifier.weight(1f))
-                        IconButton(enabled = !busy, onClick = {
+                        IconButton(enabled = !busy && !dictating, onClick = {
                             access {
                                 when (item) {
                                     is ExerciseQuestion -> deleteQuestion(context.exerciseId, item.id)
@@ -122,7 +134,7 @@ internal fun QuickInputDialog(
         },
         confirmButton = {
             val focus = LocalFocusManager.current
-            TextButton(enabled = !busy && items != null && validQuickInput(draft), onClick = {
+            TextButton(enabled = !busy && !dictating && items != null && validQuickInput(draft), onClick = {
                 focus.clearFocus()
                 val text = draft
                 when (category) {
@@ -131,8 +143,12 @@ internal fun QuickInputDialog(
                 }
             }) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = dismiss) {
-            Text(stringResource(if (timerChanged && draft.isEmpty()) R.string.quick_close else R.string.cancel))
+        dismissButton = { TextButton(enabled = !busy, onClick = ::cancelOrClose) {
+            Text(stringResource(when {
+                dictating -> R.string.voice_cancel
+                timerChanged && draft.isEmpty() -> R.string.quick_close
+                else -> R.string.cancel
+            }))
         } },
     )
 }

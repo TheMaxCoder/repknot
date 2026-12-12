@@ -7,6 +7,18 @@ appId: com.repknot.app
 - tapOn: "Message"
 - inputText: "Cancel this draft"
 - hideKeyboard
+- assertVisible: "Hold to speak|Enable on-device dictation|On-device dictation unavailable.*"
+# The synthetic emulator has no audio input. A silent attempt must preserve typing.
+- runFlow:
+    when:
+      visible: "Hold to speak"
+    commands:
+      - longPressOn: "Hold to speak"
+      - extendedWaitUntil:
+          visible: "No transcript.*|On-device dictation unavailable.*|Microphone access is off.*"
+          timeout: 20000
+      - assertVisible: "Cancel this draft"
+      - assertNotVisible: "Delete: Cancel this draft"
 - tapOn: "Cancel"
 - tapOn: "Workout menu"
 - tapOn: "Quick input"

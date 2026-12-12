@@ -1,6 +1,6 @@
 # 065 — Dictate a Quick input draft on device
 
-Status: in progress · starting commit `bdbe129f66da480270bd9441d0a3b6fbff097881`
+Status: done · starting commit `bdbe129f66da480270bd9441d0a3b6fbff097881`
 
 ## Outcome and scope
 
@@ -14,4 +14,8 @@ M6 of [051](051-portable-coach.md). Hold to speak, release to finish, edit the d
 
 ## Verification and handoff
 
-Baseline: app supports API 26+, no microphone permission or speech integration. Existing drafts are transient and limited to 500 characters. Controller complete. `scripts/check` passed including five VoiceDraftTest cases with a synthetic capture. No hardware or permission UI tested in this step. Next wire the platform and dialog. Unrelated harness and review files stay separate.
+- `6e40286`: controller and five VoiceDraftTest cases. Synthetic final callbacks cover append, duplicate results, stale contexts, command-like words, timeout, denial and unavailable recognition. Typed text survives failure. No transcript over 500 characters is accepted.
+- Integration: optional microphone permission and hardware feature, service visibility, isolated on-device recognizer, Quick input controls and F025. Bound listening to 30 seconds and processing to 10 seconds. Back or Cancel voice during capture cancels only that attempt. Moved cancellation to the dialog action row after the first layout shrank the press target while held.
+- `scripts/check` passed, `python3 -B -m unittest discover -s scripts/coach-eval` passed 19, `scripts/e2e e2e/quick-input.yaml` passed and `scripts/e2e` passed all seven in airplane mode. Used host graphics after the default launcher selected software. A no-install boot did not find the app; normal `scripts/init` restored it and the original synthetic history matched before testing.
+- Inspected the permission prompt, denial, one-time grant, hold, silence and Back cancellation. No listening on grant. The revised button stayed full width. Original session, exercise and set digests matched afterward. Microphone access revoked, user-set flag cleared; Android retains a one-time flag with access denied. `scripts/init --stop` completed.
+- Review: new optional microphone permission; no backend or inbox changes. Device flow discards disposable synthetic workouts. The silent emulator tests fallback, not transcription quality. No physical device, screen reader or unsupported OS run. On a supported phone in airplane mode, hold to dictate a synthetic phrase, release, edit, switch categories to discard, then dictate again, Save and delete. Check accuracy in gym noise separately. Next: 051's synthetic delivery integration.
