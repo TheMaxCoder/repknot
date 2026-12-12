@@ -12,14 +12,10 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M4, read-only delivery design.** [054](054-coach-continuity.md)
-proved synthetic context transfer both ways in `192b30e`. [055](055-coach-events.md)
-completed the restart and deduplication tests from that baseline. Locate its commit
-with `git log -1 -- docs/tasks/055-coach-events.md`. Start a child task and trace
-the existing brief publication, authenticated fetch, Room caching and account
-change behavior. Compare reusing sync with a private laptop endpoint for
-versioned proposals. Document the trust boundary before choosing a transport.
-No blocker for this inspection. Keep personal records and live publication out.
+**M4 in progress.** [056](056-coach-delivery.md) starts at `05ef958`
+after [055](055-coach-events.md). [ADR 011](../decisions/011-coach-delivery.md)
+selects authenticated sync with a separate mailbox. Next test the laptop job
+to Android receiver boundary with shared synthetic frames. No live publication.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
@@ -116,10 +112,10 @@ This plan itself initiates no such operations.
 
 ### M4 — Deliver validated results safely
 
-- [ ] Evaluate existing authenticated sync and brief delivery before adding a
+- [x] Evaluate existing authenticated sync and brief delivery before adding a
   private laptop endpoint. Decide transport and trust boundaries in a short ADR
   if consequential. Separate requests, results and permissions. No broad CLI access.
-- [ ] Define versioned evidence, proposal and acknowledgment contracts. Bind to
+- [x] Define versioned evidence, proposal and acknowledgment contracts. Bind to
   account, workout, source revision or fingerprint, expiry and request ID. Reject
   invalid units, references, duplicates, stale approvals and cross-account data.
   Use deterministic policy limits and verify undo and fallback on synthetic data.

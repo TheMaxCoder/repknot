@@ -168,6 +168,12 @@ follow-ups in that workspace with an injected clock. Input invalidation removes
 dependent jobs. Lease attempts reject stale completions. A weekly marker models
 deduplication only. No background worker or notification is installed.
 
+[Task 056](tasks/056-coach-delivery.md) adds a read-only receiver in data.
+A versioned compact JSON proposal can select one exercise finding reproduced
+by the local weekly review. It cannot supply text, approve changes or execute
+actions. See [ADR 011](decisions/011-coach-delivery.md) for the planned sync
+boundary. No runtime wiring, backend schema or Room changes yet.
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,
