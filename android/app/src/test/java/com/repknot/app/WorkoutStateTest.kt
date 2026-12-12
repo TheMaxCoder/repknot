@@ -4,6 +4,7 @@ import com.repknot.data.*
 import com.repknot.domain.*
 import org.junit.Assert.*
 import org.junit.Test
+import java.time.Instant
 
 class WorkoutStateTest {
     private val row = SessionRow("s", "2026-11-01", "Workout", null, "in_progress", 0, 0, null, null, null, null)
@@ -74,6 +75,50 @@ class WorkoutStateTest {
         assertEquals(LoadUnit.KG, state.exercises[0].suggestion.unit)
         assertEquals(choices, state.choices)
     }
+    @Test fun exerciseCueUsesOnlyPriorSessionsAndYieldsToLoggingAndMoveUp() {
+        fun midnight(date: String) = Instant.parse("${date}T00:00:00Z").toEpochMilli()
+        val current = row.copy(startedAt = Instant.parse("2026-11-01T12:00:00Z").toEpochMilli())
+        val press = exercise.copy(plannedSets = 2, plannedUnit = "kg")
+        fun prior(id: String, end: Long, reps: Double) = past.copy(id = id, finishedAtMillis = end,
+            exercises = listOf(PastExercise(0, "x", List(2) { pastSet.copy(position = it, reps = reps, unit = LoadUnit.KG) })))
+        fun state(session: SessionRow = current, item: SessionExerciseRow = press,
+                  logged: List<SetRow> = emptyList(), reps: Double = 9.0, sameDay: Boolean = false) = sessionState(
+            SessionSnapshot(session, listOf(item), logged),
+            buildList {
+                add(prior("a", midnight("2026-10-04"), 8.0)) // Exactly 28 days earlier.
+                add(prior("b", midnight("2026-10-31"), reps))
+                if (sameDay) add(prior("c", midnight(current.performedOn), 7.0))
+                add(prior(current.id, midnight(current.performedOn), 12.0))
+            },
+            emptyList(), emptyList(), emptyList()).exercises.single()
+        val active = state()
+        assertEquals(ExerciseCue(16, 18, 30.0, LoadUnit.KG), active.cue)
+        assertEquals("b", (active.previous as Prefill.Previous).sessionId)
+        assertTrue(active.target is TodayTarget.Repeat)
+        assertNull(state(current.copy(light = true)).cue)
+        assertNull(state(current.copy(status = "finished")).cue)
+        assertNull(state(current.copy(startedAt = null)).cue)
+        assertNull(state(current.copy(performedOn = "")).cue)
+        assertNull(state(current.copy(performedOn = "2026-11-31")).cue)
+        assertNull(state(sameDay = true).cue)
+        assertNull(state(item = press.copy(substitutedFor = "other")).cue)
+        assertNull(state(logged = listOf(SetRow("1", "s", "e", 0, 30.0, "kg", 9.0))).cue)
+        val movingUp = state(reps = 10.0)
+        assertTrue(movingUp.target is TodayTarget.MoveUp)
+        assertNull(movingUp.cue)
+    }
+
+    @Test fun exerciseCueYieldsToActiveExerciseNotesAndDismissal() {
+        val cue = ExerciseCue(16, 18, 30.0, LoadUnit.KG)
+        val notes = CoachNotesUiState(CoachNoteUi("note", "today", null, "Brief", listOf(
+            CoachNoteItem("cue", "Pause", "x", 0), CoachNoteItem("cue", "Reset", "y", 1))))
+        assertNull(visibleExerciseCue(cue, notes.activeItemsFor("x"), dismissed = false))
+        val done = notes.copy(done = setOf(0)).activeItemsFor("x")
+        assertEquals(cue, visibleExerciseCue(cue, done, dismissed = false))
+        assertNull(visibleExerciseCue(cue, done, dismissed = true))
+        assertNull(visibleExerciseCue(null, done, dismissed = false))
+    }
+
     @Test fun targetsAndDeltasUsePreviousHistoryAndRecordedUnits() {
         val previousSet = pastSet.copy(rir = 1)
         val history = listOf(past.copy(exercises = listOf(PastExercise(0, "x", listOf(previousSet)))))

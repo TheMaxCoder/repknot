@@ -12,17 +12,24 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M5 contextual cues.** [057](057-offline-feedback.md) landed in
-`092f72a`. [058](058-time-budget.md) landed in `6a5c487` and `54c1b39`.
-[059](059-offline-reconnect.md) covers offline verification and the stale
-preview regression from `94aafbf` through the fix (locate with
-`git log -1 -- docs/tasks/059-offline-reconnect.md`). Start a child task for
-a read-only cue using locally reproducible exercise evidence. Inspect
-WeeklyReview and the existing exercise notes. Prefer one useful observation
-beside its exercise, suppress weak, stale or conflicting evidence and avoid
-duplicating existing notes. Test offline dismissal and unchanged logging.
-Keep remote delivery separate until [056](056-coach-delivery.md) prerequisites
-are met. No live publication or changes to load, rest or program.
+**Next: M5 bounded adjustments.** After [060](060-exercise-cue.md) take
+the explicit time-budget choice through synthetic dry runs and reject invalid
+estimates before selection. Preserve Full undo and the existing explanation.
+Keep automation off until explicit limits, explanation and undo are verified.
+
+| Milestone | Implementation and verification records |
+|---|---|
+| M1 | [052 weekly replay](052-weekly-replay.md) |
+| M2 | [053 evaluation](053-coach-evaluation.md) |
+| M3 | [054 portable continuity](054-coach-continuity.md), [055 event replay](055-coach-events.md) |
+| M4 | [056 synthetic delivery and live prerequisites](056-coach-delivery.md), [ADR 011](../decisions/011-coach-delivery.md) |
+| M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md) |
+
+The app runs local calculations. Laptop adapters, event processing and the
+receiver have synthetic evidence only. Before any live pilot complete the
+integration checklist in 056, verify the private workspace rules and obtain
+permission for the specific data and providers. No background service, live
+mailbox or model-driven publication is enabled.
 
 For the remaining coach work, keep product and design choices with the lead.
 Delegate bounded implementation with settled acceptance checks to Pi Astra 6.3 Medium
@@ -140,7 +147,7 @@ This plan itself initiates no such operations.
 
 - [x] Show compact completion feedback and a weekly trend in the existing
   finish screen. Make the underlying comparison inspectable. No chat required.
-- [ ] Show validated contextual cues beside the relevant exercise, weight or timer.
+- [x] Show validated contextual cues beside the relevant exercise, weight or timer.
 - [x] Prepare the next workout and time-budget alternatives using priorities,
   recent workload, upcoming sessions, observed timings and rest. Show uncertainty
   when timings are sparse. Offer a shorter plan in one tap, editable before Start.
@@ -171,14 +178,8 @@ and inspect affected screens on the synthetic emulator. Maintain feature evidenc
 and stop the emulator afterwards. Record separate workspace checks in its own
 handoff. Do not count a mocked result as live provider or device verification.
 
-**Discovery, 2026-12-12.** Planning only. Existing briefs cache the newest item
-set, so partial updates can lose cues. Program versions preserve rotation by key.
-The read-only export omits IDs and revisions. A write path needs independent
-freshness checks. See [ADR 005](../decisions/005-coach-notes.md),
+Existing briefs replace the newest item set, so partial updates can lose
+cues. Program versions preserve rotation by key. The read-only export omits
+IDs and revisions. See [ADR 005](../decisions/005-coach-notes.md),
 [ADR 006](../decisions/006-program-versions-and-coach-publishing.md) and
-[commands](../commands.md). No implementation, real-data trials or provider
-approval yet. No blocker for M1.
-
-Planning checks: `scripts/check` passed (features, debug build, lint, unit tests).
-Docs only, so no emulator. Review the approval distinction in ADR 010 before
-implementing policy. Transport, provider support and numerical limits remain open.
+[commands](../commands.md). Apply the approval distinction in ADR 010.

@@ -200,6 +200,12 @@ and revisions binds the whole comparison window. Pending completions can
 inform local feedback but suppress remote results. No runtime wiring, backend
 schema or Room changes yet.
 
+[Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
+the first logged set. It compares the two latest matching sessions only when
+load, unit and set counts agree. Active exercise notes take precedence.
+Dismissal stays in the exercise card’s saved UI state. No session write,
+target adjustment or provider call is involved.
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,

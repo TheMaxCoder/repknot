@@ -302,5 +302,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F021",
+    "area": "workout",
+    "description": "An offline exercise comparison shows the change in total reps at the same weight before logging",
+    "steps": [
+      "Start a workout offline with two recent matching sessions at the same load and set count but different total reps",
+      "Check the comparison, dismiss it and switch exercises and back",
+      "Check the comparison stays hidden and log the first set"
+    ],
+    "check": "test:app:com.repknot.app.WorkoutStateTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

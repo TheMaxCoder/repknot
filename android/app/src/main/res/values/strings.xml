@@ -48,6 +48,8 @@
     <string name="preview_plan">Plan</string>
     <string name="preview_last">Last</string>
     <string name="no_previous_session">No previous session</string>
+    <string name="exercise_cue">Last two sessions at %1$s %2$s · %3$d → %4$d reps</string>
+    <string name="dismiss_exercise_cue">Dismiss exercise comparison</string>
     <string name="other_workouts">Other workouts</string>
     <string name="add_exercise">Add exercise</string>
     <string name="up_next">UP NEXT</string>

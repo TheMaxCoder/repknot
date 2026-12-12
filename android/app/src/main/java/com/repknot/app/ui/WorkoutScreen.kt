@@ -48,6 +48,7 @@ import com.repknot.app.ui.SettingsButton
 import com.repknot.app.ui.WavyLinearProgress
 import com.repknot.app.ui.coachNoteStyle
 import com.repknot.domain.CoachNoteItem
+import com.repknot.domain.ExerciseCue
 import com.repknot.data.ExerciseRow
 import com.repknot.data.SessionExerciseRow
 import com.repknot.data.SessionRow
@@ -391,10 +392,14 @@ private fun DiscardDialog(vm: WorkoutViewModel, dismiss: () -> Unit) = AlertDial
     dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
 )
 
+internal fun visibleExerciseCue(cue: ExerciseCue?, activeNotes: List<CoachNoteItem>, dismissed: Boolean): ExerciseCue? =
+    if (dismissed || activeNotes.isNotEmpty()) null else cue
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: WorkoutViewModel, notes: CoachNotesUiState) {
     val row = exercise.row
+    var cueDismissed by rememberSaveable(row.id) { mutableStateOf(false) }
     var editing by rememberSaveable(row.id) { mutableStateOf<String?>(null) }
     // An update succeeded when the edited set's values change in state: leave edit mode then.
     val edited = exercise.sets.firstOrNull { it.id == editing }
@@ -403,7 +408,19 @@ private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: W
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Exercise actions live in the header menu (task 039: one ⋯ per screen).
             Text(row.exerciseName, style = MaterialTheme.typography.titleLarge)
-            notes.activeItemsFor(row.exerciseId).forEach { item -> key(item.index) { CoachNoteBox(item, row.id, notes.note?.id.orEmpty()) } }
+            val activeNotes = notes.activeItemsFor(row.exerciseId)
+            activeNotes.forEach { item -> key(item.index) { CoachNoteBox(item, row.id, notes.note?.id.orEmpty()) } }
+            visibleExerciseCue(exercise.cue, activeNotes, cueDismissed)?.let { cue ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.exercise_cue, number(cue.load), cue.unit.name.lowercase(),
+                        cue.earlierReps, cue.laterReps), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val label = stringResource(R.string.dismiss_exercise_cue)
+                    IconButton(onClick = { cueDismissed = true }, modifier = Modifier.semantics { contentDescription = label }) {
+                        Text("×", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             row.substitutedFor?.let { id ->
                 Text(stringResource(R.string.instead_of, choices.firstOrNull { it.id == id }?.name
                     ?: stringResource(R.string.prescribed_exercise)))

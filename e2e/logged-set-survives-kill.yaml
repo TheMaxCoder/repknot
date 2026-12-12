@@ -3,6 +3,13 @@ appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
+# History varies. When comparable sessions exist, dismiss before logging.
+- runFlow:
+    when:
+      visible: "Last two sessions at .*"
+    commands:
+      - tapOn: "Dismiss exercise comparison"
+      - assertNotVisible: "Last two sessions at .*"
 - tapOn: "Log set"
 - assertVisible: "Logged sets · 1 / \\d+"
 - stopApp

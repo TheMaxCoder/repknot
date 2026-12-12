@@ -8,8 +8,8 @@ Mention it in one line and ask whether to start; its defaults are already decide
 
 ## Coaching roadmap
 
-[051 — Portable workout coach](tasks/051-portable-coach.md) is in progress. For “continue the coach”,
-resume at the contextual cue handoff in task 051. The harness handoff below remains separate.
+[051 — Portable workout coach](tasks/051-portable-coach.md) is in progress. For “continue”,
+resume at the current coaching step in task 051. The harness handoff below remains separate.
 
 ## Current state
 
@@ -31,7 +31,7 @@ resume at the contextual cue handoff in task 051. The harness handoff below rema
   evidence and the separately deferred ChatGPT integration.
 - Shared startup, task-sizing, and handoff instructions now live in `AGENTS.md`.
 
-## Current task
+## Separate harness work
 
 Harness work: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–2 done:
 `scripts/init`, Maestro flows via `scripts/e2e`; next: `docs/features.json`).

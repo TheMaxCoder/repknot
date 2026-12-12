@@ -33,7 +33,8 @@ sealed interface WorkoutUiState {
                        val limits: List<Int> = emptyList(), val selected: Int? = null,
                        val estimate: TimePlan? = null) : WorkoutUiState
 }
-data class ExerciseUi(val row: SessionExerciseRow, val sets: List<SetRow>, val previous: Prefill, val suggestion: SetSuggestion, val previousOn: LocalDate?, val target: TodayTarget?, val deltas: List<SetDelta>, val programRestS: Int?)
+data class ExerciseUi(val row: SessionExerciseRow, val sets: List<SetRow>, val previous: Prefill, val suggestion: SetSuggestion, val previousOn: LocalDate?, val target: TodayTarget?, val deltas: List<SetDelta>, val programRestS: Int?,
+    val cue: ExerciseCue? = null)
 data class SetSuggestion(val load: Double?, val unit: LoadUnit, val reps: Double?)
 data class PreviewExerciseUi(val prescription: Prescription, val previous: Prefill, val previousOn: LocalDate?, val target: TodayTarget?)
 
@@ -90,18 +91,27 @@ fun sessionState(snapshot: SessionSnapshot, history: List<PastSession>, exercise
     val byId = exercises.associateBy { it.id }
     val sets = snapshot.sets.groupBy { it.sessionExerciseId }
     val previousHistory = history.filterNot { it.id == snapshot.row.id }
+    // History uses performedOn at UTC midnight, not the actual finish time.
+    val cueAnchor = snapshot.row.startedAt?.let {
+        runCatching {
+            LocalDate.parse(snapshot.row.performedOn).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()
+        }.getOrNull()
+    }
     return WorkoutUiState.Session(snapshot.row, snapshot.exercises.sortedBy { it.position }.map { row ->
         val prescription = inputPrescription(row, byId)
         val inputRow = row.copy(plannedLoad = prescription.load)
         val logged = sets[row.id].orEmpty().sortedBy { it.position }
         val previous = prefill(prescription, previousHistory)
         val target = if (row.substitutedFor != null) null else todayTarget(prescription, previousHistory)
+        val cue = if (snapshot.row.status == "in_progress" && !snapshot.row.light && logged.isEmpty() &&
+            row.substitutedFor == null && target !is TodayTarget.MoveUp
+        ) exerciseCue(prescription, cueAnchor, previousHistory) else null
         val deltas = logged.mapIndexed { index, set ->
             set.unit?.let { setDelta(PastSet(set.position, set.load, parseUnit(it), set.reps, set.durationS, set.rir), index, row.exerciseId, previousHistory) }
                 ?: SetDelta.NONE
         }
         ExerciseUi(row, logged, previous, suggestionFor(previous, logged.size, inputRow, prescription.unit), previousDate(previous, previousHistory), target, deltas,
-            programRestS(snapshot.row.programWorkoutKey, snapshot.row.programId, workouts, prescriptions, row.substitutedFor ?: row.exerciseId))
+            programRestS(snapshot.row.programWorkoutKey, snapshot.row.programId, workouts, prescriptions, row.substitutedFor ?: row.exerciseId), cue)
     }, exercises)
 }
 
