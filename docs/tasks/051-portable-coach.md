@@ -49,10 +49,16 @@ Both database tests, `scripts/check` and 38 replay tests passed. No active conta
 [072 local receiver](072-coach-receiver.md) passed disk reopen and lifecycle tests on the JVM.
 
 [073 reconnect](073-coach-reconnect.md) verified suspended fetches against the
-isolated mailbox row shapes and disk receiver.
+isolated mailbox row shapes and disk receiver (`6dae05c`). [074 process recovery](074-coach-process.md)
+verified receipt across an emulator reboot and terminal decisions across processes.
+Range: `95220ef..` the 074 test commit. Both PostgreSQL checks, 38 replay tests,
+`scripts/check --offline` and all four instrumentation phases passed. Emulator
+and containers stopped. No open coaching edits; separate harness changes untouched.
 
-**Next: synthetic process recovery (M4).** Exercise only the data test package
-across Android processes. Keep production sync and UI unwired.
+**Next: M4 authenticated transport, blocked on owner scope.** Request approval
+for an isolated local auth and API stack with synthetic accounts only. Verify
+owner isolation with real sessions and reconnect over the API before considering
+app wiring. Keep production sync and UI unwired.
 Live source, auth and transport still require separate authorization. Never use
 the linked project as scratch. Preserve separate harness work.
 Do not forward inbox messages, access real records, deploy infrastructure or
@@ -195,7 +201,8 @@ This plan itself initiates no such operations.
   workout migrations in isolated local PostgreSQL (071).
 - [x] Persist synthetic receiver decisions and test offline expiry and lifecycle fences (072).
 - [x] Recheck current evidence and terminal state after suspended synthetic fetches (073).
-- [ ] Complete the remaining 056 auth, transport, restart and upload checks
+- [x] Verify isolated Android storage across reboot, dismissal and sign-out events (074).
+- [ ] Complete the remaining 056 auth, transport, app restart and upload checks
   under separate authorization before a live pilot.
 
 ### M5 — Make the phone useful offline
