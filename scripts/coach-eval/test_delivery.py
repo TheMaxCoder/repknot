@@ -1,4 +1,5 @@
 """Synthetic laptop job and Android receiver must agree on both wire frames."""
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -22,7 +23,10 @@ class DeliveryTest(unittest.TestCase):
                 events = Events(store)
                 events.workout("snapshot", 1, due=100)
                 job = events.claim(now=100)
-                request = dict(version=1, account="owner", workout="latest", revision=f"{job.source}-{job.revision}",
+                versions = sorted([["prior", "1"], ["latest", "2"]])
+                material = "weekly-v1\n2025-03-09\n" + json.dumps(versions, separators=(",", ":"))
+                digest = hashlib.sha256(material.encode()).hexdigest()
+                request = dict(version=1, account="owner", workout="latest", revision=digest,
                                requestId="ticket", issued=100, expires=200)
                 finding = dict(exercise="row", unit="KG", signal="UP", sessions=["prior", "latest"])
                 frame = json.dumps(dict(request=request, focus=finding), separators=(",", ":"))

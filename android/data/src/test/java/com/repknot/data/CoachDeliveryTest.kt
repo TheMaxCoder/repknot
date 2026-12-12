@@ -20,7 +20,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CoachDeliveryTest {
-    private val request = CoachRequest(1, "owner", "latest", "snapshot-1", "ticket", 100, 200)
+    private val request = CoachRequest(1, "owner", "latest", "e91bef64453671c9b61404c5b307f1cc4c784a47983e7cffd606b12bf54bc5ea", "ticket", 100, 200)
     private val day = LocalDate.of(2025, 3, 9)
     private fun session(id: String, ago: Long, reps: Double): ReviewSession {
         val time = day.minusDays(ago).atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli()

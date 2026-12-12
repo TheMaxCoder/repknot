@@ -172,7 +172,11 @@ deduplication only. No background worker or notification is installed.
 A versioned compact JSON proposal can select one exercise finding reproduced
 by the local weekly review. It cannot supply text, approve changes or execute
 actions. See [ADR 011](decisions/011-coach-delivery.md) for the planned sync
-boundary. No runtime wiring, backend schema or Room changes yet.
+boundary. `coachSnapshot` projects a transactional session archive into local
+review facts. A separate digest over the training day and sorted server IDs
+and revisions binds the whole comparison window. Pending completions can
+inform local feedback but suppress remote results. No runtime wiring, backend
+schema or Room changes yet.
 
 ## Intentional deferrals
 

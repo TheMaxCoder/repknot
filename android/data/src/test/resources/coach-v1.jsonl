@@ -1,2 +1,2 @@
-{"request":{"version":1,"account":"owner","workout":"latest","revision":"snapshot-1","requestId":"ticket","issued":100,"expires":200},"focus":{"exercise":"row","unit":"KG","signal":"UP","sessions":["prior","latest"]}}
-{"request":{"version":1,"account":"owner","workout":"latest","revision":"snapshot-1","requestId":"ticket","issued":100,"expires":200},"receipt":"RECEIVED"}
+{"request":{"version":1,"account":"owner","workout":"latest","revision":"e91bef64453671c9b61404c5b307f1cc4c784a47983e7cffd606b12bf54bc5ea","requestId":"ticket","issued":100,"expires":200},"focus":{"exercise":"row","unit":"KG","signal":"UP","sessions":["prior","latest"]}}
+{"request":{"version":1,"account":"owner","workout":"latest","revision":"e91bef64453671c9b61404c5b307f1cc4c784a47983e7cffd606b12bf54bc5ea","requestId":"ticket","issued":100,"expires":200},"receipt":"RECEIVED"}

@@ -12,12 +12,15 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**M4 in progress.** [056](056-coach-delivery.md) starts at `05ef958`
-after [055](055-coach-events.md). [ADR 011](../decisions/011-coach-delivery.md)
-selects authenticated sync with a separate mailbox. Receiver `cb1de9e` and shared synthetic replay
-(`git log -1 -- scripts/coach-eval/test_delivery.py`) agree. Next derive the
-request revision and local review from a consistent session snapshot. Keep
-unuploaded work private. No live publication.
+**Next: M5 offline feedback.** [056](056-coach-delivery.md) covers the M4
+synthetic contract from `05ef958` through `git log -1 -- docs/tasks/056-coach-delivery.md`.
+[ADR 011](../decisions/011-coach-delivery.md) selects authenticated sync with
+a separate mailbox. No live transport yet. Start a child task to map a
+finished workout to a local, inspectable comparison on its completion screen.
+Use `coachSnapshot` and include unuploaded completions. Keep logging independent,
+skip new Home reading, and check the synthetic flow on device. No dependency
+on cloud delivery. Before piloting remote feedback implement the integration
+checklist in 056. Keep live records and publication out of tests.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
@@ -121,7 +124,7 @@ This plan itself initiates no such operations.
   account, workout, source revision or fingerprint, expiry and request ID. Reject
   invalid units, references, duplicates, stale approvals and cross-account data.
   Use deterministic policy limits and verify undo and fallback on synthetic data.
-- [ ] Start with read-only delivery. Test disconnect, reconnection, revocation,
+- [x] Start with read-only delivery in synthetic replay. Test disconnect, reconnection, revocation,
   malformed input and partial failure. Demonstrate disabling coaching leaves the
   stock logger intact. No personal publication as a test.
 

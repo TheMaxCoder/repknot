@@ -1,6 +1,6 @@
 # 056 — Read-only coach delivery
 
-Status: in progress · starting commit `05ef9588e5a26712119e901ae51641d352dde055` · 2026-12-12
+Status: done · starting commit `05ef9588e5a26712119e901ae51641d352dde055` · 2026-12-12
 
 ## Outcome and scope
 
@@ -40,3 +40,37 @@ not a network transfer or device persistence test. `scripts/check` passed
 including eight receiver tests. `python3 -B -m unittest discover -s scripts/coach-eval`
 passed 19 tests. Next derive a reproducible snapshot revision and local
 review from `SessionDao.allSnapshots()` values. No unrelated work staged.
+
+Snapshot step, baseline `c6e1818`. Map the existing transactional archive into
+local weekly facts, preserving incomplete/conflicted rows and timing. Require
+a current, fully synchronized window for remote observations. Test revision
+changes, pending edits, chronology and agreement with a laptop digest.
+
+Snapshot implemented. The Python fixture and Kotlin projection now bind
+the same training day and sorted session IDs and server revisions via SHA-256.
+The digest detects changes under normal server revision semantics. It provides
+no authentication. A day change invalidates v1 even before the maximum TTL.
+Assume whole elapsed minutes, ignore drafts and exclude malformed unit rows
+at session granularity. Use synced results only with matching device owner,
+enabled coaching and a fully acknowledged window. No automatic upload.
+The snapshot checks cover local completions, time gaps, edits, drafts,
+conflicts, malformed units, expiry by date and the shared message.
+
+### Integration checklist before a live pilot
+
+- Reproduce the same evidence on the trusted laptop using a separate scoped
+  source of revisions. The current export lacks them. Keep model inputs minimal.
+- Add an owner-scoped mailbox, immutable request IDs and authenticated withdrawal
+  markers. Verify policies, grants, duplicate delivery and cross-owner denial
+  with isolated synthetic accounts. Never assume the canonical project is scratch.
+- Atomically persist receiver state and serialize transitions. Recheck the
+  signed-in owner after awaits, reconcile on edits, disable and sign-out, and
+  schedule expiry even without refresh. Verify actual reconnect and restart.
+- Keep the upload path independent of optional coaching errors. Check the stock
+  logging flow with coaching disabled on the synthetic device. No approval verb.
+
+Final synthetic checks: `scripts/check` passed including eight delivery and
+five snapshot cases. `python3 -B -m unittest discover -s scripts/coach-eval`
+passed 19 tests. No schema, DAO, UI or device changes. Live integration above
+remains untested. No outstanding edits for this slice. Next [051 M5](051-portable-coach.md)
+can display local feedback independently.
