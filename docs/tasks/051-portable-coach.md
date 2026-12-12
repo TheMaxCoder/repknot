@@ -35,11 +35,13 @@ or parallel memory database. See `git log -1 -- docs/tasks/067-health-workspace.
 (`e18ac76`) and proved the synthetic two-view handoff through 066. The 31
 replay tests now require Deno. See `git log -1 -- docs/tasks/068-refresh-views.md`.
 
-**Next: coherent refresh handoff (M4).** Prove in temporary synthetic storage
-that interrupted or overlapping writes cannot pair new evidence with old
-Health files. Avoid additional permanent history. Live read consistency and
-independent inventory acquisition remain unverified. Do not run a real refresh,
-change Health or enable transport.
+[069 refresh handoff](069-refresh-handoff.md) passed 32 replay tests including
+synthetic interruption and concurrency checks (`git log -1 -- docs/tasks/069-refresh-handoff.md`).
+
+**Next: read-only assessment (M4).** Exercise minimal context, optional silence,
+corrections during assessment and no publishing or automatic retention in an
+offline replay. Live read consistency and independent inventory acquisition remain
+unverified. Do not run a real refresh, change Health or enable transport.
 Do not forward inbox messages, access real records, deploy infrastructure or
 enable automation. The live pilot remains gated below.
 
@@ -171,8 +173,8 @@ This plan itself initiates no such operations.
 - [x] Review Health's instructions, refresh, retention and publication boundaries (067).
 - [x] Prove both projections from one synthetic refresh and reject mixed owners,
   truncated nested records and changed inventories (068).
-- [ ] Check interrupted writes and concurrent refreshes. Verify the live source
-  separately before relying on complete pages or inventory consistency.
+- [x] Check interrupted writes and concurrent refreshes in temporary storage (069).
+- [ ] Verify the live source separately before relying on complete pages or inventory consistency.
 - [ ] In synthetic replay, select context under Health's rules, invalidate advice
   after relevant corrections, and prove a read-only job cannot publish or retain
   a review. Keep provider sessions disposable. No live permission implied.

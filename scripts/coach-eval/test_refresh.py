@@ -3,7 +3,9 @@ from copy import deepcopy
 from datetime import date
 import json
 from pathlib import Path
+import os
 import subprocess
+import tempfile
 import unittest
 
 from evidence import _window, focuses
@@ -41,6 +43,12 @@ def batch():
 
 
 class RefreshTest(unittest.TestCase):
+    def test_compact_format_and_refresh_handoff(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            subprocess.run(["deno", "test", "--cached-only", "--no-prompt", f"--allow-read={scratch}",
+                            f"--allow-write={scratch}", "../coach-sessions_test.ts", "handoff_test.ts"],
+                           cwd=HERE, env=dict(os.environ, TMPDIR=scratch), timeout=30, check=True)
+
     def test_one_read_reproduces_wire_frame_without_name_matching(self):
         views, = project(batch())
         health = views["health"]
