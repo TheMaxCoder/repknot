@@ -21,6 +21,21 @@ android {
         buildConfigField("String", "SUPABASE_URL", "\"${dotenv["SUPABASE_URL"].orEmpty()}\"")
         buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"${dotenv["SUPABASE_PUBLISHABLE_KEY"].orEmpty()}\"")
     }
+    // Only the isolated emulator build contains the prepared-result UI and local HTTP policy.
+    buildTypes {
+        create("coachLab") {
+            initWith(getByName("debug"))
+            matchingFallbacks += "debug"
+            applicationIdSuffix = ".coachlab"
+            val port = providers.gradleProperty("coachLabPort").orNull?.toInt()?.also { require(it in 1024..65535) }
+            val endpoint = port?.let { "http://10.0.2.2:$it" }.orEmpty()
+            buildConfigField("String", "SUPABASE_URL", "\"$endpoint\"")
+            buildConfigField("String", "SUPABASE_PUBLISHABLE_KEY", "\"local-demo\"")
+        }
+    }
+    for (variant in listOf("debug", "release")) {
+        sourceSets.getByName(variant).kotlin.directories.add("src/standard/java")
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

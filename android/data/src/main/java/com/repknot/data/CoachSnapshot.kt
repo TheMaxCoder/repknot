@@ -11,7 +11,7 @@ import kotlinx.serialization.json.Json
 
 /** Local feedback can include a finished, unuploaded workout. Only a fully acknowledged
  * window is comparable to laptop evidence. No rows or notes leave this projection. */
-internal class CoachSnapshot(val review: WeeklyReview, private val revision: String?) {
+internal class CoachSnapshot(val review: WeeklyReview, val revision: String?) {
     fun access(request: CoachRequest, signedIn: String?, deviceOwner: String?, enabled: Boolean, now: Long): CoachAccess? {
         if (!enabled || signedIn != deviceOwner || signedIn != request.account || request.revision != revision) return null
         return CoachAccess(request, review, now).takeIf { it.valid() }

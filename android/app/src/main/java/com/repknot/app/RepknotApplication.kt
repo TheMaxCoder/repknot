@@ -19,7 +19,10 @@ class RepknotApplication : Application() {
     val current: CurrentSession by lazy { PrefsCurrentSession(this) }
     val settings by lazy { AppSettings(this) }
     val database by lazy { WorkoutDatabase.open(this) }
-    val cloud by lazy { CloudAccount(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_PUBLISHABLE_KEY) }
+    val cloud by lazy {
+        val allowed = BuildConfig.BUILD_TYPE != "coachLab" || android.os.Build.HARDWARE in setOf("ranchu", "goldfish")
+        CloudAccount(if (allowed) BuildConfig.SUPABASE_URL else "", BuildConfig.SUPABASE_PUBLISHABLE_KEY)
+    }
     val sync by lazy { SessionSync(cloud, database.sessions(), database.reference(), database.checkIns(), database.coachNotes()) { userId ->
         val prefs = getSharedPreferences("sync_account", MODE_PRIVATE)
         val owner = prefs.getString("user_id", null)
@@ -29,6 +32,7 @@ class RepknotApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        startCoachLab(this, scope)
         scope.launch { cloud.state.collect { if (it is CloudState.SignedIn) refresh() } }
         CheckInReminder.schedule(this)
         // A check-in saved for today makes an open reminder obsolete.
@@ -44,7 +48,10 @@ class RepknotApplication : Application() {
             override fun onLost(network: Network) { validation.lost(network) }
         })
     }
-    fun requestRefresh() { scope.launch { refresh() } }
+    fun requestRefresh() {
+        scope.launch { refresh() }
+        refreshCoachLab()
+    }
     private suspend fun refresh() {
         if (cloud.state.first() !is CloudState.SignedIn) return
         try { sync.refreshAndPush() } catch (e: kotlinx.coroutines.CancellationException) { throw e }

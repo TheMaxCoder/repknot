@@ -25,6 +25,15 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
   From the repo root, `adb -s emulator-5554 install -r android/data/build/outputs/apk/androidTest/debug/data-debug-androidTest.apk`.
   Run the script, restore any changed emulator connectivity and `scripts/init --stop`.
   The test creates disposable credentials internally. No live project required.
+- `python3 -B scripts/coach-eval/app_lab.py` — opt-in Repknot Home journey.
+  Same prerequisites as `android_transport.py`, except no test APK is needed.
+  Use only a disposable read-only project AVD on `emulator-5554`. Force-stop
+  the ordinary app before enabling emulator connectivity; restore the original
+  connectivity and run `scripts/init --stop` afterwards. The harness requires
+  the lab package to be absent. It builds `:app:assembleCoachLab` offline with
+  a temporary port, installs and removes only the lab package in each case,
+  and shuts down the disposable gateway, Auth, API and database. No passwords
+  or endpoint arguments are required. Do not install the lab on a phone.
 - `scripts/coach-export [dir]` — read-only JSON snapshot of the owner's data for the separate
   coach workspace `../health` (its `./refresh` calls this).
 - `scripts/delegate <task-file> [feedback]` — run a task through the worker model;

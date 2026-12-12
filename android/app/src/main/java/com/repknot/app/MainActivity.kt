@@ -78,7 +78,8 @@ class MainActivity : ComponentActivity() {
                     signedOut = cloudState.cloud is CloudState.SignedOut) {
                     val waistGoal by app.settings.waistGoalCm.collectAsState()
                     SettingsScreen(waistGoal, app.settings::setWaistGoalCm) {
-                        CloudSection(cloudState, cloud::signIn, cloud::signOut)
+                        if (BuildConfig.BUILD_TYPE == "coachLab") Text("Local demo · manage your test session on Home")
+                        else CloudSection(cloudState, cloud::signIn, cloud::signOut)
                     }
                 }
             }

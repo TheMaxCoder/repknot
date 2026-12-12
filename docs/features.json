@@ -377,5 +377,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F026",
+    "area": "workout",
+    "description": "Only the isolated emulator lab build displays a prepared observation on Home from locally matched workout evidence",
+    "steps": [
+      "Run the local app lab and start a disposable demo session",
+      "Check that Home shows the matched exercise and comparison after sync and after restarting offline",
+      "Dismiss and reconnect, or sign out with the observation visible, and verify it stays hidden"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

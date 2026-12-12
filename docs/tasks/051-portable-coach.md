@@ -63,9 +63,14 @@ commit. Both HTTP tests, two database tests, 38 replays and Android checks
 passed. Emulator and containers stopped. No coaching edits pending. Separate
 harness changes remain untouched.
 
-**Next: M4 app integration requires separate scope.** The approved isolated
-transport exercise is complete. Before any app integration agree on a test-only
-account lifecycle and endpoint boundary. Keep production sync and UI unwired.
+[077 isolated app integration](077-coach-lab.md) connected Home to the local
+stack (`3d97b9a` through the 077 commit). Both app scenarios, seven ordinary
+offline journeys, 38 replays, build checks, lab lint and release compilation
+passed. No open coaching edits. Standard builds remain unwired.
+
+**Next: M4 pilot boundary.** The disposable app exercise is complete. Before
+any live pilot agree with the owner on source scope, retention, deployment and
+an authenticated request protocol. Do not reuse lab IDs or its HTTP policy.
 Live source, auth and transport still require separate authorization. Never use
 the linked project as scratch. Preserve separate harness work.
 Do not forward inbox messages, access real records, deploy infrastructure or
@@ -211,6 +216,7 @@ This plan itself initiates no such operations.
 - [x] Verify isolated Android storage across reboot, dismissal and sign-out events (074).
 - [x] Verify local authenticated owner isolation and API restart with disposable sessions (075).
 - [x] Deliver and withdraw a synthetic result over HTTP into the Android data test receiver (076).
+- [x] Verify the isolated app Home card, restart, dismissal and sign-out against local services (077).
 - [ ] Complete the remaining 056 auth, transport, app restart and upload checks
   under separate authorization before a live pilot.
 

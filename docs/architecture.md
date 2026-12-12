@@ -258,7 +258,17 @@ only the generated owner ID. [076](tasks/076-android-local-transport.md) lets
 an isolated Android data test APK reach those services through temporary host
 loopback listeners. Only this APK allows cleartext to the emulator host alias.
 It reconstructs local evidence from synthetic upload responses before accepting
-a finding. No production migration, live account or app wiring.
+a finding. No production migration or live account.
+
+[077](tasks/077-coach-lab.md) wires that path only into the `coachLab` build
+with its own application ID and private storage. The synthetic emulator signs
+up through a loopback gateway. Its ordinary `SessionSync` binds the account
+and populates Room. A separate observer checks that binding and the local
+archive before and after a mailbox fetch. A daily UTC ticket with a fixed
+synthetic workout and request ID is a lab convention, not a live request
+protocol. Home renders local evidence only, and can dismiss it or sign out.
+The app does not push a session to get advice. Ordinary debug and release
+builds have empty hooks and no lab network policy or Home card.
 
 [Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
 the first logged set. It compares the two latest matching sessions only when

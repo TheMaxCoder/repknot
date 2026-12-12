@@ -125,6 +125,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
                 SettingsButton(signedOut, openSettings)
             }
             error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+            if (state is WorkoutUiState.Today || state is WorkoutUiState.NoProgram) CoachLabPanel()
             when (val current = state) {
                 WorkoutUiState.Loading -> CircularProgressIndicator()
                 WorkoutUiState.NoProgram -> Text(stringResource(R.string.no_program))
