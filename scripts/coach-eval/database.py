@@ -79,6 +79,20 @@ def postgres(*, private_loopback=False):
 
 def migrate(sql):
     sql(ROLES)
+    # Emulate the managed Realtime surface only inside the disposable server.
+    sql("""
+        create schema realtime;
+        create table realtime.messages(topic text, extension text, payload jsonb, private boolean);
+        alter table realtime.messages enable row level security;
+        grant usage on schema realtime to authenticated;
+        grant select on realtime.messages to authenticated;
+        create function realtime.topic() returns text language sql as $$
+          select current_setting('realtime.topic', true)
+        $$;
+        create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$
+          insert into realtime.messages values ($3,'broadcast',$1,$4)
+        $$;
+    """)
     for path in sorted(MIGRATIONS.glob("*.sql")):
         sql(path.read_text())
 
@@ -127,6 +141,24 @@ def snapshot(views):
 
 
 class DatabaseTest(unittest.TestCase):
+    def test_private_workout_signal(self):
+        with database() as sql:
+            seed(sql)
+            self.assertEqual(sql("select count(*) from realtime.messages"), "2")
+            query = f"set realtime.topic = 'workout:{A}'; select count(*) from realtime.messages"
+            self.assertEqual(sql(query + " where private and payload = '{}'::jsonb", A), "2")
+            self.assertEqual(sql(query, B), "0")
+            self.assertEqual(sql(query.replace(A, B), A), "0")
+            self.assertEqual(sql("select has_function_privilege('authenticated', "
+                                 "'public.signal_workout_change()', 'execute')"), "f")
+            sql("update workout_sessions set title='edited';")
+            self.assertEqual(sql(query, A), "3")
+            sql("create or replace function realtime.send(jsonb,text,text,boolean) "
+                "returns void language plpgsql as $$ begin raise exception 'offline'; end $$")
+            sql("update workout_sessions set title='retained';", A)
+            self.assertEqual(sql("select count(*) from workout_sessions where title='retained'", A), "2")
+
+
     def test_immutable_owner_mailbox_and_terminal_withdrawal(self):
         with database() as sql:
             sql((HERE / "mailbox.sql").read_text())
