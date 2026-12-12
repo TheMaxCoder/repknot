@@ -12,12 +12,16 @@ import com.repknot.domain.prefill
 import com.repknot.domain.todaysWorkout
 import com.repknot.domain.ReviewSession
 import com.repknot.domain.weeklyReview
+import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class CoachDeliveryTest {
     private val request = CoachRequest(1, "owner", "latest", "e91bef64453671c9b61404c5b307f1cc4c784a47983e7cffd606b12bf54bc5ea", "ticket", 100, 200)
@@ -35,6 +39,96 @@ class CoachDeliveryTest {
     private val pending = CoachSlot.pending(access)!!
     private val received = pending.receive(access, wire())
     private fun restart(slot: CoachSlot) = Json.decodeFromString<CoachSlot>(Json.encodeToString(slot))
+
+    @get:Rule val directory = TemporaryFolder()
+    private val cache get() = directory.root.resolve("receiver.json")
+    private var now = 120L
+    private var authorized = true
+    private fun open() = CoachReceiver(cache) { target ->
+        if (authorized) access.copy(request = target, now = now) else null
+    }
+
+    @Test fun diskReopenPreservesReceiptAndDismissalAgainstLateFetch() {
+        val old = open()
+        assertNull(old.receive(request, wire()))
+        assertTrue(old.register(request))
+        assertFalse(old.register(request.copy(revision = "replacement")))
+        assertEquals(received.ack, open().receive(request, wire()))
+        assertEquals(received.ack, open().receive(request, null))
+        assertSame(access.review.findings.single(), open().visible(request))
+        val dismissed = CoachAck(request, Receipt.DISMISSED)
+        assertEquals(dismissed, open().dismiss(request))
+        assertFalse(open().register(request))
+        assertEquals(dismissed, old.receive(request, wire()))
+        assertNull(open().visible(request))
+    }
+
+    @Test fun signOutAndDisableFenceBothPendingAndReceivedAcrossReenable() {
+        val other = request.copy(requestId = "another")
+        val old = open()
+        assertTrue(old.register(request))
+        assertTrue(old.register(other))
+        old.receive(request, wire())
+        open().revokeAll()
+        for (target in listOf(request, other)) {
+            assertEquals(CoachAck(target, Receipt.REVOKED), old.receive(target, wire(target)))
+            assertNull(open().visible(target))
+        }
+        val fresh = request.copy(requestId = "fresh")
+        assertTrue(open().register(fresh))
+        authorized = false
+        assertNull(old.receive(fresh, wire(fresh)))
+        authorized = true
+        assertEquals(Receipt.REVOKED, open().receive(fresh, wire(fresh))?.receipt)
+    }
+
+    @Test fun offlineExpiryWakesWithoutFetchAndCannotBeUndoneByClockRollback() = runBlocking {
+        val later = request.copy(requestId = "later", expires = 220)
+        for (target in listOf(request, later)) {
+            open().register(target)
+            open().receive(target, wire(target))
+        }
+        val waits = mutableListOf<Long>()
+        open().expireOffline { millis ->
+            check(waits.size < 2)
+            waits.add(millis)
+            now += millis / 1000
+        }
+        assertEquals(listOf(80000L, 20000L), waits)
+        now = 120
+        assertNull(open().visible(request))
+        assertNull(open().visible(later))
+    }
+
+    @Test fun withdrawalAndSourceChangeAreDurableWithoutAnotherFetch() {
+        val other = request.copy(requestId = "other")
+        open().register(request)
+        open().register(other)
+        open().receive(request, wire())
+        open().withdraw(other)
+        assertEquals(Receipt.REVOKED, open().receive(other, wire(other))?.receipt)
+        CoachReceiver(cache) { access.copy(request = it.copy(revision = "edited")) }.reconcile()
+        assertNull(open().visible(request))
+    }
+
+    @Test fun failedCommitReturnsNoAckAndLeavesThePreviousDecisionIntact() {
+        val failing = CoachReceiver(cache, commit = { _, _ -> throw IOException("move failed") }) { access }
+        open().register(request)
+        assertThrows(IOException::class.java) { failing.receive(request, wire()) }
+        assertNull(open().receive(request, null))
+        assertEquals(received.ack, open().receive(request, wire()))
+        assertThrows(IOException::class.java) { failing.dismiss(request) }
+        assertEquals(received.ack, open().receive(request, null))
+        assertSame(access.review.findings.single(), open().visible(request))
+        assertEquals(Receipt.DISMISSED, open().dismiss(request)?.receipt)
+        assertEquals(listOf(cache), directory.root.listFiles()!!.toList())
+    }
+
+    @Test fun corruptSnapshotDoesNotResetTerminalStateToPending() {
+        cache.writeText("[")
+        assertThrows(IllegalArgumentException::class.java) { open().register(request) }
+        assertEquals("[", cache.readText())
+    }
 
     @Test fun disconnectRetryAndRestartShowOnlyLocalEvidence() {
         assertNull(pending.receive(access, null).ack)

@@ -43,13 +43,14 @@ selection, silence and stale-reply checks. `scripts/check` and 38 replay tests
 passed (`git log -1 -- docs/tasks/070-shadow-assessment.md`).
 
 [071 isolated database](071-isolated-coach-db.md) verified local sync,
-revision reads and owner-scoped mailbox behavior (`6ae9539` and `git log -1 -- docs/tasks/071-isolated-coach-db.md`).
+revision reads and owner-scoped mailbox behavior (`6ae9539`, `fa8c807`).
 Both database tests, `scripts/check` and 38 replay tests passed. No active containers.
 
-**Next: receiver persistence and lifecycle (M4).** Start a child task for
-[056](056-coach-delivery.md#integration-checklist-before-a-live-pilot)'s local
-receiver state. Test atomic receipt/dismissal, restart, expiry, sign-out, disable
-and delayed replies with synthetic inputs. Keep production sync and UI unwired.
+[072 local receiver](072-coach-receiver.md) passed disk reopen and lifecycle tests on the JVM.
+
+**Next: synthetic reconnect replay (M4).** Exercise the isolated mailbox frame
+through the disk receiver with current session snapshots, a suspended fetch,
+a correction or sign-out, and retry. Keep production sync and UI unwired.
 Live source, auth and transport still require separate authorization. Never use
 the linked project as scratch. Preserve separate harness work.
 Do not forward inbox messages, access real records, deploy infrastructure or
@@ -190,6 +191,7 @@ This plan itself initiates no such operations.
   Real provider isolation and Health context selection remain unverified.
 - [x] Validate synthetic mailbox and withdrawal policies alongside the real
   workout migrations in isolated local PostgreSQL (071).
+- [x] Persist synthetic receiver decisions and test offline expiry and lifecycle fences (072).
 - [ ] Complete the remaining 056 auth, transport, restart and upload checks
   under separate authorization before a live pilot.
 

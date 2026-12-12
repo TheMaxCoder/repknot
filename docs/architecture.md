@@ -225,8 +225,15 @@ actions. See [ADR 011](decisions/011-coach-delivery.md) for the planned sync
 boundary. `coachSnapshot` projects a transactional session archive into local
 review facts. A separate digest over the training day and sorted server IDs
 and revisions binds the whole comparison window. Pending completions can
-inform local feedback but suppress remote results. No runtime wiring, backend
-schema or Room changes yet.
+inform local feedback but suppress remote results.
+
+[Task 072](tasks/072-coach-receiver.md) tests a single-process `CoachReceiver`.
+It reloads slots under one lock and replaces a synced file atomically before
+returning an acknowledgment. Only explicit registration opens a request.
+Callers must supply fresh access, reconcile changes, revoke all on sign-out or
+disable, and restart offline expiry at launch, registration and clock changes.
+A storage failure must block display until reconciliation succeeds. No runtime
+wiring, backend deployment or Room changes yet.
 
 [Task 066](tasks/066-laptop-evidence.md) independently derives the eligible
 v1 findings in `scripts/coach-eval/evidence.py`. The offline replay takes one

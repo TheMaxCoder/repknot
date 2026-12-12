@@ -64,7 +64,7 @@ internal data class CoachAccess(val request: CoachRequest, val review: WeeklyRev
  * Only locally computed findings can be displayed. No remote approval or edit verb. */
 @Serializable
 internal class CoachSlot private constructor(
-    private val request: CoachRequest,
+    val request: CoachRequest,
     private val focus: CoachEvidence?,
     private val receipt: Receipt?,
 ) {
