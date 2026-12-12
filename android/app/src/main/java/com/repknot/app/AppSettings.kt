@@ -38,6 +38,10 @@ class AppSettings(context: Context) {
     }.toMap())
     val restOverrides: StateFlow<Map<String, Int>> = overrides.asStateFlow()
 
+    internal fun currentRestStore() = CurrentRestStore(prefs.getString(KEY_CURRENT_REST, null)) { identity ->
+        prefs.edit().putString(KEY_CURRENT_REST, identity).apply()
+    }
+
     fun setRestOverride(exerciseId: String, seconds: Int) {
         check(prefs.edit().putInt(KEY_REST_PREFIX + exerciseId, seconds).commit())
         overrides.value = overrides.value + (exerciseId to seconds)
@@ -52,6 +56,7 @@ class AppSettings(context: Context) {
         const val KEY_DONE_COACH_ITEMS = "done_coach_items"
         const val KEY_SEEN_COACH_NOTE = "seen_coach_note_id"
         const val KEY_REST_PREFIX = "rest_target_s."
+        const val KEY_CURRENT_REST = "current_rest_extension"
         const val KEY_WAIST_GOAL = "waist_goal_cm"
     }
 }

@@ -145,6 +145,10 @@
     <string name="upload">Upload</string>
     <string name="session_notes">Session notes</string>
     <string name="quick_input">Quick input</string>
+    <string name="quick_rest_target">Rest target: %1$s</string>
+    <string name="quick_rest_add">Add 30s to this rest</string>
+    <string name="quick_rest_undo">Undo extra 30s</string>
+    <string name="quick_close">Close</string>
     <string name="quick_question">Exercise question</string>
     <string name="quick_idea">App idea</string>
     <string name="quick_local">Saved on this device only</string>

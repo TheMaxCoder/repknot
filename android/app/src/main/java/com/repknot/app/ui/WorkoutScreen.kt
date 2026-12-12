@@ -71,7 +71,9 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
     LaunchedEffect(session?.row?.id, session?.row?.status, preview?.workout?.key) {
         if (session?.row?.status != "in_progress" && preview == null) editing = false
     }
-    val overrides by vm.restOverrides.collectAsState()
+    val defaults by vm.restOverrides.collectAsState()
+    val rest by vm.currentRest.collectAsState()
+    val overrides = session?.let { effectiveRestOverrides(it, defaults, rest.extension) } ?: defaults
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -239,7 +241,7 @@ private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel,
             ElapsedText(session.row, now)
             if (index >= 0) Text(stringResource(R.string.exercise_position, index + 1, session.exercises.size),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            WorkoutMenu(session, vm, session.exercises.getOrNull(index), edit) { picker = it }
+            WorkoutMenu(session, vm, session.exercises.getOrNull(index), now, edit) { picker = it }
         }
     }
     if (session.row.light) Text(stringResource(R.string.light_day), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -312,7 +314,7 @@ private fun RestLine(session: WorkoutUiState.Session, vm: WorkoutViewModel, now:
             Text(stringResource(R.string.rest_elapsed, restText(rest.elapsedS)),
                 color = if (rest.elapsedS >= target) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.CenterVertically))
-            TextButton(onClick = { vm.toggleRestTarget(restedExercise.row.exerciseId, target) },
+            TextButton(onClick = { vm.toggleRestTarget(restedExercise.row.exerciseId, restedExercise.programRestS) },
                 modifier = Modifier.semantics { contentDescription = description },
                 contentPadding = PaddingValues(horizontal = 8.dp)) { Text(restText(target.toLong())) }
         }
@@ -364,11 +366,12 @@ private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel
 
 /** The logger's only ⋯, with editing and workout actions. */
 @Composable
-private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel, current: ExerciseUi?, edit: () -> Unit, substitute: (String) -> Unit) {
+private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel, current: ExerciseUi?, now: () -> Long, edit: () -> Unit, substitute: (String) -> Unit) {
     var menuOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
     val context = current?.row?.takeIf { session.row.status == "in_progress" && it.sessionId == session.row.id }
         ?.let { QuestionContext(session.row.id, it.id, it.exerciseId) }
     var quickOpen by remember(context) { mutableStateOf(false) }
+    var captured by remember(context) { mutableStateOf<CurrentRestKey?>(null) }
     var notesOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable(session.row.id) { mutableStateOf(false) }
     var notes by rememberSaveable(session.row.id) { mutableStateOf(session.row.notes.orEmpty()) }
@@ -378,12 +381,13 @@ private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel, c
     if (menuOpen) WorkoutOptionsSheet(session, current, vm,
         onSubstitute = { menuOpen = false; substitute(it) },
         onEdit = { menuOpen = false; edit() },
-        onQuickInput = { menuOpen = false; quickOpen = true },
+        onQuickInput = { menuOpen = false; captured = vm.currentRest.value.key; quickOpen = true },
         onNotes = { menuOpen = false; notes = session.row.notes.orEmpty(); notesOpen = true },
         onDiscard = { menuOpen = false; confirmDiscard = true }) { menuOpen = false }
     if (confirmDiscard && session.row.discardable()) DiscardDialog(vm) { confirmDiscard = false }
     if (quickOpen && context != null) {
-        QuickInputDialog(context, current.row.exerciseName) { quickOpen = false }
+        val rest by vm.currentRest.collectAsState()
+        QuickInputDialog(context, current.row.exerciseName, captured, rest, now, vm::changeCurrentRest) { quickOpen = false }
     }
     if (notesOpen) AlertDialog(onDismissRequest = { notesOpen = false }, title = { Text(stringResource(R.string.session_notes)) },
         text = { OutlinedTextField(notes, { notes = it }, modifier = Modifier.fillMaxWidth()) },

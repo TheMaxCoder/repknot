@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
                 val cloudState by cloud.state.collectAsState()
                 val workout: WorkoutViewModel = viewModel(factory = WorkoutViewModel.Factory(
                     app.database.sessions(), app.database.reference(), app.sync, app.current,
-                    app.settings.restOverrides, app.settings::setRestOverride,
+                    app.settings,
                 ))
                 val progress: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory(
                     app.database.sessions(), app.database.reference(), app.database.checkIns(),

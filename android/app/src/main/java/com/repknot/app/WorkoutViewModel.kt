@@ -119,10 +119,13 @@ fun sessionState(snapshot: SessionSnapshot, history: List<PastSession>, exercise
 class WorkoutViewModel(
     private val sessions: SessionDao, private val reference: ReferenceDao, private val sync: SessionSync,
     private val current: CurrentSession,
-    val restOverrides: StateFlow<Map<String, Int>>, private val setRestOverride: (String, Int) -> Unit,
+    private val settings: AppSettings,
     private val today: () -> LocalDate = LocalDate::now,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
+    val restOverrides = settings.restOverrides
+    private val restStore = settings.currentRestStore()
+    internal val currentRest = restStore.state
     private val currentId = MutableStateFlow(current.get())
     private val previewDraft = MutableStateFlow<PreviewDraft?>(null)
     private var undoToken: Pair<SessionExerciseRow, Int>? = null
@@ -156,7 +159,7 @@ class WorkoutViewModel(
                 if (snapshot == null && draft != null && draft.programId != program?.id && previewDraft.value === draft) {
                     retirePreview()
                 }
-                mutableState.value = when {
+                val next = when {
                     snapshot != null -> sessionState(snapshot, history, reference.activeExercises(),
                         snapshot.row.programId?.let { reference.getWorkouts(it) }.orEmpty(), reference.getPrescriptions())
                     program != null && draft != null && draft.programId == program.id ->
@@ -165,6 +168,8 @@ class WorkoutViewModel(
                         ?: todayState(program, programRow?.name, history)
                     else -> todayState(program, programRow?.name, history)
                 }
+                restStore.refresh(next, restOverrides.value)
+                mutableState.value = next
             }
         }
     }
@@ -181,7 +186,17 @@ class WorkoutViewModel(
         }
         .flowOn(Dispatchers.Default)
 
-    fun toggleRestTarget(exerciseId: String, current: Int) { setRestOverride(exerciseId, toggledRestTarget(current)) }
+    fun toggleRestTarget(exerciseId: String, programRestS: Int?) {
+        val base = restTargetS(exerciseId, programRestS, restOverrides.value)
+        settings.setRestOverride(exerciseId, toggledRestTarget(base))
+        restStore.refresh(state.value, restOverrides.value)
+    }
+
+    internal fun changeCurrentRest(captured: CurrentRestKey, selected: String, expected: CurrentRestAction): Boolean {
+        if (current.get() != captured.sessionId) return false
+        restStore.refresh(state.value, restOverrides.value)
+        return restStore.apply(captured, selected, expected, now())
+    }
     fun preview(workoutKey: String) = action {
         if (current.get() != null || previewDraft.value?.workoutKey == workoutKey) return@action
         val program = reference.activeProgram() ?: return@action
@@ -369,10 +384,10 @@ class WorkoutViewModel(
     }
     class Factory(private val sessions: SessionDao, private val reference: ReferenceDao, private val sync: SessionSync,
                   private val current: CurrentSession,
-                  private val restOverrides: StateFlow<Map<String, Int>>, private val setRestOverride: (String, Int) -> Unit) : ViewModelProvider.Factory {
+                  private val settings: AppSettings) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             require(modelClass.isAssignableFrom(WorkoutViewModel::class.java))
-            @Suppress("UNCHECKED_CAST") return WorkoutViewModel(sessions, reference, sync, current, restOverrides, setRestOverride) as T
+            @Suppress("UNCHECKED_CAST") return WorkoutViewModel(sessions, reference, sync, current, settings) as T
         }
     }
 }

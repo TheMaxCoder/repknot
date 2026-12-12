@@ -332,5 +332,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F023",
+    "area": "workout",
+    "description": "Quick input can extend just the current rest once and undo it before the original target",
+    "steps": [
+      "Log a set offline and open Quick input on the same exercise",
+      "Add 30 seconds and check the rest target, then undo",
+      "Extend again and log another set to check the usual target returns"
+    ],
+    "check": "e2e/current-rest.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

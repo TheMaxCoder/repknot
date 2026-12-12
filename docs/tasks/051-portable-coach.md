@@ -12,15 +12,17 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**M6 in progress.** [062](062-quick-input.md) delivered offline exercise questions
-and a separate app idea inbox. Next integrate the single-rest control. Keep untrusted
-text inert and never replay a timer action. See the child task for checks.
+**M6 in progress.** [062](062-quick-input.md) landed in `b9355fc`.
+[063](063-current-rest.md) started in parallel from `9eeb1dd` and integrated
+on top of 062. See `git log -1 -- docs/tasks/063-current-rest.md` for the
+integration commit. Both have device checks recorded in their task files.
 
-[060](060-exercise-cue.md) landed in `9efb75d`. [061](061-preview-bounds.md)
-covers the first bounded adjustment, chosen in Preview. See
-`git log -1 -- docs/tasks/061-preview-bounds.md` for the integration commit.
-Both have synthetic checks in their task files. Automatic load, rest and
-program changes remain off. Do not infer permission from the preview tests.
+**Next: optional push-to-talk.** Start a child task for an explicitly invoked
+on-device dictation draft in Quick input. Inspect manifest and platform support
+first. Keep typing available. Verify unavailable recognition, denial, cancellation,
+context switches and late results. Never auto-save, execute a command or fall
+back to sending audio to a remote service. Preserve the offline inbox boundary.
+The live pilot is gated below. No automation or publication is approved.
 
 | Milestone | Implementation and verification records |
 |---|---|
@@ -29,6 +31,7 @@ program changes remain off. Do not infer permission from the preview tests.
 | M3 | [054 portable continuity](054-coach-continuity.md), [055 event replay](055-coach-events.md) |
 | M4 | [056 synthetic delivery and live prerequisites](056-coach-delivery.md), [ADR 011](../decisions/011-coach-delivery.md) |
 | M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md), [061 preview limits](061-preview-bounds.md) |
+| M6 | [062 local inboxes](062-quick-input.md), [063 current rest](063-current-rest.md) |
 
 The app runs local calculations. Laptop adapters, event processing and the
 receiver have synthetic evidence only. Before any live pilot complete the
@@ -167,10 +170,11 @@ This plan itself initiates no such operations.
 
 ### M6 — Capture quick inputs and evaluate the pilot
 
-- [ ] Add contextual text and local timer actions, then optional push-to-talk.
-  Test permission denial, unavailable transcription, cancel and ambiguous commands.
-  Queue useful requests offline. Expire time-sensitive commands instead of replaying.
-- [ ] Keep app ideas in a separate private inbox. Verify an idea never sends a
+- [x] Add contextual text, offline capture and explicit local timer actions.
+  Text never executes commands. Expire timer requests instead of replaying.
+- [ ] Add optional push-to-talk. Test permission denial, unavailable transcription,
+  cancel, ambiguous commands and context changes.
+- [x] Keep app ideas in a separate private inbox. Verify an idea never sends a
   workout record or creates a public issue. Keep longer conversations on the laptop.
 - [ ] Pilot first in shadow mode. Compare planned and actual duration, edits,
   reversals, interruptions, unsupported claims and missed follow-ups. Review the

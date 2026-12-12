@@ -24,7 +24,11 @@ import kotlinx.coroutines.withContext
 private enum class Category(val label: Int) { Question(R.string.quick_question), Idea(R.string.quick_idea) }
 
 @Composable
-internal fun QuickInputDialog(context: QuestionContext, exerciseName: String, dismiss: () -> Unit) {
+internal fun QuickInputDialog(
+    context: QuestionContext, exerciseName: String, captured: CurrentRestKey?, rest: CurrentRest,
+    now: () -> Long, changeRest: (CurrentRestKey, String, CurrentRestAction) -> Boolean, dismiss: () -> Unit,
+) {
+    var timerChanged by remember { mutableStateOf(false) }
     val app = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var category by remember { mutableStateOf(Category.Question) }
@@ -60,6 +64,19 @@ internal fun QuickInputDialog(context: QuestionContext, exerciseName: String, di
     AlertDialog(onDismissRequest = { if (!busy) dismiss() }, title = { Text(stringResource(R.string.quick_input)) },
         text = {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                if (category == Category.Question && draft.isEmpty() && captured != null) {
+                    val action = currentRestAction(captured, rest.key, context.sessionExerciseId, now(), rest.extension)
+                    if (action != null) {
+                        val extended = action == CurrentRestAction.Undo
+                        val seconds = captured.baseTargetS + if (extended) EXTRA_REST_S else 0
+                        Text(stringResource(R.string.quick_rest_target, restText(seconds.toLong())),
+                            style = MaterialTheme.typography.labelLarge)
+                        FilledTonalButton(onClick = {
+                            if (category == Category.Question && draft.isEmpty() &&
+                                changeRest(captured, context.sessionExerciseId, action)) timerChanged = true
+                        }) { Text(stringResource(if (extended) R.string.quick_rest_undo else R.string.quick_rest_add)) }
+                    }
+                }
                 Text(stringResource(R.string.quick_local))
                 Column(Modifier.selectableGroup()) {
                     for (choice in Category.entries) {
@@ -114,6 +131,8 @@ internal fun QuickInputDialog(context: QuestionContext, exerciseName: String, di
                 }
             }) { Text(stringResource(R.string.save)) }
         },
-        dismissButton = { TextButton(enabled = !busy, onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(enabled = !busy, onClick = dismiss) {
+            Text(stringResource(if (timerChanged && draft.isEmpty()) R.string.quick_close else R.string.cancel))
+        } },
     )
 }

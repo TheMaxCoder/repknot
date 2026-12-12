@@ -1,0 +1,28 @@
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- tapOn: "Log set"
+- tapOn: "Workout menu"
+- tapOn: "Quick input"
+- assertVisible: "Rest target: [23]:00"
+- tapOn: "Add 30s to this rest"
+- assertVisible: "Rest target: [23]:30"
+- tapOn: "Undo extra 30s"
+- assertVisible: "Rest target: [23]:00"
+- tapOn: "Add 30s to this rest"
+- tapOn: "Close"
+- stopApp
+- launchApp
+- tapOn: "Workout menu"
+- tapOn: "Quick input"
+- assertVisible: "Rest target: [23]:30"
+- assertVisible: "Undo extra 30s"
+- tapOn: "Cancel"
+- tapOn: "Log set"
+- tapOn: "Workout menu"
+- tapOn: "Quick input"
+- assertVisible: "Rest target: [23]:00"
+- assertVisible: "Add 30s to this rest"
+- tapOn: "Cancel"
+- runFlow: common/discard-workout.yaml

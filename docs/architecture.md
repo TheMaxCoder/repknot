@@ -218,6 +218,14 @@ workouts they survive sign-out on this single-owner installation. Deleting
 a draft workout does not delete inbox items. Text never executes a command
 or opens an issue. There is no automatic forwarding.
 
+[Task 063](tasks/063-current-rest.md) lets the user add 30 seconds once
+to the selected exercise's current rest or undo before the original deadline.
+The action requires an unambiguous latest set and a matching target. The
+device retains the applied identity across restart and revalidates against
+the session. The timer and alerts use the same derived target. A new set or
+base target invalidates the extension. The normal target toggle still works
+from the saved default. No pending action is stored.
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,
