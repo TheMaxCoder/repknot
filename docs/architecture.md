@@ -169,6 +169,17 @@ requires the same position, unit, mode, top load and number of top sets.
 Details use the existing exposure formatter. Resume removes the review.
 This path needs no coaching account, model response or upload.
 
+## Health and Repknot
+
+[ADR 012](decisions/012-health-workspace.md) names Health as the single private
+coaching workspace. Its `./refresh` calls `scripts/coach-export` for a compact
+read-only snapshot. Health owns coaching instructions, rationale and retained
+reviews. Repknot owns workout records, offline operation and local validation.
+The planned integration derives validation evidence from the same refresh
+before identifiers are removed. It does not mirror Health's files to the phone
+or turn the replay database into personal memory. Existing brief publication
+is separate from read-only prepared findings.
+
 ## Offline coaching evaluation
 
 [Task 052](tasks/052-weekly-replay.md) adds a pure domain replay in

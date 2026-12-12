@@ -27,12 +27,17 @@ speech recognition and accuracy on the test phone remain an owner check.
 synthetic revision digest and three exercise findings (`f4f09ec` and the
 Python replay commit). `scripts/check` and 28 replay tests passed.
 
-**Next: scoped snapshot source.** Start a child task for the remaining source
+[067 Health workspace review](067-health-workspace.md) and [ADR 012](../decisions/012-health-workspace.md)
+clarify that Health is the sole coaching workspace. No separate history reader
+or parallel memory database. See `git log -1 -- docs/tasks/067-health-workspace.md`.
+
+**Next: one refresh, two views (M4).** Start a child task for the source
 boundary in [056's checklist](056-coach-delivery.md#integration-checklist-before-a-live-pilot).
-Use isolated synthetic data to prove a trusted laptop reader can supply one
-owner's complete revision-bearing window without notes. Reject mixed owners,
-partial reads and changes during retrieval. The existing export omits revisions.
-Keep this offline; no live account or mailbox until separately authorized.
+Use an offline synthetic test around the existing `scripts/coach-export`
+session mapping. Isolate the pure mapping from sign-in and writes. Prove the
+compact Health output stays compatible while the same raw rows supply a
+minimal technical view to 066. Test duplicate names, corrections and omitted
+fields. Do not run a real refresh, change Health or enable transport.
 Do not forward inbox messages, access real records, deploy infrastructure or
 enable automation. The live pilot remains gated below.
 
@@ -47,7 +52,7 @@ enable automation. The live pilot remains gated below.
 
 The app runs local calculations. Laptop adapters, event processing and the
 receiver have synthetic evidence only. Before any live pilot complete the
-integration checklist in 056, verify the private workspace rules and obtain
+integration checklist in 056, recheck the current Health rules and obtain
 permission for the specific data and providers. No background service, live
 mailbox or model-driven publication is enabled.
 
@@ -161,6 +166,16 @@ This plan itself initiates no such operations.
   malformed input and partial failure. Demonstrate disabling coaching leaves the
   stock logger intact. No personal publication as a test.
 
+- [x] Review Health's instructions, refresh, retention and publication boundaries (067).
+- [ ] Prove both projections from one synthetic refresh, then reject mixed owners,
+  incomplete nested records, pagination drift and partial writes. Never combine
+  a new technical result with old coaching context.
+- [ ] In synthetic replay, select context under Health's rules, invalidate advice
+  after relevant corrections, and prove a read-only job cannot publish or retain
+  a review. Keep provider sessions disposable. No live permission implied.
+- [ ] Complete the remaining 056 mailbox, withdrawal, restart and upload checks
+  under separate authorization before a live pilot.
+
 ### M5 — Make the phone useful offline
 
 - [x] Show compact completion feedback and a weekly trend in the existing
@@ -186,6 +201,8 @@ This plan itself initiates no such operations.
   cancel, ambiguous commands and context changes.
 - [x] Keep app ideas in a separate private inbox. Verify an idea never sends a
   workout record or creates a public issue. Keep longer conversations on the laptop.
+- [ ] Before transferring any exercise question, agree on consent, retention,
+  deletion and reply handling. The v1 finding contract cannot carry a conversation.
 - [ ] Pilot first in shadow mode. Compare planned and actual duration, edits,
   reversals, interruptions, unsupported claims and missed follow-ups. Review the
   outcomes with the owner before enabling real automation. Keep a disable path.

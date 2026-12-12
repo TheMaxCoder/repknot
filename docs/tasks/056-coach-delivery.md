@@ -58,8 +58,10 @@ conflicts, malformed units, expiry by date and the shared message.
 
 ### Integration checklist before a live pilot
 
-- Reproduce the same evidence on the trusted laptop using a separate scoped
-  source of revisions. The current export lacks them. Keep model inputs minimal.
+- [066](066-laptop-evidence.md) reproduced v1 evidence on synthetic sessions.
+  Per [ADR 012](../decisions/012-health-workspace.md), derive scoped revision
+  evidence inside the existing Health refresh before compaction, not via a
+  second reader. Complete and consistent live input remains unverified.
 - Add an owner-scoped mailbox, immutable request IDs and authenticated withdrawal
   markers. Verify policies, grants, duplicate delivery and cross-owner denial
   with isolated synthetic accounts. Never assume the canonical project is scratch.
