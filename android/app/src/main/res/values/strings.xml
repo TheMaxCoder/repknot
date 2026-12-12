@@ -31,6 +31,7 @@
     <string name="save">Save</string>
     <string name="no_program">Sign in and sync to load your program.</string>
     <string name="next_workout">Next workout</string>
+    <string name="preview_program_changed">Your program changed. Open Preview again to see the updated workout.</string>
     <string name="budget_full">Full</string>
     <string name="budget_minutes">%1$d min</string>
     <string name="budget_summary">About %1$d min · %2$d of %3$d sets</string>

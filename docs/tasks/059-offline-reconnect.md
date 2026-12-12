@@ -1,6 +1,6 @@
 # 059 — Offline workout and reconnect
 
-Status: in progress · starting commit 54c1b398db600f6b7651c6f5f2205ce996470372
+Status: done · starting commit 54c1b398db600f6b7651c6f5f2205ce996470372
 
 ## Outcome and plan
 Continue [051](051-portable-coach.md) M5 under ADR 001, 006 and 010.
@@ -41,3 +41,37 @@ On the unchanged app this failed at the expected assertion that a new
 program must retire prior preview rows. Same-key refresh mixed old draft
 and new prescription. Next bind the preview to its immutable version, guard
 Start and verify the unchanged test. Review version handling and test dependencies.
+
+### Fix after 94aafbf
+Store the program version, key and original rows together. Preserve identity
+through manual edits, retire obsolete previews with a message, validate
+the selected rows and version at Start, and ignore estimates for a closed
+or replaced draft. Home Start remains independent of preview rows. This
+conservatively discards unstarted edits on a version change. No schema or
+sync changes. Review that choice and the late tap guard.
+
+Repeated the same instrumentation command against the fixed debug build.
+PreviewRefreshTest passed unchanged. scripts/check passed including four
+PreviewDraftTest cases. python3 -B -m unittest discover -s scripts/coach-eval
+passed 19 tests. F020 references the JVM guard tests. The full regression
+requires the app instrumentation command above because the feature tool
+only accepts JVM or Maestro check paths. Both opt-in live integration tests
+were skipped by the data suite. No live mailbox integration.
+
+### Device verification and handoff
+Verified host graphics. scripts/e2e --no-install passed all five flows on the
+installed working tree in airplane mode. Inspected preview, editor, logger
+and Home. Separately used the synthetic emulator and UI Automator to select
+a shorter workout, remove an exercise, start, log, force-stop and relaunch,
+confirm the reduced target and saved set, then Finish. Before reconnecting
+checked there were no pending uploads. Compared read-only sessions and
+logged_sets rows against baseline and again after restoring a validated
+network. Only the expected local session and set appeared. No duplicates
+or changed rows on reconnect. The phone-only label persisted. Resumed and
+discarded only the synthetic workout just created and verified the original
+rows and Home selection returned. Ran scripts/init --stop. No physical device,
+remote acknowledgment or live delivery verified. Rotation across versions
+and duplicate cache delivery were exercised separately in memory.
+
+No unfinished changes for 059. Next [051](051-portable-coach.md) M5
+continues with contextual cues. F020 awaits independent review.

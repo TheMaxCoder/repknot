@@ -12,18 +12,22 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M5 offline coach verification.** [057](057-offline-feedback.md)
-landed in `092f72a`. [058](058-time-budget.md) covers timing replay in
-`6a5c487` and the preview UI (locate with `git log -1 -- docs/tasks/058-time-budget.md`).
-Start a child task to exercise manual changes, Finish and reconnect as one
-synthetic journey. Check prior sets, rotation, duplicate handling and late
-results. Include an active program version change while a preview is open.
-No real data or publication. [056](056-coach-delivery.md) tracks mailbox
-prerequisites for validated cues. Remaining checks are listed under M5.
+**Next: M5 contextual cues.** [057](057-offline-feedback.md) landed in
+`092f72a`. [058](058-time-budget.md) landed in `6a5c487` and `54c1b39`.
+[059](059-offline-reconnect.md) covers offline verification and the stale
+preview regression from `94aafbf` through the fix (locate with
+`git log -1 -- docs/tasks/059-offline-reconnect.md`). Start a child task for
+a read-only cue using locally reproducible exercise evidence. Inspect
+WeeklyReview and the existing exercise notes. Prefer one useful observation
+beside its exercise, suppress weak, stale or conflicting evidence and avoid
+duplicating existing notes. Test offline dismissal and unchanged logging.
+Keep remote delivery separate until [056](056-coach-delivery.md) prerequisites
+are met. No live publication or changes to load, rest or program.
 
 For the remaining coach work, keep product and design choices with the lead.
 Delegate bounded implementation with settled acceptance checks to Pi Astra 6.3 Medium
-when useful. Use the model and thinking overrides in `scripts/delegate`.
+when useful. Set `DELEGATE_MODEL=openai-codex/gpt-6.3-astra` and
+`DELEGATE_THINKING=medium` for `scripts/delegate`.
 Review the diff and rerun checks locally.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
@@ -140,7 +144,7 @@ This plan itself initiates no such operations.
 - [x] Prepare the next workout and time-budget alternatives using priorities,
   recent workload, upcoming sessions, observed timings and rest. Show uncertainty
   when timings are sparse. Offer a shorter plan in one tap, editable before Start.
-- [ ] In airplane mode launch, edit, start, log, resume after process death and
+- [x] In airplane mode launch, edit, start, log, resume after process death and
   finish. Reconnect once. Verify no duplicate updates, modified past sets or
   unexpected rotation changes. A late response cannot replace an active session.
 - [ ] Enable bounded adjustments incrementally after dry runs. Verify explanation,

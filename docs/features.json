@@ -287,5 +287,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F020",
+    "area": "workout",
+    "description": "A program version change retires a stale workout preview before Start",
+    "steps": [
+      "Open Preview and select a time budget",
+      "Refresh to a newer program with the same workout key",
+      "Check that Home replaces the outdated preview without starting a session"
+    ],
+    "check": "test:app:com.repknot.app.PreviewDraftTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

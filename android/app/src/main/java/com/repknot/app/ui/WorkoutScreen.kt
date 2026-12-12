@@ -102,7 +102,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
         if (session != null && !editing) SessionActions(session, vm, { now }, overrides)
         if (session != null && editing) RestStrip(session, vm, { now }, overrides)
         if (preview != null && !editing) Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
-            Button(onClick = { vm.start(preview.workout.key) }, modifier = Modifier.fillMaxWidth()
+            Button(onClick = { vm.startPreview(preview) }, modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 12.dp)) {
                 Text(stringResource(R.string.start_workout))
             }

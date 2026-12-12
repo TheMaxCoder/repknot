@@ -28,7 +28,11 @@ Preview prepares optional 20, 30 and 45 minute estimates from a local snapshot
 only attach choices to the unchanged draft. Full restores the original rows.
 Each time option only removes rows or reduces planned set counts. Manual edits
 retire all choices. Start persists the visible prescription through the existing
-session path. No program, history, timer or upload changes are required.
+session path. The preview owns its program version and workout key through
+all edits ([059](tasks/059-offline-reconnect.md)). Changing the active version
+closes the preview and prompts the user to reopen it. A delayed preview Start
+cannot fall back to starting the full workout. Started sessions keep their
+saved prescription across reference refreshes.
 
 The app shell (task 030, [ADR 004](decisions/004-app-navigation-and-history.md)) has
 Home, History and Progress bottom destinations with independent saveable detail stacks.
