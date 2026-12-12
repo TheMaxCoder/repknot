@@ -1,14 +1,18 @@
 #!/usr/bin/env -S deno run --ext=ts --allow-net --allow-env --allow-read --allow-write
 // Read-only snapshot of the owner's training and body data for the separate coach workspace
 // (../health). Signs in as the normal user (RLS applies) and only SELECTs.
-// Writes compact JSON without ids, revisions or raw import payloads.
+// Ordinary compact JSON excludes IDs and revisions. The optional --verified second
+// argument adds a local validation file in a private temporary output directory.
 //
 //   scripts/coach-export [output-dir]     # default: ../health/data next to this repo
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { byPosition, compact, healthSessions, type Row } from "./coach-sessions.ts";
+import { byPosition, compact, type Row } from "./coach-sessions.ts";
+
+import { refreshViews } from "./coach-eval/refresh.ts";
 
 const root = new URL("..", import.meta.url).pathname;
 const out = Deno.args[0] ?? `${root}../health/data`;
+if (Deno.args[1] === "--verified" && ((await Deno.stat(out)).mode! & 0o077)) throw Error("Private output required");
 const env: Record<string, string> = {};
 for (const line of (await Deno.readTextFile(`${root}.env`)).split("\n")) {
   const m = line.match(/^([A-Za-z0-9_]+)=(.*)$/);
@@ -31,9 +35,41 @@ async function rows<T>(query: PromiseLike<{ data: T[] | null; error: unknown }>)
   return data ?? [];
 }
 
-const sessions = healthSessions(await rows<Row>(supabase.from("workout_sessions")
-  .select("number, performed_on, title, notes, source, light, program_workout_key, started_at, finished_at, session_exercises(position, exercise_name, substituted_for, planned_sets, planned_rep_min, planned_rep_max, planned_rir_min, planned_rir_max, planned_load, planned_unit, notes, session_sets(position, load, unit, reps, duration_s, rir, notes))")
-  .order("performed_on").order("number")));
+// Independent inventories catch nested PostgREST truncation before compaction.
+const { data: account } = await supabase.auth.getSession();
+const owner = account.session!.user.id;
+async function pages(table: string, columns: string): Promise<Row[]> {
+  const result: Row[] = [];
+  let expected: number | undefined;
+  do {
+    const { data, count, error } = await supabase.from(table).select(columns, { count: "exact" })
+      .eq("user_id", owner).order("id").range(result.length, result.length + 249);
+    if (error || count === null || !data || (expected !== undefined && count !== expected)
+        || (!data.length && count > result.length)) throw Error("Incomplete coaching page");
+    expected = count;
+    result.push(...(data as unknown as Row[]));
+  } while (result.length < expected);
+  if (new Set(result.map(row => row.id)).size !== expected) throw Error("Duplicate coaching rows");
+  return result;
+}
+
+async function inventory() {
+  const [parents, exercises, sets] = await Promise.all([
+    pages("workout_sessions", "id,revision"), pages("session_exercises", "id,session_id"),
+    pages("session_sets", "id,session_exercise_id"),
+  ]);
+  const counts = new Map<string, number>();
+  for (const set of sets) counts.set(set.session_exercise_id, (counts.get(set.session_exercise_id) ?? 0) + 1);
+  return { owner, sessions: parents.map(s => ({
+    id: s.id, revision: s.revision, exercises: exercises.filter(e => e.session_id === s.id)
+      .map(e => ({ id: e.id, sets: counts.get(e.id) ?? 0 })),
+  })) };
+}
+
+const before = await inventory();
+const workouts = await pages("workout_sessions", "id,user_id,revision,number, performed_on, title, notes, source, light, program_workout_key, started_at, finished_at, session_exercises(id,user_id,session_id,exercise_id,position, exercise_name, substituted_for, planned_sets, planned_rep_min, planned_rep_max, planned_rir_min, planned_rir_max, planned_load, planned_unit, notes, session_sets(id,user_id,session_id,session_exercise_id,position, load, unit, reps, duration_s, rir, notes))");
+workouts.sort((a, b) => a.performed_on.localeCompare(b.performed_on) || a.number - b.number);
+const { health: sessions, evidence } = refreshViews({ owner, rows: workouts, before, after: await inventory() });
 
 const checkins = (await rows<Row>(supabase.from("checkins")
   .select("checked_on, weight_kg, waist_cm, chest_cm, arms_cm, arms_flexed_cm, legs_cm, height_cm, notes, source")
@@ -60,7 +96,8 @@ const program = programs.map((p) => compact({
 }))[0] ?? null;
 
 // Recent coach briefs (task 034), newest first, with exercise names instead of ids.
-const exerciseNames = new Map((await rows<Row>(supabase.from("exercises").select("id, name")))
+const catalog = await pages("exercises", "id,name,slug");
+const exerciseNames = new Map(catalog
   .map((e) => [e.id, e.name]));
 const coachNotes = (await rows<Row>(supabase.from("coach_notes")
   .select("published_at, based_on, headline, items").order("published_at", { ascending: false }).limit(5)))
@@ -69,6 +106,9 @@ const coachNotes = (await rows<Row>(supabase.from("coach_notes")
 
 await Deno.mkdir(out, { recursive: true });
 const write = (name: string, value: unknown) => Deno.writeTextFile(`${out}/${name}`, JSON.stringify(value, null, 1) + "\n");
+if (Deno.args[1] === "--verified") {
+  await write("validation.json", { owner, evidence, catalog });
+}
 await write("sessions.json", sessions);
 await write("checkins.json", checkins);
 await write("context.json", context);

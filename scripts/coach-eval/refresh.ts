@@ -1,5 +1,5 @@
-// Offline proof only. A future source must supply independent, owner-scoped inventories
-// bracketing the read. Computing counts from the returned pages cannot detect truncation.
+// Inventories must come from independent owner-scoped reads bracketing the nested read.
+// Computing counts from the returned pages cannot detect truncation.
 import { healthSessions, type Row } from "../coach-sessions.ts";
 
 interface Inventory {
