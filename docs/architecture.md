@@ -232,7 +232,10 @@ It reloads slots under one lock and replaces a synced file atomically before
 returning an acknowledgment. Only explicit registration opens a request.
 Callers must supply fresh access, reconcile changes, revoke all on sign-out or
 disable, and restart offline expiry at launch, registration and clock changes.
-A storage failure must block display until reconciliation succeeds. No runtime
+A storage failure must block display until reconciliation succeeds. The injected
+[073 fetch](tasks/073-coach-reconnect.md) runs outside the lock, checks the
+inbox row against the registered request and rechecks access after suspension.
+Only an explicit matching withdrawal revokes a result on the remote side. No runtime
 wiring, backend deployment or Room changes yet.
 
 [Task 066](tasks/066-laptop-evidence.md) independently derives the eligible

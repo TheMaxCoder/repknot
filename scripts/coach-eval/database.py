@@ -122,6 +122,8 @@ class DatabaseTest(unittest.TestCase):
             frame = assess(lambda: current, lambda _: "SHOW 1")
             expected = (HERE.parents[1] / "android/data/src/test/resources/coach-db-v1.json").read_text().strip()
             self.assertEqual(expected, frame)
+            inbox = HERE.parents[1] / "android/data/src/test/resources/coach-inbox-v1.json"
+            waiting, delivered, withdrawn = json.loads(inbox.read_text())
 
             # All SQL values below are fixed synthetic fixtures, never user or adapter text.
             create = (f"insert into coach_requests(request_id,body) values "
@@ -139,6 +141,7 @@ class DatabaseTest(unittest.TestCase):
 
             sql(create, A)
             pending = json.loads(sql(fetch, A))
+            self.assertEqual(waiting, pending)
             self.assertEqual(request, pending["body"])
             self.assertIsNone(pending["frame"])
             self.assertFalse(pending["withdrawn"])
@@ -153,6 +156,7 @@ class DatabaseTest(unittest.TestCase):
             sql(create.replace('"expires": 200', '"expires": 201') + " on conflict do nothing;", A)
             sql(deliver.replace('"UP"', '"DOWN"') + " on conflict do nothing;", A)
             stored = json.loads(sql(fetch, A))
+            self.assertEqual(delivered, stored)
             self.assertEqual(request, stored["body"])
             self.assertEqual(expected, stored["frame"])
             self.assertEqual("", sql(fetch, B))
@@ -162,6 +166,7 @@ class DatabaseTest(unittest.TestCase):
                 self.assertEqual("0", sql(f"select count(*) from {table};", B))
                 self.assertEqual("f", sql(f"select has_table_privilege('anon','{table}','select,insert');"))
             sql(withdraw, A)
+            self.assertEqual(withdrawn, json.loads(sql(fetch, A)))
             self.assertEqual("", sql(fetch, B))
             self.assertEqual("0", sql("select count(*) from coach_withdrawals;", B))
             # A second request is withdrawn while its result is in flight.

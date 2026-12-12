@@ -2,9 +2,18 @@ package com.repknot.data
 
 import com.repknot.domain.ReviewGap
 import com.repknot.domain.ReviewSignal
+import java.io.IOException
 import java.time.LocalDate
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class CoachSnapshotTest {
     private val day = LocalDate.of(2025, 3, 9)
@@ -63,8 +72,9 @@ class CoachSnapshotTest {
         assertEquals(3, access.review.findings.size)
     }
 
-    @Test fun isolatedDatabaseFrameResolvesOnlyBeforeCorrectionOrWithdrawal() {
-        val frame = requireNotNull(javaClass.getResourceAsStream("/coach-db-v1.json")).bufferedReader().use { it.readLine() }
+    @get:Rule val directory = TemporaryFolder()
+
+    private inner class Mailbox(private val fileName: String = "inbox") {
         val owner = "00000000-0000-4000-a000-000000000001"
         val first = "10000000-0000-4000-a000-000000000001"
         val last = "10000000-0000-4000-a000-000000000002"
@@ -74,6 +84,23 @@ class CoachSnapshotTest {
         val archive = listOf(snapshot(first, 5, 3, 4.0), snapshot(last, 0, 3, 6.0)).map { entry ->
             entry.copy(exercises = entry.exercises.map { it.copy(exerciseId = "30000000-0000-4000-a000-000000000001") })
         }
+        private val rows = requireNotNull(javaClass.getResourceAsStream("/coach-inbox-v1.json")).bufferedReader().use {
+            Json.decodeFromString<List<CoachInboxRow>>(it.readText())
+        }
+        val pending = rows[0]
+        val delivered = rows[1]
+        val withdrawn = rows[2]
+        var signedIn: String? = owner
+        var enabled = true
+        var now = 110L
+        var sessions = archive
+        fun open() = CoachReceiver(directory.root.resolve(fileName)) { target ->
+            coachSnapshot(sessions, day).access(target, signedIn, owner, enabled, now)
+        }
+    }
+
+    @Test fun isolatedDatabaseFrameResolvesOnlyBeforeCorrectionOrWithdrawal() = with(Mailbox()) {
+        val frame = requireNotNull(javaClass.getResourceAsStream("/coach-db-v1.json")).bufferedReader().use { it.readLine() }
         val access = requireNotNull(coachSnapshot(archive, day).access(bound, owner, owner, true, 110))
         val received = requireNotNull(CoachSlot.pending(access)).receive(access, frame)
         assertEquals(ReviewSignal.UP, received.visible(access)?.signal)
@@ -81,6 +108,64 @@ class CoachSnapshotTest {
         val edited = archive.last().let { it.copy(row = it.row.copy(baseRevision = 4)) }
         val stale = coachSnapshot(listOf(archive.first(), edited), day).access(bound, owner, owner, true, 111)
         assertNull(received.visible(stale))
+    }
+
+    @Test fun cancelledFetchAndOfflineRestartRetryOnlyTheRegisteredRequest() = runBlocking {
+        with(Mailbox()) {
+            val old = open()
+            assertNull(old.refresh(bound) { error("unregistered") })
+            assertTrue(old.register(bound))
+            assertNull(old.refresh(bound) { pending })
+            val reply = CompletableDeferred<CoachInboxRow>()
+            val cancelled = async(start = CoroutineStart.UNDISPATCHED) { old.refresh(bound) { reply.await() } }
+            cancelled.cancelAndJoin()
+            reply.complete(delivered)
+            assertNull(open().visible(bound))
+            assertNull(open().refresh(bound) { throw IOException("offline") })
+            assertNull(open().refresh(bound) { delivered.copy(requestId = "other") })
+            assertNull(open().refresh(bound) { delivered.copy(body = bound.copy(account = "other")) })
+            assertEquals(CoachAck(bound, Receipt.RECEIVED), open().refresh(bound) {
+                assertEquals(bound, it)
+                delivered
+            })
+            old.refresh(bound) { throw IOException("offline") }
+            open().refresh(bound) { null }
+            open().refresh(bound) { withdrawn.copy(requestId = "other") }
+            assertEquals(ReviewSignal.UP, open().visible(bound)?.signal)
+            assertEquals(Receipt.REVOKED, open().refresh(bound) { withdrawn }?.receipt)
+            assertNull(old.refresh(bound) { error("withdrawn") })
+            assertNull(open().visible(bound))
+        }
+    }
+
+    @Test fun suspendedReplyCannotCrossLocalOrRemoteInvalidation() = runBlocking {
+        val changes = listOf<suspend Mailbox.() -> Unit>(
+            { sessions = archive.map { it.copy(row = it.row.copy(baseRevision = 4)) } },
+            { signedIn = null },
+            { signedIn = "other" },
+            { enabled = false },
+            { now = bound.expires },
+            { open().revokeAll() },
+            { open().refresh(bound) { withdrawn } },
+            { open().refresh(bound) { delivered }; open().dismiss(bound) },
+        )
+        for ((index, change) in changes.withIndex()) with(Mailbox("case-$index")) {
+            val old = open()
+            assertTrue(old.register(bound))
+            val reply = CompletableDeferred<CoachInboxRow>()
+            val late = async(start = CoroutineStart.UNDISPATCHED) { old.refresh(bound) { reply.await() } }
+            assertFalse(late.isCompleted)
+            change()
+            reply.complete(delivered)
+            assertNotEquals(Receipt.RECEIVED, late.await()?.receipt)
+            signedIn = owner
+            enabled = true
+            sessions = archive
+            now = 110L
+            assertNull(open().visible(bound))
+            assertNull(open().refresh(bound) { error("terminal request fetched again") })
+            assertFalse(open().register(bound))
+        }
     }
 
     @Test fun changeToAnySourceOrWindowInvalidatesEarlierReply() {
