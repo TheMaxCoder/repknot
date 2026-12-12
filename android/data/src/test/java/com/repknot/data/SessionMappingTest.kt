@@ -5,6 +5,8 @@ import com.repknot.domain.Prefill
 import com.repknot.domain.Prescription
 import com.repknot.domain.Program
 import com.repknot.domain.ProgramWorkout
+import com.repknot.domain.ExerciseCue
+import com.repknot.domain.exerciseCue
 import com.repknot.domain.prefill
 import com.repknot.domain.todaysWorkout
 import kotlinx.serialization.json.jsonObject
@@ -125,6 +127,30 @@ class SessionMappingTest {
         // Unpushed same-day session counts as latest; the in-progress draft does not.
         assertEquals("pull-1", todaysWorkout(program, history).key)
         assertEquals("push-1", todaysWorkout(program, history.filter { it.id != "unpushed" }).key)
+    }
+
+    private fun mappedCue(status: String = "finished", snapshot: String? = null, missingUnit: Boolean = false): ExerciseCue? {
+        val rows = (1..3).map { session("s$it", "2026-11-0$it", null, "push-1") }.toMutableList()
+        rows[2] = rows.last().copy(status = status, serverSnapshot = snapshot)
+        val exercises = rows.map { SessionExerciseRow("x${it.id}", it.id, 0, press.exerciseId, press.exerciseName) }
+        val sets = exercises.flatMapIndexed { index, exercise ->
+            List(press.sets) { SetRow("${exercise.id}-$it", exercise.sessionId, exercise.id, it, 25.0, "kg", 8.0 + index) }
+        }.toMutableList()
+        if (missingUnit) sets += SetRow("extra", "s3", "xs3", press.sets, 25.0, null, 10.0)
+        val anchor = LocalDate.parse("2026-11-04").toEpochDay() * 86_400_000L
+        return exerciseCue(press, anchor, pastSessions(rows, exercises, sets))
+    }
+
+    @Test fun localFinishCanSupplyCueButDisputedHistoryBlocksEvenOlderMatches() {
+        assertEquals(ExerciseCue(27, 30, 25.0, LoadUnit.KG), mappedCue())
+        assertNull(mappedCue(status = "conflict"))
+        assertNull(mappedCue(status = "conflict_deleted"))
+        assertNull(mappedCue(snapshot = "{}"))
+        assertEquals(ExerciseCue(24, 27, 25.0, LoadUnit.KG), mappedCue(status = "in_progress"))
+    }
+
+    @Test fun omittedUnitlessSetCannotMakeTheRemainingSetsLookComparable() {
+        assertNull(mappedCue(missingUnit = true))
     }
 
     @Test fun historySkipsUnitlessSetsAndPrefillsFromSameUnit() {
