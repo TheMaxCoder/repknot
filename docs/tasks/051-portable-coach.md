@@ -12,10 +12,14 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M3 event replay.** [054](054-coach-continuity.md) proved an isolated
-handoff in both directions from baseline `65a8053`. Start a child task for
-offline workout, week and follow-up events, restart, retries and stale results.
-Use synthetic local clocks and no permanent service. No blocker.
+**Next: M4, read-only delivery design.** [054](054-coach-continuity.md)
+proved synthetic context transfer both ways in `192b30e`. [055](055-coach-events.md)
+completed the restart and deduplication tests from that baseline. Locate its commit
+with `git log -1 -- docs/tasks/055-coach-events.md`. Start a child task and trace
+the existing brief publication, authenticated fetch, Room caching and account
+change behavior. Compare reusing sync with a private laptop endpoint for
+versioned proposals. Document the trust boundary before choosing a transport.
+No blocker for this inspection. Keep personal records and live publication out.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
@@ -106,7 +110,7 @@ This plan itself initiates no such operations.
 - [x] Reconstruct an open experiment in a fresh second adapter without native
   thread state. Correct a preference and verify stale summaries cannot restore it.
   Demonstrate the switch with two supported providers before claiming portability.
-- [ ] Replay workout completion, weekly review and due follow-ups. Deduplicate
+- [x] Replay workout completion, weekly review and due follow-ups. Deduplicate
   retries, resume after laptop sleep and supersede stale results. One workout
   yields one assessment. One quiet week yields at most one routine weekly alert.
 

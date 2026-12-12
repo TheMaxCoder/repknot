@@ -163,6 +163,11 @@ workspace with versioned source references. Corrections invalidate dependent
 content atomically. The fresh-session handoff uses current JSON records only.
 This is a synthetic evaluation, with no production memory store selected.
 
+[Task 055](tasks/055-coach-events.md) replays workouts, weekly reviews and
+follow-ups in that workspace with an injected clock. Input invalidation removes
+dependent jobs. Lease attempts reject stale completions. A weekly marker models
+deduplication only. No background worker or notification is installed.
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,
