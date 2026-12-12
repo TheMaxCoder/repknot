@@ -18,9 +18,8 @@ landed in `b9355fc` and `1639c04` with offline device checks. M5 cue follow-up
 `git log -1 -- docs/tasks/064-cue-evidence.md`. Build, lint, JVM and replay
 checks passed. No pending coach edits. Leave unrelated harness and review files alone.
 
-**Next: optional push-to-talk.** Start a child task for an explicitly invoked
-on-device dictation draft in Quick input. Inspect manifest and platform support
-first. Keep typing available. Verify unavailable recognition, denial, cancellation,
+**In progress: [065 optional push-to-talk](065-voice-input.md).** Add explicitly
+invoked on-device dictation drafts in Quick input. Keep typing available. Verify unavailable recognition, denial, cancellation,
 context switches and late results. Never auto-save, execute a command or fall
 back to sending audio to a remote service. Preserve the offline inbox boundary.
 The live pilot is gated below. No automation or publication is approved.
@@ -32,7 +31,7 @@ The live pilot is gated below. No automation or publication is approved.
 | M3 | [054 portable continuity](054-coach-continuity.md), [055 event replay](055-coach-events.md) |
 | M4 | [056 synthetic delivery and live prerequisites](056-coach-delivery.md), [ADR 011](../decisions/011-coach-delivery.md) |
 | M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md), [061 preview limits](061-preview-bounds.md), [064 cue evidence](064-cue-evidence.md) |
-| M6 | [062 local inboxes](062-quick-input.md), [063 current rest](063-current-rest.md) |
+| M6 | [062 local inboxes](062-quick-input.md), [063 current rest](063-current-rest.md), [065 voice input](065-voice-input.md) |
 
 The app runs local calculations. Laptop adapters, event processing and the
 receiver have synthetic evidence only. Before any live pilot complete the
