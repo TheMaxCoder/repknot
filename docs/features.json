@@ -317,5 +317,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F022",
+    "area": "workout",
+    "description": "Quick input saves exercise questions and separate app ideas privately on this device",
+    "steps": [
+      "Open Quick input during an offline workout and cancel a draft",
+      "Save an exercise question and reopen after restarting the app",
+      "Switch to App idea, verify separation and delete the saved items"
+    ],
+    "check": "e2e/quick-input.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

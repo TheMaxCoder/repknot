@@ -12,12 +12,9 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M6 quick input.** Start a child task for a local, exercise-scoped
-text action. Inspect the current exercise notes, timer and editor first.
-Keep a single contextual entry point, no required typing, no transcript in
-the workout log, and no replay of expired timer requests. Keep app ideas
-isolated from training records. Test ambiguity, cancellation and offline
-use before considering voice. Continue using the delegation instructions below.
+**M6 in progress.** [062](062-quick-input.md) delivered offline exercise questions
+and a separate app idea inbox. Next integrate the single-rest control. Keep untrusted
+text inert and never replay a timer action. See the child task for checks.
 
 [060](060-exercise-cue.md) landed in `9efb75d`. [061](061-preview-bounds.md)
 covers the first bounded adjustment, chosen in Preview. See

@@ -209,6 +209,15 @@ load, unit and set counts agree. Active exercise notes take precedence.
 Dismissal stays in the exercise card’s saved UI state. No session write,
 target adjustment or provider call is involved.
 
+[Task 062](tasks/062-quick-input.md) adds Quick input to the active workout
+menu. Explicit category selection routes text. Exercise questions retain the
+session and exercise references and can be revisited by exercise. App ideas
+use a separate device-wide inbox with no workout metadata. Both stay in app
+private storage outside backup, Room, sync and the workout log. Like local
+workouts they survive sign-out on this single-owner installation. Deleting
+a draft workout does not delete inbox items. Text never executes a command
+or opens an issue. There is no automatic forwarding.
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,

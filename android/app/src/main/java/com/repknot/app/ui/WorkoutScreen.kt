@@ -366,6 +366,9 @@ private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel
 @Composable
 private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel, current: ExerciseUi?, edit: () -> Unit, substitute: (String) -> Unit) {
     var menuOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
+    val context = current?.row?.takeIf { session.row.status == "in_progress" && it.sessionId == session.row.id }
+        ?.let { QuestionContext(session.row.id, it.id, it.exerciseId) }
+    var quickOpen by remember(context) { mutableStateOf(false) }
     var notesOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable(session.row.id) { mutableStateOf(false) }
     var notes by rememberSaveable(session.row.id) { mutableStateOf(session.row.notes.orEmpty()) }
@@ -375,9 +378,13 @@ private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel, c
     if (menuOpen) WorkoutOptionsSheet(session, current, vm,
         onSubstitute = { menuOpen = false; substitute(it) },
         onEdit = { menuOpen = false; edit() },
+        onQuickInput = { menuOpen = false; quickOpen = true },
         onNotes = { menuOpen = false; notes = session.row.notes.orEmpty(); notesOpen = true },
         onDiscard = { menuOpen = false; confirmDiscard = true }) { menuOpen = false }
     if (confirmDiscard && session.row.discardable()) DiscardDialog(vm) { confirmDiscard = false }
+    if (quickOpen && context != null) {
+        QuickInputDialog(context, current.row.exerciseName) { quickOpen = false }
+    }
     if (notesOpen) AlertDialog(onDismissRequest = { notesOpen = false }, title = { Text(stringResource(R.string.session_notes)) },
         text = { OutlinedTextField(notes, { notes = it }, modifier = Modifier.fillMaxWidth()) },
         confirmButton = { TextButton(onClick = { vm.saveSessionNotes(notes); notesOpen = false }) { Text(stringResource(R.string.save_notes)) } },
@@ -723,13 +730,14 @@ private fun MenuSection(title: String, subtitle: String? = null) =
 @Composable
 private fun WorkoutOptionsSheet(session: WorkoutUiState.Session, current: ExerciseUi?, vm: WorkoutViewModel,
                                 onSubstitute: (String) -> Unit, onEdit: () -> Unit,
-                                onNotes: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
+                                onQuickInput: () -> Unit, onNotes: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
     val row = session.row
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             if (row.status == "in_progress") {
                 MenuItem(R.drawable.ic_reorder, stringResource(R.string.edit_workout), onEdit)
                 current?.let { exercise ->
+                    MenuItem(R.drawable.ic_notes, stringResource(R.string.quick_input), onQuickInput)
                     val enabled = exercise.sets.isEmpty()
                     ListItem(headlineContent = { Text(stringResource(R.string.replace_current, exercise.row.exerciseName)) },
                         supportingContent = if (enabled) null else { { Text(stringResource(R.string.has_logged_sets)) } },
