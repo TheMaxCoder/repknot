@@ -250,8 +250,11 @@ neither. Keep this projection aligned with `weeklyReview` and `compare`.
 RPCs in disposable local PostgreSQL. Synthetic subjects exercise row policies,
 independent inventories and the 068–070 projections. A test-only mailbox
 stores immutable requests, exact result text and separate terminal withdrawals.
-The receiver and database tests share a frame. This does not implement live
-authentication, transport, durable phone state or a production migration.
+The receiver and database tests share a frame. [075](tasks/075-local-auth-api.md)
+uses Supabase Auth's own user schema and subject function instead of the SQL
+shim. PostgREST checks signed access tokens inside a disposable loopback network.
+The Python client compares HTTP responses with the receiver fixtures, replacing
+only the generated owner ID. No production migration, live account or app wiring.
 
 [Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
 the first logged set. It compares the two latest matching sessions only when

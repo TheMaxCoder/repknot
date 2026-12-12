@@ -51,14 +51,15 @@ Both database tests, `scripts/check` and 38 replay tests passed. No active conta
 [073 reconnect](073-coach-reconnect.md) verified suspended fetches against the
 isolated mailbox row shapes and disk receiver (`6dae05c`). [074 process recovery](074-coach-process.md)
 verified receipt across an emulator reboot and terminal decisions across processes.
-Range: `95220ef..` the 074 test commit. Both PostgreSQL checks, 38 replay tests,
+Range: `95220ef..843ce92`. Both PostgreSQL checks, 38 replay tests,
 `scripts/check --offline` and all four instrumentation phases passed. Emulator
 and containers stopped. No open coaching edits; separate harness changes untouched.
 
-**Next: M4 authenticated transport, blocked on owner scope.** Request approval
-for an isolated local auth and API stack with synthetic accounts only. Verify
-owner isolation with real sessions and reconnect over the API before considering
-app wiring. Keep production sync and UI unwired.
+[075 local authenticated transport](075-local-auth-api.md) passed using the
+approved isolated stack, disposable sessions and a Python HTTP client.
+
+**Next: M4 synthetic Android delivery.** Exercise the data test package against
+the same local-only services. Keep production sync and UI unwired.
 Live source, auth and transport still require separate authorization. Never use
 the linked project as scratch. Preserve separate harness work.
 Do not forward inbox messages, access real records, deploy infrastructure or
@@ -202,6 +203,7 @@ This plan itself initiates no such operations.
 - [x] Persist synthetic receiver decisions and test offline expiry and lifecycle fences (072).
 - [x] Recheck current evidence and terminal state after suspended synthetic fetches (073).
 - [x] Verify isolated Android storage across reboot, dismissal and sign-out events (074).
+- [x] Verify local authenticated owner isolation and API restart with disposable sessions (075).
 - [ ] Complete the remaining 056 auth, transport, app restart and upload checks
   under separate authorization before a live pilot.
 

@@ -23,14 +23,17 @@ DAY = date(2025, 3, 9)
 
 # Minimal emulation of the roles and subject supplied by the API. No login server.
 BOOTSTRAP = f"""
-create role anon nologin;
-create role authenticated nologin;
 create schema auth;
 create table auth.users(id uuid primary key);
 insert into auth.users values ('{A}'), ('{B}');
 create function auth.uid() returns uuid language sql stable as $$
   select (current_setting('request.jwt.claims', true)::jsonb ->> 'sub')::uuid
 $$;
+"""
+
+ROLES = """
+create role anon nologin;
+create role authenticated nologin;
 grant usage on schema auth to anon, authenticated;
 """
 
@@ -41,14 +44,15 @@ def podman(*args, data=None, timeout=30):
 
 
 @contextmanager
-def database():
+def postgres(*, private_loopback=False):
     if podman("info", "--format", "{{.Host.Security.Rootless}}") != "true":
         raise RuntimeError("Use rootless Podman")
-    # Trust only the private Unix socket. No network, no persistent volume. Bound orphan lifetime.
+    # The optional loopback is inside the isolated container namespace, never the host.
+    listen = "127.0.0.1" if private_loopback else ""
     container = podman("run", "--rm", "-d", "--timeout=180", "--pull=missing", "--network=none",
                        "--image-volume=ignore", "--tmpfs=/var/lib/postgresql/data:rw,size=256m",
                        "-e", "POSTGRES_HOST_AUTH_METHOD=trust", IMAGE,
-                       "postgres", "-c", "listen_addresses=", timeout=150)
+                       "postgres", "-c", f"listen_addresses={listen}", timeout=150)
     try:
         for _ in range(80):
             # Wait for the final server rather than initdb's temporary socket.
@@ -68,12 +72,23 @@ def database():
             return podman("exec", "-i", container, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1",
                           "-U", "postgres", "-d", "postgres", data=statement)
 
-        sql(BOOTSTRAP)
-        for path in sorted(MIGRATIONS.glob("*.sql")):
-            sql(path.read_text())
-        yield sql
+        yield container, sql
     finally:
         podman("rm", "--force", "--ignore", container)
+
+
+def migrate(sql):
+    sql(ROLES)
+    for path in sorted(MIGRATIONS.glob("*.sql")):
+        sql(path.read_text())
+
+
+@contextmanager
+def database():
+    with postgres() as (_, sql):
+        sql(BOOTSTRAP)
+        migrate(sql)
+        yield sql
 
 
 def push(sql, key, reps, local=1, base=None, owner=A):

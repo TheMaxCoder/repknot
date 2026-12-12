@@ -13,6 +13,11 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
   the pinned image if missing. No host port, database URL or workspace mount.
   Removes its containers after the run; the image stays cached. This is not a
   Supabase authentication or Android transport test. Do not deploy the replay SQL.
+- `python3 -B scripts/coach-eval/transport.py` — authenticated local HTTP replay.
+  Requires Linux, rootless Podman, `nsenter` and Python. Pulls pinned PostgreSQL,
+  Supabase Auth and PostgREST images if missing. Private loopback only, with
+  disposable accounts, no host ports, no linked project or app launch. Tests
+  owner isolation, API restart, session renewal, withdrawal and upload retry.
 - `scripts/coach-export [dir]` — read-only JSON snapshot of the owner's data for the separate
   coach workspace `../health` (its `./refresh` calls this).
 - `scripts/delegate <task-file> [feedback]` — run a task through the worker model;
