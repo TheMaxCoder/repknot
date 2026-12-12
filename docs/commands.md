@@ -18,6 +18,13 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
   Supabase Auth and PostgREST images if missing. Private loopback only, with
   disposable accounts, no host ports, no linked project or app launch. Tests
   owner isolation, API restart, session renewal, withdrawal and upload retry.
+- `python3 -B scripts/coach-eval/android_transport.py` — same isolated services,
+  plus `socat` and temporary host loopback listeners for the synthetic emulator.
+  Use only the read-only project AVD on `emulator-5554`, with connectivity on
+  and the main app stopped. Build `cd android && ./gradlew --offline :data:assembleDebugAndroidTest`.
+  From the repo root, `adb -s emulator-5554 install -r android/data/build/outputs/apk/androidTest/debug/data-debug-androidTest.apk`.
+  Run the script, restore any changed emulator connectivity and `scripts/init --stop`.
+  The test creates disposable credentials internally. No live project required.
 - `scripts/coach-export [dir]` — read-only JSON snapshot of the owner's data for the separate
   coach workspace `../health` (its `./refresh` calls this).
 - `scripts/delegate <task-file> [feedback]` — run a task through the worker model;

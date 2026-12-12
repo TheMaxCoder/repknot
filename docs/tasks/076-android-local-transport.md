@@ -1,0 +1,13 @@
+# 076 — Synthetic Android HTTP delivery
+
+Status: done · Start: `f0fb7e8` · [051](051-portable-coach.md) M4 · [075](075-local-auth-api.md)
+
+Outcome: send a synthetic mailbox result from the approved disposable API into the Android data receiver, using a real local session, current synthetic uploads and no production wiring or retained account. Verify withdrawal and cleanup.
+
+Plan: opt-in data instrumentation with a disposable login generated on the emulator. Relay only loopback HTTP through temporary ADB reverse sockets to the test namespace. Run on the synthetic AVD only and verify forwarding, containers and emulator are gone afterwards. Rerun 075, portable replay and Android checks.
+
+Discovery and deviation: the installed ADB daemon aborted on reverse connections, including TCP. It restarted and the reverse list was empty. Instead the test APK connects through the emulator host alias to ephemeral listeners bound to host loopback only. Each listener forwards to a single service through `socat` in the disposable network namespace. No database listener on the host. The first connection failed because the AVD was in airplane mode. Used the read-only AVD, force-stopped the app before enabling connectivity and restored airplane mode in a shell trap. No production app interaction or test credentials from disk.
+
+Verified: built with `cd android && ./gradlew --offline :data:assembleDebugAndroidTest`, installed just the data test APK per [commands](../commands.md), confirmed host rendering, and ran `python3 -B scripts/coach-eval/android_transport.py`. The disposable user signed up, uploaded synthetic sessions, registered a locally checked request and fetched pending, received and withdrawn states over HTTP. The result resolved to the local finding after reopening, disappeared on withdrawal and a retried workout returned replay. Server checks confirmed a masked withdrawn frame and no duplicate workout. Logout succeeded. `python3 -B scripts/coach-eval/transport.py`, `scripts/check --offline` and `python3 -B -m unittest discover -s scripts/coach-eval` passed (38 replay cases). `scripts/init --stop`, `adb devices` and `podman ps -a` confirmed no remaining emulator or container.
+
+Review: additional test dependency `socat`, emulator-only cleartext exception in the data test APK, temporary host loopback HTTP listeners and generated session. The same synthetic account plays publisher and receiver. No real data, UI, production networking, TLS, gateway, provider, app sync or physical device verification. Handoff: [051](051-portable-coach.md) requires a separate scope decision before wiring the app; do not deploy this harness.

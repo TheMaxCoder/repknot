@@ -76,7 +76,8 @@ class TransportTest(unittest.TestCase):
         return self.call(3000, '/rpc/push_session', token,
                          dict(payload=payload, local_revision=local, base_revision=base))['status']
 
-    def test_authenticated_delivery(self):
+    @contextmanager
+    def stack(self):
         secret = secrets.token_hex(32)
         auth = dict(GOTRUE_API_HOST='127.0.0.1', GOTRUE_API_PORT=9999,
                     API_EXTERNAL_URL='http://127.0.0.1:9999', GOTRUE_SITE_URL='http://127.0.0.1:9999',
@@ -93,12 +94,19 @@ class TransportTest(unittest.TestCase):
                 'alter role auth_admin set search_path = auth;')
             with service(db, AUTH, auth):
                 self.ready(9999, '/health')
-                first, second = self.signup('first'), self.signup('second')
-                owner = first['user']['id']
-                self.assertNotEqual(owner, second['user']['id'])
                 migrate(sql)
                 sql((HERE / 'mailbox.sql').read_text())
                 sql('create role authenticator login noinherit; grant anon, authenticated to authenticator;')
+                yield db, rest, sql
+
+
+class LocalApiTest(TransportTest):
+    def test_authenticated_delivery(self):
+        with self.stack() as (db, rest, _):
+            first, second = self.signup('first'), self.signup('second')
+            owner = first['user']['id']
+            self.assertNotEqual(owner, second['user']['id'])
+            with self.subTest('delivery and reconnect'):
                 token, other = first['access_token'], second['access_token']
                 # Only the account varies. Verify revision and the entire response against
                 # the same synthetic contract exercised by the Android receiver.

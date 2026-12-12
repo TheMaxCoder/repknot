@@ -56,10 +56,16 @@ Range: `95220ef..843ce92`. Both PostgreSQL checks, 38 replay tests,
 and containers stopped. No open coaching edits; separate harness changes untouched.
 
 [075 local authenticated transport](075-local-auth-api.md) passed using the
-approved isolated stack, disposable sessions and a Python HTTP client.
+approved isolated stack, disposable sessions and a Python HTTP client (`f0fb7e8`).
+[076 Android HTTP](076-android-local-transport.md) completed the synthetic path
+from upload to local receiver and withdrawal. Range: `843ce92` through the 076
+commit. Both HTTP tests, two database tests, 38 replays and Android checks
+passed. Emulator and containers stopped. No coaching edits pending. Separate
+harness changes remain untouched.
 
-**Next: M4 synthetic Android delivery.** Exercise the data test package against
-the same local-only services. Keep production sync and UI unwired.
+**Next: M4 app integration requires separate scope.** The approved isolated
+transport exercise is complete. Before any app integration agree on a test-only
+account lifecycle and endpoint boundary. Keep production sync and UI unwired.
 Live source, auth and transport still require separate authorization. Never use
 the linked project as scratch. Preserve separate harness work.
 Do not forward inbox messages, access real records, deploy infrastructure or
@@ -204,6 +210,7 @@ This plan itself initiates no such operations.
 - [x] Recheck current evidence and terminal state after suspended synthetic fetches (073).
 - [x] Verify isolated Android storage across reboot, dismissal and sign-out events (074).
 - [x] Verify local authenticated owner isolation and API restart with disposable sessions (075).
+- [x] Deliver and withdraw a synthetic result over HTTP into the Android data test receiver (076).
 - [ ] Complete the remaining 056 auth, transport, app restart and upload checks
   under separate authorization before a live pilot.
 

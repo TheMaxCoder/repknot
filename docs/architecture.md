@@ -254,7 +254,11 @@ The receiver and database tests share a frame. [075](tasks/075-local-auth-api.md
 uses Supabase Auth's own user schema and subject function instead of the SQL
 shim. PostgREST checks signed access tokens inside a disposable loopback network.
 The Python client compares HTTP responses with the receiver fixtures, replacing
-only the generated owner ID. No production migration, live account or app wiring.
+only the generated owner ID. [076](tasks/076-android-local-transport.md) lets
+an isolated Android data test APK reach those services through temporary host
+loopback listeners. Only this APK allows cleartext to the emulator host alias.
+It reconstructs local evidence from synthetic upload responses before accepting
+a finding. No production migration, live account or app wiring.
 
 [Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
 the first logged set. It compares the two latest matching sessions only when
