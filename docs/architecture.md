@@ -143,6 +143,15 @@ Sync model: [ADR 001](decisions/001-sync-model.md) — server data cached and re
 open, in-progress sessions phone-only, finished sessions pushed whole with retry and
 revision-based conflict detection. No general sync framework.
 
+## Offline coaching evaluation
+
+[Task 052](tasks/052-weekly-replay.md) adds a pure domain replay in
+`WeeklyReview.kt`. It compares the latest eligible exposure from the last seven
+calendar days with the prior and earliest comparable entries in a 28-day window.
+The result carries source exposures and exclusion reasons. It uses the Progress
+comparison rules with additional eligibility checks. It has no UI, network,
+persistence or publication path. See [ADR 010](decisions/010-portable-coach.md).
+
 ## Intentional deferrals
 
 Local verification only. No CI or custom command guards. Supabase schema, sign-in,

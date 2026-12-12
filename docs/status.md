@@ -8,8 +8,8 @@ Mention it in one line and ask whether to start; its defaults are already decide
 
 ## Coaching roadmap
 
-[051 — Portable workout coach](tasks/051-portable-coach.md) is ready. For “continue the coach”,
-resume the synthetic read-only replay in M1. The harness handoff below remains separate.
+[051 — Portable workout coach](tasks/051-portable-coach.md) is in progress. For “continue the coach”,
+resume M2 with the offline proposal validator. The harness handoff below remains separate.
 
 ## Current state
 

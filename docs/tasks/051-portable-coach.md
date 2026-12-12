@@ -1,6 +1,6 @@
 # 051 — Portable workout coach
 
-Status: ready · starting commit `2c604e6833325d8e22b4de0e1f555d4d9e69c2e1` · 2026-12-12
+Status: in progress · starting commit `2c604e6833325d8e22b4de0e1f555d4d9e69c2e1` · 2026-12-12
 
 ## Outcome
 
@@ -12,13 +12,13 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M1, synthetic replay.** On a request to start or continue the coach,
-read [ADR 010](../decisions/010-portable-coach.md), [architecture](../architecture.md)
-and the current project instructions. Check Git state and outstanding work.
-Inspect the mapping in `scripts/coach-export` without executing it. Locate existing
-domain progress/comparison and timing code. Write a small invented input and
-expected weekly verdict before writing an adapter. No provider, credentials, live
-export, app edits or network needed for this first test.
+**Next: M2, read-only coaching evaluation.** [052](052-weekly-replay.md)
+implemented M1 from `1a6fbe3`. Find its commit with `git log -1 -- docs/tasks/052-weekly-replay.md`.
+Read [ADR 010](../decisions/010-portable-coach.md), the current instructions and
+`WeeklyReview.kt` with its tests. Start a child task for an offline fake provider.
+Use the synthetic mixed week and conflicting short/long trends to test that a
+proposal cannot invent evidence, omit material warnings or change a program.
+No blocker for this slice. No provider, private snapshot or credentials needed.
 
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
@@ -74,13 +74,13 @@ This plan itself initiates no such operations.
 
 ### M1 — Prove the data can support a useful review
 
-- [ ] Map program, session, exercise, set, unit, timing and sync semantics. Reuse
+- [x] Map program, session, exercise, set, unit, timing and sync semantics. Reuse
   domain rules. Define comparable exercises, prior comparable session, weekly and
   rolling monthly windows, time zone, missingness and evidence references.
-- [ ] Build a deterministic offline replay over synthetic fixtures. Include a
+- [x] Build a deterministic offline replay over synthetic fixtures. Include a
   stable week, a stalled exception, a changed exercise order, incompatible units,
   partial imports, draft/conflicted data, missing timing and a repeated event.
-- [ ] Pass when reruns agree, every displayed number traces to source facts,
+- [x] Pass when reruns agree, every displayed number traces to source facts,
   incomparable data is flagged and a hold verdict can be correct. Report measured
   performance separately from inferred muscle growth. Save a runnable command.
 
