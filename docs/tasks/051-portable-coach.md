@@ -22,7 +22,7 @@ No real data or publication. [056](056-coach-delivery.md) tracks mailbox
 prerequisites for validated cues. Remaining checks are listed under M5.
 
 For the remaining coach work, keep product and design choices with the lead.
-Delegate bounded implementation with settled acceptance checks to Pi Sol High
+Delegate bounded implementation with settled acceptance checks to Pi Astra 6.3 Medium
 when useful. Use the model and thinking overrides in `scripts/delegate`.
 Review the diff and rerun checks locally.
 
