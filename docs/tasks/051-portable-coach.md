@@ -11,6 +11,9 @@ behind a reusable interface. This is the execution record across sessions. The
 local executive page is optional reading and contains no required instructions.
 
 ## Resume here
+[079 live briefs](079-live-briefs.md) is active. Next observe the next normal sync and Home refresh.
+Owner authorized automatic Health briefs under ADR 013. Mailbox deployment and
+private inbox transfer remain separate.
 
 **M6 in progress.** [062](062-quick-input.md) and [063](063-current-rest.md)
 landed in `b9355fc` and `1639c04` with offline device checks. M5 cue follow-up
