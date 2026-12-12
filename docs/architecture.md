@@ -25,7 +25,10 @@ navigation; selection/preview retain their navigation.
 
 Preview prepares optional 20, 30 and 45 minute estimates from a local snapshot
 ([058](tasks/058-time-budget.md)). Preparation runs off the main thread and can
-only attach choices to the unchanged draft. Full restores the original rows.
+only attach choices to the unchanged draft. [061](tasks/061-preview-bounds.md)
+checks each estimate independently before selection. Minutes must fit the
+supported budget, counts must fit the original rows and the opener retains
+at least two sets when available. Full restores the original rows.
 Each time option only removes rows or reduces planned set counts. Manual edits
 retire all choices. Start persists the visible prescription through the existing
 session path. The preview owns its program version and workout key through

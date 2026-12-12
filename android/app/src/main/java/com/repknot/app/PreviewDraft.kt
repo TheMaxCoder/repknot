@@ -25,5 +25,20 @@ internal data class PreviewDraft(
 }
 
 /** Late estimates belong to exactly one draft, even if another has identical rows. */
-internal fun PreviewDraft?.withEstimates(request: PreviewDraft, plans: Map<Int, TimePlan>): PreviewDraft? =
-    if (this === request) request.copy(plans = plans) else this
+internal fun PreviewDraft?.withEstimates(request: PreviewDraft, plans: Map<Int, TimePlan>): PreviewDraft? {
+    if (this !== request) return this
+    val rows = request.original
+    val accepted = buildMap {
+        for ((limit, plan) in plans) {
+            if (limit !in setOf(20, 30, 45) || plan.minutes !in 1..limit) continue
+            val counts = plan.counts.toList()
+            if (rows.isEmpty() || counts.size != rows.size) continue
+            if (rows.indices.all { i ->
+                val sets = rows[i].plannedSets ?: return@all false
+                val minimum = if (i == 0) minOf(2, sets) else 0
+                sets > 0 && counts[i] in minimum..sets
+            }) put(limit, plan.copy(counts = counts))
+        }
+    }
+    return request.copy(plans = accepted, selected = request.selected?.takeIf { it in accepted })
+}

@@ -12,10 +12,18 @@ local executive page is optional reading and contains no required instructions.
 
 ## Resume here
 
-**Next: M5 bounded adjustments.** After [060](060-exercise-cue.md) take
-the explicit time-budget choice through synthetic dry runs and reject invalid
-estimates before selection. Preserve Full undo and the existing explanation.
-Keep automation off until explicit limits, explanation and undo are verified.
+**Next: M6 quick input.** Start a child task for a local, exercise-scoped
+text action. Inspect the current exercise notes, timer and editor first.
+Keep a single contextual entry point, no required typing, no transcript in
+the workout log, and no replay of expired timer requests. Keep app ideas
+isolated from training records. Test ambiguity, cancellation and offline
+use before considering voice. Continue using the delegation instructions below.
+
+[060](060-exercise-cue.md) landed in `9efb75d`. [061](061-preview-bounds.md)
+covers the first bounded adjustment, chosen in Preview. See
+`git log -1 -- docs/tasks/061-preview-bounds.md` for the integration commit.
+Both have synthetic checks in their task files. Automatic load, rest and
+program changes remain off. Do not infer permission from the preview tests.
 
 | Milestone | Implementation and verification records |
 |---|---|
@@ -23,7 +31,7 @@ Keep automation off until explicit limits, explanation and undo are verified.
 | M2 | [053 evaluation](053-coach-evaluation.md) |
 | M3 | [054 portable continuity](054-coach-continuity.md), [055 event replay](055-coach-events.md) |
 | M4 | [056 synthetic delivery and live prerequisites](056-coach-delivery.md), [ADR 011](../decisions/011-coach-delivery.md) |
-| M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md) |
+| M5 | [057 finish feedback](057-offline-feedback.md), [058 time budgets](058-time-budget.md), [059 offline reconnect](059-offline-reconnect.md), [060 exercise cue](060-exercise-cue.md), [061 preview limits](061-preview-bounds.md) |
 
 The app runs local calculations. Laptop adapters, event processing and the
 receiver have synthetic evidence only. Before any live pilot complete the
@@ -154,8 +162,11 @@ This plan itself initiates no such operations.
 - [x] In airplane mode launch, edit, start, log, resume after process death and
   finish. Reconnect once. Verify no duplicate updates, modified past sets or
   unexpected rotation changes. A late response cannot replace an active session.
-- [ ] Enable bounded adjustments incrementally after dry runs. Verify explanation,
-  undo, out-of-bounds rejection and owner-approved strategic changes separately.
+- [x] Validate the first session-only adjustment with dry runs. Verify the
+  time-budget explanation, Full undo and out-of-bounds rejection.
+- [ ] Before enabling further adjustments, establish bounds per action and
+  test undo across refresh. Verify independent review and exact owner approval
+  separately before any strategic publication. These gates also apply in M6.
 
 ### M6 — Capture quick inputs and evaluate the pilot
 
