@@ -3,7 +3,7 @@
 Status: in progress · Start `2b4a407` · 2026-12-13
 
 **Current plan.** Supersedes [051](051-portable-coach.md) for priorities, not its
-engineering evidence or safety constraints. Resume [083 — judgment before action](083-coach-judgment.md).
+engineering evidence or safety constraints. Resume [084 — trial opportunities](084-trial-opportunities.md).
 Use the [implementation roadmap](../coach-roadmap.md) to pick the next slice.
 This file owns outcomes and progress; the roadmap orders work; Health owns the
 coaching rules and all personal conclusions. No chat transcript is needed.
@@ -58,6 +58,13 @@ one before investigating the next. Prioritize a real decision over another demo.
 | M5 Nutrition and phases | Review the active goal and trends now. Distinguish a candidate transition from confirmation. Demonstrate a conditional nutrition recommendation, a hold when evidence is missing and a reassessment under the new baseline. No arbitrary phase clock. |
 | M6 Program strategy | Compare current plan with alternatives for exercise fit, workload, recovery, duration and frequency. Show why the trade-off serves the current and long-term goals. Review, obtain exact approval and evaluate the outcome before crediting a change. |
 | M7 Reliability | Trace a normal upload through wake, review or deliberate silence, phone refresh and subsequent decision. Audit numerical claims, missed follow-ups, unwanted work, corrections, deletion and recovery. Verify provider portability only after consent and a real switch. |
+
+## Evidence so far
+
+- [083](083-coach-judgment.md) — M1/M5 read-only assessment implemented in
+  Health `94c3a4b`, tested on invented contrasts and one accepted private
+  assessment. Not the live brief policy. No phase change or scheduled decision.
+  Observed a follow-up matching gap; address it before trusting trial counts.
 
 ## How to work and report
 
