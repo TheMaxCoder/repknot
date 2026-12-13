@@ -9,6 +9,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { byPosition, compact, type Row } from "./coach-sessions.ts";
 
 import { refreshViews } from "./coach-eval/refresh.ts";
+import { workoutEvidence } from "./workout-evidence.ts";
 
 const root = new URL("..", import.meta.url).pathname;
 const out = Deno.args[0] ?? `${root}../health/data`;
@@ -66,8 +67,12 @@ async function inventory() {
   })) };
 }
 
+// Older servers still expose log timestamps but have no recorded timer targets.
+const { error: timerSchema } = await supabase.from('session_sets').select('rest_target_s,rest_extra_s').limit(0);
+if (timerSchema && timerSchema.code !== '42703') throw Error('Cannot check timer fields');
+const timers = timerSchema ? '' : ',rest_target_s,rest_extra_s';
 const before = await inventory();
-const workouts = await pages("workout_sessions", "id,user_id,revision,number, performed_on, title, notes, source, light, program_workout_key, started_at, finished_at, session_exercises(id,user_id,session_id,exercise_id,position, exercise_name, substituted_for, planned_sets, planned_rep_min, planned_rep_max, planned_rir_min, planned_rir_max, planned_load, planned_unit, notes, session_sets(id,user_id,session_id,session_exercise_id,position, load, unit, reps, duration_s, rir, notes))");
+const workouts = await pages("workout_sessions", `id,user_id,revision,number, performed_on, title, notes, source, light, program_id, program_workout_key, started_at, finished_at, session_exercises(id,user_id,session_id,exercise_id,position, exercise_name, substituted_for, planned_sets, planned_rep_min, planned_rep_max, planned_rir_min, planned_rir_max, planned_load, planned_unit, notes, session_sets(id,user_id,session_id,session_exercise_id,position, load, unit, reps, duration_s, rir, notes, logged_at${timers}))`);
 workouts.sort((a, b) => a.performed_on.localeCompare(b.performed_on) || a.number - b.number);
 const { health: sessions, evidence } = refreshViews({ owner, rows: workouts, before, after: await inventory() });
 
@@ -84,23 +89,19 @@ const context = (await rows<Row>(supabase.from("context_entries")
 // the API nested-array limit. Recheck the active version after joining.
 const catalog = await pages("exercises", "id,name,slug");
 const byId = new Map(catalog.map(e => [e.id, e]));
-const active = () => rows<Row>(supabase.from("programs")
-  .select("id,name,key,version,starts_on,rules,details").eq("user_id", owner).eq("is_active", true));
-const programs = await active();
-for (const p of programs) {
-  p.program_workouts = await pages("program_workouts", "id,key,name,sequence_position,default_weekday",
-    { program_id: p.id });
-  await Promise.all(p.program_workouts.map(async (w: Row) => {
-    w.program_exercises = await pages("program_exercises",
-      "id,exercise_id,position,sets,rep_min,rep_max,rir_min,rir_max,rest_s_min,rest_s_max,load,unit,notes",
-      { workout_id: w.id });
-    for (const e of w.program_exercises) {
-      e.exercises = byId.get(e.exercise_id);
-      if (!e.exercises) throw Error("Unknown program exercise");
-    }
-  }));
+const versions = await pages('programs', 'id,key,version,starts_on,is_active,name,rules,details');
+const programs = versions.filter(p => p.is_active);
+const rotations = await pages('program_workouts', 'id,program_id,key,name,sequence_position,default_weekday');
+const prescriptions = await pages('program_exercises',
+  'id,workout_id,exercise_id,position,sets,rep_min,rep_max,rir_min,rir_max,rest_s_min,rest_s_max,load,unit,notes');
+for (const p of versions) p.program_workouts = rotations.filter(w => w.program_id === p.id);
+for (const w of rotations) {
+  w.program_exercises = prescriptions.filter(e => e.workout_id === w.id);
+  for (const e of w.program_exercises) e.exercises = byId.get(e.exercise_id);
 }
-if ((await active())[0]?.id !== programs[0]?.id) throw Error("Program changed during export");
+const active = await rows<Row>(supabase.from('programs').select('id').eq('user_id', owner).eq('is_active', true));
+if (active[0]?.id !== programs[0]?.id) throw Error('Program changed during export');
+const history = workoutEvidence(workouts, versions, catalog);
 const program = programs.map((p) => compact({
   name: p.name, key: p.key, version: p.version, starts_on: p.starts_on,
   rules: (p.rules ?? "").split("\n").filter((r: string) => r.trim()), details: p.details,
@@ -127,6 +128,7 @@ if (Deno.args[1] === "--verified") {
   await write("validation.json", { owner, evidence, catalog });
 }
 await write("sessions.json", sessions);
+await write("workout_history.json", history);
 await write("checkins.json", checkins);
 await write("context.json", context);
 await write("program.json", program);

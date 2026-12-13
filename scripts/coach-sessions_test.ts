@@ -1,4 +1,29 @@
 import { healthSessions } from "./coach-sessions.ts";
+import { workoutEvidence } from './workout-evidence.ts';
+
+Deno.test('history follows the recorded version and ordered sets without exposing identifiers or raw notes', () => {
+  const catalog = [{ id: 'private-a', slug: 'press' }, { id: 'private-b', slug: 'row' }];
+  const versions = [1, 2].map(version => ({ id: `private-${version}`, key: 'split', version,
+    program_workouts: [{ key: 'A', program_exercises: [{ exercise_id: 'private-a', sets: version, rest_s_max: 90 }] }] }));
+  const input = [{ number: 1, program_id: 'private-1', program_workout_key: 'A',
+    started_at: '2026-01-01T12:00:00Z', finished_at: '2026-01-01T12:10:00Z', session_exercises: [
+      { exercise_id: 'private-b', substituted_for: 'private-a', notes: 'private', session_sets: [
+        { position: 2, logged_at: '2026-01-01T12:12:00Z' }, { position: 1, logged_at: null },
+        { position: 0, logged_at: '2026-01-01T12:03:00Z', rest_target_s: 150, rest_extra_s: 30 },
+      ] },
+    ] }];
+  const result = workoutEvidence(input, versions, catalog);
+  const row = result.sessions[0];
+  if (row.version !== 1 || result.programs[0].workouts[0].exercises[0].rest_max_s !== 90 ||
+      row.exercises[0].replaced !== 'press' || row.exercises[0].slug !== 'row' ||
+      JSON.stringify(row.exercises[0].sets) !== '[{"logged_offset_s":180,"rest_target_s":150,"rest_extra_s":30},{},{}]' ||
+      /private|12:03/.test(JSON.stringify(result))) throw Error('wrong evidence');
+  for (const run of [() => workoutEvidence(input, [], catalog), () => workoutEvidence(input, versions, [])]) {
+    let rejected = false;
+    try { run(); } catch { rejected = true; }
+    if (!rejected) throw Error('Missing reference was guessed');
+  }
+});
 
 Deno.test("Health keeps compact fields and ordering without mutating the shared rows", () => {
   const rows = [{
