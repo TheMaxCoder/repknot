@@ -1,6 +1,6 @@
 # 088 — Learn from existing workout evidence
 
-Status: blocked (hosted rollout) · Start `fd3357e`, Health `d10e327` · [082](082-autonomous-coach.md) M2/M7
+Status: done · Start `fd3357e`, Health `d10e327` · [082](082-autonomous-coach.md) M2/M7
 
 ## Outcome and scope
 
@@ -28,4 +28,6 @@ Step 3b: Room 10→11 preserves old rows with unknown targets. Changes apply onl
 
 Step 3c: server migration `0ee76c0`, Room and sync `a92b642`. The logger captures the base on Log and records the current effective target after a normal override, one-off extension or undo. The dialog distinguishes message privacy from upload of timer settings. `scripts/check --offline` passed. `scripts/init` then `scripts/e2e --no-install` passed all eight flows in airplane mode (working tree run, not push evidence). Inspected the updated dialog. The first targeted timer flow and an independent device exercise verified stored settings via read-only SQLite queries: toggle and restore, extension and undo, process restart, then a new set at the default. A short polling window during the full batch missed that flow; direct interaction confirmed the result. `scripts/init --stop` stopped the disposable emulator. No owner phone installation.
 
-Blocker: the configured linked project holds retained data. `supabase migration list --linked --output-format json` showed only `20261213010000` unmatched. Obtain explicit consent for `scripts/db push --yes` and `scripts/db test --yes`, recheck the target and pending list before running, and keep identifiers and credentials out of output. Verify a synthetic round trip before the owner installs the new build. Do not backfill targets. Independently, [082](082-autonomous-coach.md) can observe the next natural upload for existing timing, substitutions and exercise comparisons now. No ordinary-use verdict yet. Keep the numerical guard branch separate.
+Step 3d: with owner approval, confirmed the configured dev target and only `20261213010000` pending. `scripts/db push --yes` applied it; `supabase migration list --linked --output-format json` then matched local history. `scripts/db test --yes` passed all 138 assertions across nine rolled-back suites. A temporary variant of `008_workout_timing_test.sql` passed 14/14 assertions including a synthetic push and snapshot, an unknown target, and preservation across older phone and connector writes. A separate read confirmed the synthetic user and workout were absent after rollback. Review: hosted schema and upload function changed; no backfill or retained test upload.
+
+Handoff: the server is ready for the updated phone build (`2e0f956`). Owner installation and ordinary use remain unverified. Follow [082](082-autonomous-coach.md) on the next natural upload. Keep the numerical guard branch separate.
