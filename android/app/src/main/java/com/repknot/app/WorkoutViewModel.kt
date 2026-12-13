@@ -190,12 +190,20 @@ class WorkoutViewModel(
         val base = restTargetS(exerciseId, programRestS, restOverrides.value)
         settings.setRestOverride(exerciseId, toggledRestTarget(base))
         restStore.refresh(state.value, restOverrides.value)
+        currentRest.value.key?.takeIf { it.exerciseId == exerciseId }?.let(::recordTimer)
+    }
+
+    private fun recordTimer(key: CurrentRestKey) {
+        val extra = if (currentRest.value.extension == key) EXTRA_REST_S else 0
+        action { sessions.recordRest(key.sessionId, key.setId, key.loggedAt, key.baseTargetS + extra, extra) }
     }
 
     internal fun changeCurrentRest(captured: CurrentRestKey, selected: String, expected: CurrentRestAction): Boolean {
         if (current.get() != captured.sessionId) return false
         restStore.refresh(state.value, restOverrides.value)
-        return restStore.apply(captured, selected, expected, now())
+        if (!restStore.apply(captured, selected, expected, now())) return false
+        recordTimer(captured)
+        return true
     }
     fun preview(workoutKey: String) = action {
         if (current.get() != null || previewDraft.value?.workoutKey == workoutKey) return@action
@@ -279,9 +287,14 @@ class WorkoutViewModel(
             // max + 1, not count: after deleting a middle set, count could repeat a position.
             val position = existing?.position
                 ?: ((sessions.sets(id).filter { it.sessionExerciseId == exerciseId }.maxOfOrNull { it.position } ?: -1) + 1)
+            // The previous set's one-off extension never becomes the next set's default.
+            val target = (state.value as? WorkoutUiState.Session)?.takeIf { it.row.id == id }
+                ?.exercises?.singleOrNull { it.row.id == exerciseId }
+                ?.let { restTargetS(exercise.exerciseId, it.programRestS, restOverrides.value) }
+                ?.takeIf { it in 1..900 }
             sessions.saveSet(existing?.copy(load = input.load, reps = input.reps, rir = input.rir)
                 ?: SetRow(uuid(), id, exerciseId, position, input.load, input.unit.name.lowercase(), input.reps, rir = input.rir,
-                    loggedAt = now()))
+                    loggedAt = now(), restTargetS = target, restExtraS = target?.let { 0 }))
         }
     }
     fun deleteSet(setId: String) = action {

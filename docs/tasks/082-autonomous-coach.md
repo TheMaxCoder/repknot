@@ -81,11 +81,13 @@ one before investigating the next. Prioritize a real decision over another demo.
   separated, current conclusions shared in Health `d10e327` per [ADR 015](../decisions/015-coaching-conversation-memory.md).
   Fresh synthetic conversations and a no-write advisory review passed. Ordinary
   recall, correct use of the advice and owner benefit remain unverified.
+- [088](088-workout-evidence.md) — M2/M7 descriptive workout history and downstream
+  comparisons in Health `2d9af1c`. See the task for the separate timer rollout gate.
 
 ## Resume here
 
-First check for an ordinary upload after Health `d10e327`. This supersedes
-`4a66b7d` as the pilot baseline before any observed normal review. Trace review or
+First check for an ordinary upload after Health `2d9af1c`. Check the version that
+actually ran before attributing a prior review to this baseline. Trace review or
 justified silence through [081](081-live-continuity.md#pilot-exit-checks).
 Use the active private decision book, not an invented workout. Check the
 prescribed sequence and what happened downstream; separate return to planned

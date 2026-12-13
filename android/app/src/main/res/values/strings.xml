@@ -151,7 +151,7 @@
     <string name="quick_close">Close</string>
     <string name="quick_question">Exercise question</string>
     <string name="quick_idea">App idea</string>
-    <string name="quick_local">Saved on this device only</string>
+    <string name="quick_local">Messages stay on this device. Timer targets upload with the workout.</string>
     <string name="quick_text">Message</string>
     <string name="voice_enable">Enable on-device dictation</string>
     <string name="voice_hold">Hold to speak</string>

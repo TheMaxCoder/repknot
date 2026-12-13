@@ -5,6 +5,7 @@ appId: com.repknot.app
 - tapOn: "Log set"
 - tapOn: "Workout menu"
 - tapOn: "Quick input"
+- assertVisible: "Messages stay on this device. Timer targets upload with the workout."
 - assertVisible: "Rest target: [23]:00"
 - tapOn: "Add 30s to this rest"
 - assertVisible: "Rest target: [23]:30"

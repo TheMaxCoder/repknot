@@ -407,5 +407,19 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F028",
+    "area": "workout",
+    "description": "Quick input distinguishes local messages from timer targets included in workout uploads",
+    "steps": [
+      "Log a set and open Quick input",
+      "Check that the dialog explains what stays on the device and what uploads with the workout"
+    ],
+    "check": "e2e/current-rest.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

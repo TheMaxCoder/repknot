@@ -1,6 +1,6 @@
 # 088 — Learn from existing workout evidence
 
-Status: in progress · Start `fd3357e`, Health `d10e327` · [082](082-autonomous-coach.md) M2/M7
+Status: blocked (hosted rollout) · Start `fd3357e`, Health `d10e327` · [082](082-autonomous-coach.md) M2/M7
 
 ## Outcome and scope
 
@@ -26,4 +26,6 @@ Step 3a: nullable target (including extension) and extra seconds on the set that
 
 Step 3b: Room 10→11 preserves old rows with unknown targets. Changes apply only to the unique latest set in an active session and bump the local revision transactionally. Explicit upload remains required. `scripts/check --offline` passed. On the synthetic host-GPU emulator `scripts/init` was ready, `cd android && ANDROID_SERIAL=emulator-5554 ./gradlew --offline :data:connectedDebugAndroidTest` passed (XML: 34 tests, 3 opt-in integrations skipped). New migration, DAO and mapping tests passed. Review: sync payload extended, no backfill, destructive upgrades or weaker tests. Install the server change before using the new app: old servers ignore the additional fields.
 
-Next: wire logger and timer actions. Check the actual values across extension, undo and restart. Hosted schema changes require approval. Keep unrelated harness files and the isolated numerical-guard branch untouched.
+Step 3c: server migration `0ee76c0`, Room and sync `a92b642`. The logger captures the base on Log and records the current effective target after a normal override, one-off extension or undo. The dialog distinguishes message privacy from upload of timer settings. `scripts/check --offline` passed. `scripts/init` then `scripts/e2e --no-install` passed all eight flows in airplane mode (working tree run, not push evidence). Inspected the updated dialog. The first targeted timer flow and an independent device exercise verified stored settings via read-only SQLite queries: toggle and restore, extension and undo, process restart, then a new set at the default. A short polling window during the full batch missed that flow; direct interaction confirmed the result. `scripts/init --stop` stopped the disposable emulator. No owner phone installation.
+
+Blocker: the configured linked project holds retained data. `supabase migration list --linked --output-format json` showed only `20261213010000` unmatched. Obtain explicit consent for `scripts/db push --yes` and `scripts/db test --yes`, recheck the target and pending list before running, and keep identifiers and credentials out of output. Verify a synthetic round trip before the owner installs the new build. Do not backfill targets. Independently, [082](082-autonomous-coach.md) can observe the next natural upload for existing timing, substitutions and exercise comparisons now. No ordinary-use verdict yet. Keep the numerical guard branch separate.

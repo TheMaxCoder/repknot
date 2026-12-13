@@ -106,6 +106,11 @@ Workout timing (task 027): sessions record `startedAt`/`finishedAt` and sets `lo
 footer shows a rest timer derived from the newest `loggedAt` (every Log restarts it, hidden
 after 15 min) with a 2:00/3:00 target from the program's `rest_s_max`, overridable per
 exercise on the device; it vibrates once at the target while the app is in the foreground.
+[Task 088](tasks/088-workout-evidence.md) records the effective target and included extra seconds
+on the initiating set. Default changes, extension and undo affect only the unique current set;
+ordinary set edits keep its settings. The fields travel with explicit workout upload, never
+with a Quick input message. Missing values stay unknown. Neither a target nor the time
+between log taps measures rest.
 Log set closes the keyboard; while typing during a rest, a rest strip with progress sits above
 the keyboard instead of the hidden footer (task 035).
 
@@ -202,7 +207,11 @@ is separate from read-only prepared findings.
 `scripts/coach-sessions.ts`. The offline `scripts/coach-eval/refresh.ts` replay
 checks a synthetic batch against independent before/after session inventories
 and nested counts, then passes an allowlisted view to the laptop evidence tests.
-The live exporter still selects compact inputs only; no technical file is saved.
+The private verified export includes temporary validation IDs only. A separate
+`workout_history.json` contains archived prescriptions, replacement slugs, relative
+set log times and optional timer settings without changing compact session fingerprints.
+Health compares the latest workout with its previous non-light occurrence in the same
+program family, separately from strict performance and follow-up matching.
 
 [069](tasks/069-refresh-handoff.md) simulates a locked refresh in temporary
 storage. A generation marker and transient hashes protect the assessment
@@ -345,7 +354,7 @@ actual temporary policy relaxation here when introduced.
   only project. Before creating a prod project: log out and use `--db-url`, or keep prod in
   a separate account.
 - Room migrations: from v4 the phone holds real workouts. v4→v5 (session `light`),
-  v5→v6 (check-ins), v6→v7 (timing), v7→v8 (upload intent), v8→v9 (session source) and v9→v10 (coach notes) are explicit migrations tested by `MigrationTest`; every later schema
+  v5→v6 (check-ins), v6→v7 (timing), v7→v8 (upload intent), v8→v9 (session source), v9→v10 (coach notes) and v10→v11 (rest targets) are explicit migrations tested by `MigrationTest`; every later schema
   change needs one. Only the synthetic v1–v3 databases may still be reset.
 - Server: the project holds real training history ([ADR 003](decisions/003-single-canonical-project.md)).
   Migrations must preserve data; the 2026-11-01 drop-and-recreate was the last destructive one.
