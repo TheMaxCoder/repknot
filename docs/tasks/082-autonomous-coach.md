@@ -3,7 +3,7 @@
 Status: in progress · Start `2b4a407` · 2026-12-13
 
 **Current plan.** Supersedes [051](051-portable-coach.md) for priorities, not its
-engineering evidence or safety constraints. Resume [084 — trial opportunities](084-trial-opportunities.md).
+engineering evidence or safety constraints. Resume [085 — phase review](085-phase-review.md).
 Use the [implementation roadmap](../coach-roadmap.md) to pick the next slice.
 This file owns outcomes and progress; the roadmap orders work; Health owns the
 coaching rules and all personal conclusions. No chat transcript is needed.
@@ -64,7 +64,9 @@ one before investigating the next. Prioritize a real decision over another demo.
 - [083](083-coach-judgment.md) — M1/M5 read-only assessment implemented in
   Health `94c3a4b`, tested on invented contrasts and one accepted private
   assessment. Not the live brief policy. No phase change or scheduled decision.
-  Observed a follow-up matching gap; address it before trusting trial counts.
+- [084](084-trial-opportunities.md) — M2 review trigger integrated in Health
+  `d282372`. A change in set count can prompt review without implying equal
+  work. Ordinary follow-through and owner usefulness remain open.
 
 ## How to work and report
 

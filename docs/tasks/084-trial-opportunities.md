@@ -1,6 +1,6 @@
 # 084 — Distinguish trial opportunities from performance matches
 
-Status: in progress · Start `3f1f16a`, Health `94c3a4b` · [082](082-autonomous-coach.md) M2
+Status: done (matching and review trigger only) · Start `3f1f16a`, Health `94c3a4b` · [082](082-autonomous-coach.md) M2
 
 ## Outcome and scope
 
@@ -28,4 +28,15 @@ source and version guards. Keep unrelated harness and review changes untouched.
 
 ## Verification and handoff
 
-Next: write the failing test in the private workspace. No results yet.
+- Health `0661799`: `python3 -B -m unittest discover -s automation` ran 21;
+  only the new regression failed, watching instead of review due.
+- Health `d282372`: same command passed 23 including the unchanged test;
+  `deno test automation/listen_test.ts` passed 2. An additional test fixture
+  initially duplicated a row field; corrected before the green run.
+- Checked the scoped private review against real history. Historical examples
+  fit the new separate category, stayed outside strict comparisons and were
+  not credited as future attempts. No publication or change to the decision book.
+- The next ordinary review reads the revised guide automatically. A real outcome,
+  including the effects on subsequent exercises, still requires new evidence.
+  This fixes the review trigger, not measurement of actual rest or causality.
+  No device work. Next: [085](085-phase-review.md).
