@@ -73,6 +73,10 @@ one before investigating the next. Prioritize a real decision over another demo.
   preliminary assessment in Health `4a66b7d`. Contrasting phase cases and a
   private shadow review passed. No separate model call on the live path. The
   critique sees the assessment; this does not guarantee the phone shows it.
+- [086](086-numerical-claim-audit.md) — M7 synthetic audit reproduced acceptance
+  of a false rep change despite critique approval. The narrow guard is tested
+  on Health `086-rep-claim-audit`, not active in the running checkout. Other
+  numerical claims remain open.
 
 ## Resume here
 
@@ -84,11 +88,10 @@ work from a like-for-like performance comparison. Revisit the phase against
 new check-ins rather than elapsed time. Confirm phone experience with the owner.
 Do not widen authority based on a shadow run.
 
-If observations are pending, the next independent M7 slice is a synthetic
-claim audit: test whether the live advisory validator rejects a well-formed
-brief citing a nonexistent performance change. Keep the evidence checks in
-Health and use the regression workflow for a confirmed defect. Do not start
-another delivery system or redesign the app while waiting for outcomes.
+Keep the 086 branch separate until that baseline upload is observed. Its next
+check is rehearsal with model-written synthetic briefs before activation;
+expand coverage only for demonstrated gaps. Do not start another delivery
+system or redesign the app while waiting for outcomes.
 
 ## How to work and report
 
