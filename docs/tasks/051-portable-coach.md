@@ -10,9 +10,13 @@ providers. The phone works when the laptop is asleep. Build for one owner first
 behind a reusable interface. This is the execution record across sessions. The
 local executive page is optional reading and contains no required instructions.
 
-## Resume here
+## Historical handoff — superseded 2026-12-13
 
-**In progress — live advisory pilot.** Read [081](081-live-continuity.md)
+Resume [082 — Autonomous personal coach](082-autonomous-coach.md) instead.
+This is an engineering record, not a queue. Unproven exits remain unproven;
+[the roadmap](../coach-roadmap.md) maps them to the new outcomes.
+
+**Earlier handoff — live advisory pilot.** Read [081](081-live-continuity.md)
 first. [079](079-live-briefs.md) publishes Home briefs and
 [080](080-event-coach.md) triggers reviews. The separate prepared-result
 receiver remains isolated. Keep Quick Input local. Preserve harness work.
@@ -140,7 +144,7 @@ worker. Review the diff and rerun checks locally.
 Work one coherent slice at a time. Use judgment on routine implementation and
 continue through ready steps within the requested scope. Create a linked child
 task at the start of each substantial slice with its own baseline and checks.
-Keep this page as the index. If the workflow changes under task 050, follow the
+Use 082 as the current index. If the workflow changes under task 050, follow the
 current repo rules. Do not disturb tasks 048–050 or assume they are prerequisites.
 
 At each stop update this section with the exact next action, current milestone,

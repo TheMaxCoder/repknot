@@ -8,8 +8,9 @@ Mention it in one line and ask whether to start; its defaults are already decide
 
 ## Coaching roadmap
 
-[051 — Portable workout coach](tasks/051-portable-coach.md) is in progress. For “continue”,
-resume at the current coaching step in task 051. The harness handoff below remains separate.
+For “continue”, read [082 — Autonomous personal coach](tasks/082-autonomous-coach.md)
+and resume its current child. It supersedes 051 as the plan; 081 retains its
+ordinary-use pilot checks. The harness handoff below remains separate.
 
 ## Current state
 

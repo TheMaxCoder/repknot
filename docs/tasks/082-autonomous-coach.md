@@ -1,0 +1,74 @@
+# 082 — Autonomous personal coach
+
+Status: in progress · Start `2b4a407` · 2026-12-13
+
+**Current plan.** Supersedes [051](051-portable-coach.md) for priorities, not its
+engineering evidence or safety constraints. Resume [083 — judgment before action](083-coach-judgment.md).
+Use the [implementation roadmap](../coach-roadmap.md) to pick the next slice.
+This file owns outcomes and progress; the roadmap orders work; Health owns the
+coaching rules and all personal conclusions. No chat transcript is needed.
+
+## What the owner delegates
+
+Open today's prepared workout and train. The coach does the research, decides
+what merits attention, remembers why something changed and evaluates it later.
+The owner supplies goals, constraints, corrections and signals the app cannot
+observe. No mandatory dashboard, routine questionnaire or manual translation
+from advice to settings. A quiet week can be a successful week.
+
+Optimize for the agreed outcome over time, not maximum changes, shorter visits
+or fewer gym days. Distinguish the present phase from the next. Consider the
+cost of interfering with a working plan, but don't let caution excuse missing a
+useful small test or an emerging problem. Compare every proposal to doing
+nothing. A change in circumstances can invalidate a previously useful finding.
+
+## Responsibilities and limits
+
+- Health is the one private workspace. Its operating principles guide judgment;
+  retain decisions, sources, corrections and follow-ups there, not in a provider
+  thread. The model weighs alternatives. Code checks facts, authority, bounds,
+  freshness and follow-through. Do not encode universal training thresholds.
+- Repknot owns recorded facts, offline execution and local validation. Health
+  automation coordinates reviews after uploads and on due dates. Today the live
+  job can publish advisory briefs only. A lab receiver is not a deployed plan.
+- **Target, not permission:** eventually apply low-risk, reversible session
+  decisions within agreed and tested limits, with an inline reason and undo.
+  Until then keep current behavior. Never overwrite history or a started workout.
+  Missing, expired, conflicted or disputed advice must not block logging.
+- Every lasting program publication still needs approval of the exact current
+  diff. Strategic changes (including phase, goal, frequency, major volume or
+  deload) require independent review and an owner decision. Nutrition is advice,
+  not an automatic prescription. No inferred consent, additional provider,
+  private input transfer, new spend, deployment or public release from this plan.
+- Keep [ADR 010](../decisions/010-portable-coach.md), [012](../decisions/012-health-workspace.md),
+  [013](../decisions/013-live-briefs.md) and [014](../decisions/014-workout-signal.md).
+  Revisit [011](../decisions/011-coach-delivery.md) only for an identified delivery gap.
+
+## Outcomes and evidence
+
+All seven exits are open. Milestone numbers are not a requirement to finish
+one before investigating the next. Prioritize a real decision over another demo.
+
+| Outcome | Evidence required before calling it useful |
+|---|---|
+| M1 Judgment | Without the expected answer, distinguish hold, observe, test, intervene and defer. Explain why now, what would change the call and when to return. Catch both needless changes and missed opportunities on contrasting cases and an owner-reviewed private assessment. |
+| M2 Experiment ownership | Follow a decision from a comparable baseline to a justified continuation, reversal or close. Preserve the original deadline, identify confounders, distinguish assumed adherence and invalidate corrected evidence. Recall the result in a fresh session. |
+| M3 Research | Retrieve relevant primary passages without personal queries, evaluate applicability, preserve contrary evidence and reuse current findings. Compare reviewed vs unreviewed decisions for errors and cost. Withhold disputed strategic advice. |
+| M4 Prepared workout | A justified session adjustment reaches the right exercise or timer before Start without retyping. Prove bounds, explanation, undo after refresh, owner override, offline/restart, stale and cross-account rejection and safe disable. Expand separately to load, reps, sets, order and duration. |
+| M5 Nutrition and phases | Review the active goal and trends now. Distinguish a candidate transition from confirmation. Demonstrate a conditional nutrition recommendation, a hold when evidence is missing and a reassessment under the new baseline. No arbitrary phase clock. |
+| M6 Program strategy | Compare current plan with alternatives for exercise fit, workload, recovery, duration and frequency. Show why the trade-off serves the current and long-term goals. Review, obtain exact approval and evaluate the outcome before crediting a change. |
+| M7 Reliability | Trace a normal upload through wake, review or deliberate silence, phone refresh and subsequent decision. Audit numerical claims, missed follow-ups, unwanted work, corrections, deletion and recovery. Verify provider portability only after consent and a real switch. |
+
+## How to work and report
+
+For every slice name the owner task removed, new capability, actual integration
+point and observable proof. Record baseline, environment, commit, checks, limits
+and exact next action in its child task. Mark progress separately as **implemented**,
+**tested in isolation**, **integrated**, **verified in ordinary use**, **demonstrated
+useful**. Not all apply to a research slice. Do not promote one to the next.
+Use the project's task statuses independently of those evidence labels.
+
+Work one slice at a time, directly in Pi per the existing owner preference.
+Before stopping update this pointer and the child handoff. Keep private evidence
+in Health. Record only qualitative outcomes here. Follow AGENTS.md for checks,
+privacy, separate commits and review. Do not resume unrelated harness work.
