@@ -72,6 +72,9 @@ data class SetRow(
     val notes: String? = null,
     /** Epoch millis when the set was first saved; edits keep it (task 027). */
     val loggedAt: Long? = null,
+    /** Effective timer after this set, including extra seconds; not measured rest. */
+    val restTargetS: Int? = null,
+    val restExtraS: Int? = null,
 )
 
 data class SessionSnapshot(val row: SessionRow, val exercises: List<SessionExerciseRow>, val sets: List<SetRow>)
@@ -257,6 +260,17 @@ interface SessionDao {
     suspend fun saveSet(set: SetRow) {
         putSets(listOf(set))
         bump(set.sessionId)
+    }
+    /** A queued timer tap must not overwrite another set or a finished workout. */
+    @Transaction
+    suspend fun recordRest(sessionId: String, setId: String, loggedAt: Long, targetS: Int, extraS: Int) {
+        if (targetS !in 1..900 || extraS !in listOf(0, 30) || targetS <= extraS) return
+        if (get(sessionId)?.status != "in_progress") return
+        val latest = sets(sessionId).singleOrNull { (it.loggedAt ?: Long.MIN_VALUE) >= loggedAt } ?: return
+        if (latest.id != setId || latest.loggedAt != loggedAt) return
+        if (latest.restTargetS == targetS && latest.restExtraS == extraS) return
+        putSets(listOf(latest.copy(restTargetS = targetS, restExtraS = extraS)))
+        bump(sessionId)
     }
     @Transaction
     suspend fun deleteSet(id: String) {

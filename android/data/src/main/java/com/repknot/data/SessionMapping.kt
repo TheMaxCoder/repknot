@@ -23,6 +23,8 @@ data class ServerSet(
     val reps: Double? = null, @SerialName("duration_s") val durationS: Int? = null,
     val rir: Int? = null, val notes: String? = null,
     @SerialName("logged_at") val loggedAt: String? = null,
+    @SerialName("rest_target_s") val restTargetS: Int? = null,
+    @SerialName("rest_extra_s") val restExtraS: Int? = null,
 )
 
 @Serializable
@@ -105,7 +107,8 @@ fun ServerSession.exerciseRows(): List<SessionExerciseRow> =
 
 fun ServerSession.setRows(): List<SetRow> = exercises.flatMap { e ->
     e.sets.sortedBy { it.position }.mapIndexed { index, s ->
-        SetRow(s.id, id, e.id, index, s.load, s.unit, s.reps, s.durationS, s.rir, s.notes, s.loggedAt.toMillis())
+        SetRow(s.id, id, e.id, index, s.load, s.unit, s.reps, s.durationS, s.rir, s.notes, s.loggedAt.toMillis(),
+            s.restTargetS, s.restExtraS)
     }
 }
 
@@ -117,7 +120,8 @@ fun SessionSnapshot.pushPayload(): PushPayload {
             PushExercise(e.id, e.exerciseId, e.exerciseName, e.plannedSets, e.plannedRepMin, e.plannedRepMax,
                 e.plannedRirMin, e.plannedRirMax, e.plannedLoad, e.plannedUnit, e.substitutedFor, e.notes,
                 setsByExercise[e.id].orEmpty().sortedBy { it.position }.map { s ->
-                    ServerSet(s.id, s.position, s.load, s.unit, s.reps, s.durationS, s.rir, s.notes, s.loggedAt.toIso())
+                    ServerSet(s.id, s.position, s.load, s.unit, s.reps, s.durationS, s.rir, s.notes, s.loggedAt.toIso(),
+                        s.restTargetS, s.restExtraS)
                 })
         })
 }

@@ -56,6 +56,31 @@ class SessionStoreTest {
         assertEquals(before, dao.snapshot(id))
     }
 
+    @Test fun restChangesAreScopedToTheCurrentSetAndTravelOnlyOnUpload() = runBlocking {
+        val dao = db.sessions()
+        dao.put(draft(id))
+        dao.putExercises(listOf(SessionExerciseRow("a", id, 0, "a", "A")))
+        val first = SetRow("first", id, "a", 0, 10.0, "kg", 8.0, loggedAt = 1000, restTargetS = 120, restExtraS = 0)
+        dao.saveSet(first)
+        dao.recordRest(id, "first", 1000, 150, 30)
+        assertEquals(first.copy(restTargetS = 150, restExtraS = 30), dao.getSet("first"))
+        dao.recordRest(id, "first", 1000, 120, 0)
+        assertEquals(first, dao.getSet("first"))
+        dao.recordRest(id, "first", 1000, 180, 0)
+        dao.saveSet(first.copy(id = "second", position = 1, loggedAt = 2000))
+        val snapshot = dao.snapshot(id)!!
+        dao.recordRest(id, "first", 1000, 150, 30)
+        dao.recordRest(id, "second", 1999, 150, 30)
+        assertEquals(snapshot, dao.snapshot(id))
+        dao.finish(id)
+        dao.recordRest(id, "second", 2000, 150, 30)
+        assertTrue(dao.pending().isEmpty())
+        dao.requestUpload(id)
+        val sets = dao.snapshot(id)!!.pushPayload().exercises.single().sets
+        assertEquals(listOf(180, 120), sets.map { it.restTargetS })
+        assertEquals(listOf(0, 0), sets.map { it.restExtraS })
+    }
+
     @Test fun aWorkoutStartedAndFinishedWithoutSetsStillUploads() = runBlocking {
         val workout = ProgramWorkout("push-1", "Push 1", 0, listOf(Prescription(0, "press-id", "DB press", 3, 8, 12, 1, 2, 25.0, LoadUnit.KG)))
         var next = 0

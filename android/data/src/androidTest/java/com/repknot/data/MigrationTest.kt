@@ -21,6 +21,10 @@ class MigrationTest {
     private val name8 = "migration-test-8.db"
     private val name9 = "migration-test-9.db"
     private val name10 = "migration-test-10.db"
+    private val name11 = "migration-test-11.db"
+    private val migrations = arrayOf(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6,
+        WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9,
+        WorkoutDatabase.MIGRATION_9_10, WorkoutDatabase.MIGRATION_10_11)
     @get:Rule val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), WorkoutDatabase::class.java)
 
     @Test fun v4WorkoutSurvivesUpgradeToV5WithLightOff() {
@@ -36,7 +40,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(name, 5, true, WorkoutDatabase.MIGRATION_4_5).close()
         val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
-            WorkoutDatabase::class.java, name).addMigrations(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9, WorkoutDatabase.MIGRATION_9_10).build()
+            WorkoutDatabase::class.java, name).addMigrations(*migrations).build()
         try {
             runBlocking {
                 val row = db.sessions().get("s1")!!
@@ -60,7 +64,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(name6, 6, true, WorkoutDatabase.MIGRATION_5_6).close()
         val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
-            WorkoutDatabase::class.java, name6).addMigrations(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9, WorkoutDatabase.MIGRATION_9_10).build()
+            WorkoutDatabase::class.java, name6).addMigrations(*migrations).build()
         try {
             runBlocking {
                 assertEquals(true, db.sessions().get("s1")!!.light)
@@ -84,7 +88,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(name7, 7, true, WorkoutDatabase.MIGRATION_6_7).close()
         val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
-            WorkoutDatabase::class.java, name7).addMigrations(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9, WorkoutDatabase.MIGRATION_9_10).build()
+            WorkoutDatabase::class.java, name7).addMigrations(*migrations).build()
         try {
             runBlocking {
                 val row = db.sessions().get("s1")!!
@@ -119,7 +123,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(name8, 8, true, WorkoutDatabase.MIGRATION_7_8).close()
         val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
-            WorkoutDatabase::class.java, name8).addMigrations(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6, WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9, WorkoutDatabase.MIGRATION_9_10).build()
+            WorkoutDatabase::class.java, name8).addMigrations(*migrations).build()
         try {
             runBlocking {
                 val current = db.sessions().get("current")!!
@@ -137,6 +141,22 @@ class MigrationTest {
         } finally { db.close() }
     }
 
+    @Test fun v10PreservesLoggedSetsWithoutInventingTimerTargets() {
+        helper.createDatabase(name11, 10).apply {
+            execSQL("""INSERT INTO logged_sets (id, sessionId, sessionExerciseId, position, reps, loggedAt)
+                VALUES ('set', 's', 'exercise', 0, 8, 12345)""")
+            close()
+        }
+        helper.runMigrationsAndValidate(name11, 11, true, WorkoutDatabase.MIGRATION_10_11).apply {
+            query("SELECT loggedAt, restTargetS, restExtraS FROM logged_sets WHERE id='set'").use {
+                assertEquals(true, it.moveToFirst())
+                assertEquals(12345L, it.getLong(0))
+                assertEquals(true, it.isNull(1) && it.isNull(2))
+            }
+            close()
+        }
+    }
+
     @Test fun v9UpgradesToV10WithEmptyCoachNotes() {
         helper.createDatabase(name10, 9).apply {
             execSQL("""INSERT INTO sessions (id, performedOn, title, status, localRevision, pushedLocalRevision, light, uploadRequested)
@@ -145,7 +165,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(name10, 10, true, WorkoutDatabase.MIGRATION_9_10).close()
         val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
-            WorkoutDatabase::class.java, name10).build()
+            WorkoutDatabase::class.java, name10).addMigrations(*migrations).build()
         try {
             runBlocking {
                 assertEquals("Example", db.sessions().get("s1")!!.title)
@@ -163,8 +183,7 @@ class MigrationTest {
         }
         helper.runMigrationsAndValidate(name9, 9, true, WorkoutDatabase.MIGRATION_8_9).close()
         val db = Room.databaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
-            WorkoutDatabase::class.java, name9).addMigrations(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6,
-                WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9, WorkoutDatabase.MIGRATION_9_10).build()
+            WorkoutDatabase::class.java, name9).addMigrations(*migrations).build()
         try {
             runBlocking {
                 val row = db.sessions().get("s1")!!
