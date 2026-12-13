@@ -141,6 +141,32 @@ def snapshot(views):
 
 
 class DatabaseTest(unittest.TestCase):
+    def test_rest_targets_survive_legacy_writers_and_do_not_spread(self):
+        with database() as sql:
+            seed(sql)
+            lift = dict(unit='kg', load=23, reps=5, logged_at='2025-03-09T09:00:00Z',
+                        id='90000000-0000-4000-a000-000000000001', rest_target_s=150, rest_extra_s=30)
+            payload = dict(id=LATEST, title='Example', performed_on=DAY.isoformat(),
+                           exercises=[dict(exercise='example', sets=[lift, dict(unit='kg', load=23, reps=4)])])
+            def submit(revision):
+                base = int(sql(f"select revision from workout_sessions where id='{LATEST}'", A))
+                reply = json.loads(sql(f"select push_session('{json.dumps(payload)}',{revision},{base})", A))
+                self.assertEqual('applied', reply['status'])
+                return reply['session']['exercises'][0]['sets']
+            timed, unknown = submit(2)
+            self.assertEqual((150, 30), (timed['rest_target_s'], timed['rest_extra_s']))
+            self.assertIsNone(unknown['rest_target_s'])
+            for field in ('logged_at', 'rest_target_s', 'rest_extra_s'):
+                del lift[field]
+            old, new = submit(3)
+            for field in ('logged_at', 'rest_target_s', 'rest_extra_s'):
+                self.assertEqual(timed[field], old[field])
+                self.assertIsNone(new[field])
+            lift.update(rest_target_s=120, rest_extra_s=0)
+            updated, _ = submit(4)
+            self.assertEqual((120, 0), (updated['rest_target_s'], updated['rest_extra_s']))
+            self.assertEqual('0', sql('select count(*) from session_sets where rest_target_s is not null', B))
+
     def test_private_workout_signal(self):
         with database() as sql:
             seed(sql)
