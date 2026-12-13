@@ -77,10 +77,15 @@ one before investigating the next. Prioritize a real decision over another demo.
   of a false rep change despite critique approval. The narrow guard is tested
   on Health `086-rep-claim-audit`, not active in the running checkout. Other
   numerical claims remain open.
+- [087](087-shared-coach-memory.md) — M1/M2/M7 interactive and upload instructions
+  separated, current conclusions shared in Health `d10e327` per [ADR 015](../decisions/015-coaching-conversation-memory.md).
+  Fresh synthetic conversations and a no-write advisory review passed. Ordinary
+  recall, correct use of the advice and owner benefit remain unverified.
 
 ## Resume here
 
-First check for an ordinary upload after Health `4a66b7d`. Trace review or
+First check for an ordinary upload after Health `d10e327`. This supersedes
+`4a66b7d` as the pilot baseline before any observed normal review. Trace review or
 justified silence through [081](081-live-continuity.md#pilot-exit-checks).
 Use the active private decision book, not an invented workout. Check the
 prescribed sequence and what happened downstream; separate return to planned
@@ -88,8 +93,9 @@ work from a like-for-like performance comparison. Revisit the phase against
 new check-ins rather than elapsed time. Confirm phone experience with the owner.
 Do not widen authority based on a shadow run.
 
-Keep the 086 branch separate until that baseline upload is observed. Its next
-check is rehearsal with model-written synthetic briefs before activation;
+Keep the 086 branch separate until that baseline upload is observed. Reconcile
+its draft and critique instructions with 087 in isolation, then rehearse the
+combined guard with model-written synthetic briefs before activation;
 expand coverage only for demonstrated gaps. Do not start another delivery
 system or redesign the app while waiting for outcomes.
 

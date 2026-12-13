@@ -189,7 +189,10 @@ This path needs no coaching account, model response or upload.
 [ADR 012](decisions/012-health-workspace.md) names Health as the single private
 coaching workspace. Its `./refresh` calls `scripts/coach-export` for a compact
 read-only snapshot. Health owns coaching instructions, rationale and retained
-reviews. Repknot owns workout records, offline operation and local validation.
+reviews. [ADR 015](decisions/015-coaching-conversation-memory.md) separates
+interactive coaching from automatic brief instructions. Current coaching conclusions
+stay in Health and inform both modes without granting publication rights. Repknot
+owns workout records, offline operation and local validation.
 The planned integration derives validation evidence from the same refresh
 before identifiers are removed. It does not mirror Health's files to the phone
 or turn the replay database into personal memory. Existing brief publication
