@@ -3,7 +3,8 @@
 Status: in progress · Start `2b4a407` · 2026-12-13
 
 **Current plan.** Supersedes [051](051-portable-coach.md) for priorities, not its
-engineering evidence or safety constraints. Resume [085 — phase review](085-phase-review.md).
+engineering evidence or safety constraints. Resume the [ordinary pilot checks](081-live-continuity.md#pilot-exit-checks)
+under this plan, not the earlier 051 exit sequence.
 Use the [implementation roadmap](../coach-roadmap.md) to pick the next slice.
 This file owns outcomes and progress; the roadmap orders work; Health owns the
 coaching rules and all personal conclusions. No chat transcript is needed.
@@ -67,6 +68,27 @@ one before investigating the next. Prioritize a real decision over another demo.
 - [084](084-trial-opportunities.md) — M2 review trigger integrated in Health
   `d282372`. A change in set count can prompt review without implying equal
   work. Ordinary follow-through and owner usefulness remain open.
+
+- [085](085-phase-review.md) — M1/M3/M5 principles integrated into the existing
+  preliminary assessment in Health `4a66b7d`. Contrasting phase cases and a
+  private shadow review passed. No separate model call on the live path. The
+  critique sees the assessment; this does not guarantee the phone shows it.
+
+## Resume here
+
+First check for an ordinary upload after Health `4a66b7d`. Trace review or
+justified silence through [081](081-live-continuity.md#pilot-exit-checks).
+Use the active private decision book, not an invented workout. Check the
+prescribed sequence and what happened downstream; separate return to planned
+work from a like-for-like performance comparison. Revisit the phase against
+new check-ins rather than elapsed time. Confirm phone experience with the owner.
+Do not widen authority based on a shadow run.
+
+If observations are pending, the next independent M7 slice is a synthetic
+claim audit: test whether the live advisory validator rejects a well-formed
+brief citing a nonexistent performance change. Keep the evidence checks in
+Health and use the regression workflow for a confirmed defect. Do not start
+another delivery system or redesign the app while waiting for outcomes.
 
 ## How to work and report
 

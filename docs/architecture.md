@@ -61,7 +61,12 @@ cached version with the active program's key, matched by workout key.
 [Verified coaching reads](tasks/081-live-continuity.md) check paged workout rows against
 independent inventories before generating the Health view. Private automation
 uses a transient directory per read. Health retains follow-up decisions alongside
-briefs and compares evidence at review time. No new Android storage or authority.
+briefs and compares evidence at review time. A [return to prescribed sets](tasks/084-trial-opportunities.md)
+after extra sets can prompt review separately from equal-work comparisons.
+The [blind assessment](tasks/085-phase-review.md) applies Health's operating
+principles before seeing the draft. Its advice feeds the critique, not the
+publisher. Changed principles invalidate an in-flight assessment, but do not
+trigger another review on their own. No new Android storage or authority.
 
 [Live Health briefs](decisions/013-live-briefs.md) use this same notes path. A private
 [listener](decisions/014-workout-signal.md) receives empty signals on uploaded
