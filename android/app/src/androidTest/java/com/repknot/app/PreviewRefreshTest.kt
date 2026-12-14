@@ -1,20 +1,24 @@
 package com.repknot.app
 
+import android.content.ContextWrapper
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.test.platform.app.InstrumentationRegistry
 import com.repknot.data.*
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Test
 
 class PreviewRefreshTest {
     @Test fun newVersionWithSameKeyRetiresEditedPreview() = runBlocking {
-        val db = Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
-            WorkoutDatabase::class.java).build()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val db = Room.inMemoryDatabaseBuilder(context, WorkoutDatabase::class.java).build()
+        val settings = AppSettings(object : ContextWrapper(context) {
+            override fun getSharedPreferences(name: String, mode: Int) =
+                super.getSharedPreferences("preview_refresh_test", mode)
+        })
         val ref = db.reference()
         val current = object : CurrentSession {
             private var value: String? = null
@@ -22,7 +26,7 @@ class PreviewRefreshTest {
             override fun set(id: String?) { value = id }
         }
         val vm = WorkoutViewModel(db.sessions(), ref, SessionSync(CloudAccount("", ""), db.sessions(), ref),
-            current, MutableStateFlow(emptyMap()), { _, _ -> })
+            current, settings)
         try {
             suspend fun publish(version: Int) = db.withTransaction {
                 ref.deletePrograms()
@@ -49,6 +53,7 @@ class PreviewRefreshTest {
         } finally {
             vm.viewModelScope.coroutineContext.job.cancelAndJoin()
             db.close()
+            context.deleteSharedPreferences("preview_refresh_test")
         }
     }
 }

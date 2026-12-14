@@ -11,7 +11,7 @@ repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 cd "$repo_root/android"
 status=0
-./gradlew :app:assembleDebug :app:lintDebug :data:lintDebug :app:testDebugUnitTest :data:testDebugUnitTest :domain:test "$@" || status=$?
+./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :data:lintDebug :app:testDebugUnitTest :data:testDebugUnitTest :domain:test "$@" || status=$?
 
 cd "$repo_root"
 mkdir -p .check-results
