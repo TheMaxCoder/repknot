@@ -57,8 +57,23 @@ class AppSettings(context: Context) {
 
     fun setRestOverride(exerciseId: String, programRestS: Int?, seconds: Int) {
         val key = restOverrideKey(exerciseId, programRestS)
-        check(prefs.edit().putInt(KEY_REST_PREFIX + key, seconds).commit())
-        overrides.value = overrides.value + (key to seconds)
+        val replaced = overrides.value.keys.filter { it.substringBeforeLast('@') == exerciseId && it != key }
+        val edit = prefs.edit().putInt(KEY_REST_PREFIX + key, seconds)
+        replaced.forEach { edit.remove(KEY_REST_PREFIX + it) }
+        check(edit.commit())
+        overrides.value = overrides.value - replaced.toSet() + (key to seconds)
+    }
+
+    internal fun retireChangedTargets(targets: Map<String, Set<Int?>>) {
+        // An exercise can appear with different rest times in the same program.
+        // Leave ad-hoc exercises alone when the active plan says nothing about them.
+        val stale = overrides.value.keys.filter { key ->
+            val id = key.substringBeforeLast('@')
+            targets[id]?.none { restOverrideKey(id, it) == key } == true
+        }.toSet()
+        if (stale.isEmpty()) return
+        prefs.edit().apply { stale.forEach { remove(KEY_REST_PREFIX + it) } }.apply()
+        overrides.value = overrides.value - stale
     }
 
     fun setWaistGoalCm(value: Double) {

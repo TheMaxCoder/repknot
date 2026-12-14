@@ -145,7 +145,15 @@ class WorkoutViewModel(
                 val snapshot = if (id == null) flowOf(null) else sessions.observeSession(id)
                 // Session history (e.g. a refresh bringing in another client's session) also
                 // changes today's suggestion, so any session change reloads the state.
-                combine(snapshot, reference.observeActiveProgramRow(), sessions.observeAllSessions(), previewDraft) { session, program, _, draft ->
+                val activeProgram = reference.observeActiveProgramRow().onEach { program ->
+                    if (program != null && restOverrides.value.isNotEmpty()) {
+                        val workouts = reference.getWorkouts(program.id).map { it.id }.toSet()
+                        val targets = reference.getPrescriptions().filter { it.workoutId in workouts }
+                            .groupBy({ it.exerciseId }, { it.restSMax }).mapValues { it.value.toSet() }
+                        settings.retireChangedTargets(targets)
+                    }
+                }
+                combine(snapshot, activeProgram, sessions.observeAllSessions(), previewDraft) { session, program, _, draft ->
                     Triple(id, session, program) to draft
                 }
             }.collect { (loaded, draft) ->

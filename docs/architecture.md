@@ -107,6 +107,9 @@ Workout timing (task 027): sessions record `startedAt`/`finishedAt` and sets `lo
 footer shows a rest timer derived from the newest `loggedAt` (every Log restarts it, hidden
 after 15 min) with a 2:00/3:00 target from the program's `rest_s_max`, overridable per
 exercise on the device; it vibrates once at the target while the app is in the foreground.
+A tap replaces earlier overrides for that exercise. When the logger observes an active
+program that prescribes the exercise but no longer uses the saved rest value, it retires
+that override permanently. An unchanged prescription keeps the setting.
 [Task 088](tasks/088-workout-evidence.md) records the effective target and included extra seconds
 on the initiating set. Default changes, extension and undo affect only the unique current set;
 ordinary set edits keep its settings. The fields travel with explicit workout upload, never

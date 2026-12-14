@@ -492,5 +492,19 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F034",
+    "area": "rest",
+    "description": "An expired rest setting stays retired if the program returns to the old target",
+    "steps": [
+      "Save a different target, then refresh the program with the same rest and check the setting still applies",
+      "Change the program rest and then change it back, with and without a second tap, and check after restarting"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
