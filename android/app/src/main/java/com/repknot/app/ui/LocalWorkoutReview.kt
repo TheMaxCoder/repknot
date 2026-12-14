@@ -1,6 +1,5 @@
 package com.repknot.app
 
-import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -12,16 +11,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.repknot.data.CloudState
-import com.repknot.data.localWorkoutReview
 import com.repknot.domain.WeeklyReview
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.withContext
 
 @Composable
 internal fun LocalWorkoutReviewButton() {
@@ -32,46 +24,21 @@ internal fun LocalWorkoutReviewButton() {
 
     val app = LocalContext.current.applicationContext as RepknotApplication
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var review by remember { mutableStateOf<WeeklyReview?>(null) }
-    var message by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(app, lifecycle) {
+    val owner = remember(app) { localWorkoutReviewOwner(app) }
+    var state by remember { mutableStateOf(LocalReviewState()) }
+    LaunchedEffect(owner, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            try {
-                app.cloud.state.collectLatest { state ->
-                    review = null
-                    val owner = (state as? CloudState.SignedIn)?.userId
-                    val binding = app.getSharedPreferences("sync_account", Context.MODE_PRIVATE)
-                    if (owner.isNullOrBlank() || binding.getString("user_id", null) != owner) {
-                        message = if (state == CloudState.Loading) null else "Sign in with this phone’s workout account to review."
-                        return@collectLatest
-                    }
-                    app.database.invalidationTracker.createFlow("sessions", "session_exercises", "logged_sets").collectLatest {
-                        review = null
-                        message = null
-                        val result = withContext(Dispatchers.Default) {
-                            localWorkoutReview(app.database.sessions().allSnapshots(), LocalDate.now())
-                        }
-                        if (result == null) message = "No completed workouts to compare, or a sync conflict needs attention."
-                        else review = result
-                    }
-                }
-            } catch (cancel: CancellationException) {
-                throw cancel
-            } catch (_: Exception) {
-                message = "Could not read workout history. Close and try again."
-            } finally {
-                review = null
-            }
+            owner.observe { state = it }
         }
     }
     AlertDialog(onDismissRequest = { open = false }, title = { Text("Workout comparison") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("On this phone only · No training changes", style = MaterialTheme.typography.labelMedium)
-                val current = review
+                val current = state.review
                 when {
                     current != null -> ReviewDetails(current)
-                    message != null -> Text(message.orEmpty())
+                    state.message != null -> Text(state.message.orEmpty())
                     else -> LinearProgressIndicator()
                 }
             }
