@@ -26,9 +26,9 @@
       "The workout resumes with the set listed"
     ],
     "check": "e2e/logged-set-survives-kill.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -57,9 +57,9 @@
       "A republished program version continues the rotation"
     ],
     "check": "test:domain:com.repknot.domain.ProgramTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -87,9 +87,9 @@
       "Invalid values are refused"
     ],
     "check": "test:app:com.repknot.app.SetInputTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -117,9 +117,9 @@
       "Each exercise shows ▲, = or ▼; dips are flagged; light days do not count"
     ],
     "check": "test:domain:com.repknot.domain.ProgressTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -132,9 +132,9 @@
       "See trends per week, the verdict and the estimated goal date"
     ],
     "check": "test:domain:com.repknot.domain.BodyTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -147,9 +147,9 @@
       "It shows the time toward the target"
     ],
     "check": "test:app:com.repknot.app.WorkoutTimingTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -161,9 +161,9 @@
       "Home shows the check-in as due"
     ],
     "check": "test:app:com.repknot.app.CheckInReminderTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -176,9 +176,9 @@
       "Opening the brief shows its headline and items"
     ],
     "check": "test:app:com.repknot.app.CoachNotesTextTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -191,9 +191,9 @@
       "The text lists each exercise's sets in order with notes"
     ],
     "check": "test:app:com.repknot.app.SessionShareTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -267,9 +267,9 @@
       "Resume the workout and see the review disappear"
     ],
     "check": "e2e/workout-review.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -283,9 +283,9 @@
       "Restart and confirm the set remains, discard and check the next preview defaults to Full"
     ],
     "check": "e2e/time-budget.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -328,9 +328,9 @@
       "Switch to App idea, verify separation and delete the saved items"
     ],
     "check": "e2e/quick-input.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -343,9 +343,9 @@
       "Extend again and log another set to check the usual target returns"
     ],
     "check": "e2e/current-rest.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -358,9 +358,9 @@
       "Confirm the cue disappears even with an older comparable session"
     ],
     "check": "test:data:com.repknot.data.SessionMappingTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -417,9 +417,9 @@
       "Check that the dialog explains what stays on the device and what uploads with the workout"
     ],
     "check": "e2e/current-rest.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -446,9 +446,9 @@
       "Replace the current exercise through Edit workout and check the old reps disappear"
     ],
     "check": "e2e/replace-draft.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -460,9 +460,9 @@
       "Extend rest through Quick input and check the changed reps and Update set are still visible"
     ],
     "check": "e2e/edit-during-rest.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -474,9 +474,9 @@
       "Check that an empty workout is not eligible but a workout with one complete exercise is"
     ],
     "check": "test:app:com.repknot.app.WorkoutReviewTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {
@@ -488,9 +488,9 @@
       "Advance to the disputed day and check that both conflict states suppress the result"
     ],
     "check": "test:data:com.repknot.data.CoachSnapshotTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
+    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
     "owner_check": "pending"
   },
   {

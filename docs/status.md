@@ -6,6 +6,12 @@ Updated: 2026-11-28
 Parked by the owner (2026-12-11): [050 — Work through Linear tickets and pull requests](tasks/050-pr-and-linear-flow.md).
 Mention it in one line and ask whether to start; its defaults are already decided, so don't re-open them.
 
+## Release hold
+
+[090 — Release cleanup](tasks/090-release-cleanup.md) reviewed all 67 original commits.
+Before release, prove a partial download cannot remove cached history and resolve
+[048](tasks/048-check-in-delete-intent.md). The coaching pilot remains separate.
+
 ## Coaching roadmap
 
 For “continue”, read [082 — Autonomous personal coach](tasks/082-autonomous-coach.md)
