@@ -12,6 +12,9 @@ For “continue”, read [082 — Autonomous personal coach](tasks/082-autonomou
 and resume its current child. It supersedes 051 as the plan; 081 retains its
 ordinary-use pilot checks. The harness handoff below remains separate.
 
+Latest slice: [089 — Program rest wins, coach fact gate, scheduled check](tasks/089-coach-gate-and-timer.md)
+(ADR [016](decisions/016-scheduled-workout-check.md)). Watch the next ordinary uploads.
+
 ## Current state
 
 - Android app/domain/data modules; dynamic dark Compose workout logging, Home/History/

@@ -83,6 +83,12 @@ one before investigating the next. Prioritize a real decision over another demo.
   recall, correct use of the advice and owner benefit remain unverified.
 - [088](088-workout-evidence.md) — M2/M7 descriptive workout history and downstream
   comparisons in Health `2d9af1c`. See the task for the separate timer rollout gate.
+- [089](089-coach-gate-and-timer.md) — first ordinary upload after `2d9af1c` traced
+  2026-12-14: signal and review worked, the draft missed owner-made differences, the
+  critique deferred twice and the phone kept a stale brief. Fixed with a code-built fact
+  sheet, five-question gate, repair round, neutral fallback, pinned model and a
+  scheduled check ([ADR 016](../decisions/016-scheduled-workout-check.md)); the same
+  upload was then reviewed and published. **Integrated**; ordinary use pending.
 
 ## Resume here
 

@@ -421,5 +421,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F029",
+    "area": "rest",
+    "description": "A rest target tapped on the timer lasts only until the program changes that exercise's rest; targets saved by older versions are dropped",
+    "steps": [
+      "Tap the rest target for an exercise and check it toggles",
+      "Publish a program version with a different rest for that exercise and refresh",
+      "Start the workout and check the timer uses the new program rest"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
