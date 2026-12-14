@@ -25,6 +25,10 @@ enum class SyncStep { ACCOUNT, REFERENCE, HISTORY, CHECK_INS, WORKOUTS }
 @Serializable
 private data class PushResult(val status: String, val session: ServerSession? = null)
 
+internal suspend fun SessionDao.refreshHistory(fetch: suspend (Long) -> Pair<String, Long?>) {
+    replaceCache(codec.decodeFromString<List<ServerSession>>(fetch(0).first))
+}
+
 class SessionSync(
     private val cloud: CloudAccount, private val dao: SessionDao, private val reference: ReferenceDao,
     private val checkIns: CheckInDao? = null,
@@ -50,8 +54,10 @@ class SessionSync(
         mutableStep.value = SyncStep.REFERENCE
         reference.replaceAll(fetchReference(cloud))
         mutableStep.value = SyncStep.HISTORY
-        val remote = client.from("workout_sessions").select(Columns.raw(SESSION_COLUMNS)).decodeList<ServerSession>()
-        dao.replaceCache(remote)
+        dao.refreshHistory {
+            val response = client.from("workout_sessions").select(Columns.raw(SESSION_COLUMNS))
+            response.data to response.countOrNull()
+        }
         mutableStep.value = SyncStep.CHECK_INS
         checkIns?.replaceCache(client.from("checkins").select(Columns.raw(CHECKIN_COLUMNS)).decodeList<ServerCheckIn>())
         var firstFailure: Exception? = null
