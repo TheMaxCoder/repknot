@@ -13,6 +13,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 
@@ -24,10 +25,6 @@ enum class SyncStep { ACCOUNT, REFERENCE, HISTORY, CHECK_INS, WORKOUTS }
 
 @Serializable
 private data class PushResult(val status: String, val session: ServerSession? = null)
-
-internal suspend fun SessionDao.refreshHistory(fetch: suspend (Long) -> Pair<String, Long?>) {
-    replaceCache(codec.decodeFromString<List<ServerSession>>(fetch(0).first))
-}
 
 class SessionSync(
     private val cloud: CloudAccount, private val dao: SessionDao, private val reference: ReferenceDao,
@@ -54,12 +51,10 @@ class SessionSync(
         mutableStep.value = SyncStep.REFERENCE
         reference.replaceAll(fetchReference(cloud))
         mutableStep.value = SyncStep.HISTORY
-        dao.refreshHistory {
-            val response = client.from("workout_sessions").select(Columns.raw(SESSION_COLUMNS))
-            response.data to response.countOrNull()
-        }
+        dao.refreshHistory { offset -> client.page("workout_sessions", SESSION_COLUMNS, offset) }
         mutableStep.value = SyncStep.CHECK_INS
-        checkIns?.replaceCache(client.from("checkins").select(Columns.raw(CHECKIN_COLUMNS)).decodeList<ServerCheckIn>())
+        checkIns?.replaceCache(completeRows { offset -> client.page("checkins", CHECKIN_COLUMNS, offset) }
+            .map { codec.decodeFromJsonElement<ServerCheckIn>(it) })
         var firstFailure: Exception? = null
         try {
             if (coachNotes != null) {

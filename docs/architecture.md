@@ -144,8 +144,10 @@ and the signed-in user's session; RLS restricts every table to its owner. Schema
 - Session prescription snapshots remain independent of later program edits.
 - Session substitutions do not mutate the program.
 - Room is the local read source; Supabase is the canonical shared store. Sessions are
-  refreshed transactionally after a complete fetch; local drafts and pending edits are
-  retained. Server and phone share the ADR 002 shape (sessions → session exercises →
+  refreshed transactionally after a complete fetch. Workouts and check-ins use ordered,
+  exact-count pages, rechecking multi-page snapshots. Embedded exercise and set counts
+  must match before adoption. Failed reads leave the affected cache intact. Local drafts
+  and pending edits are retained. Server and phone share the ADR 002 shape (sessions → session exercises →
   sets, exercises referenced by uuid on push). Programs and exercises are read-only on
   the phone and refreshed before sessions. Upload is explicit per workout (task 028):
   finishing keeps it local; only an Upload tap marks it for push/retry. While it runs, the

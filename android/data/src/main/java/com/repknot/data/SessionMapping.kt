@@ -64,7 +64,7 @@ data class ServerSession(
     fun json(): String = codec.encodeToString(this)
 }
 
-const val SESSION_COLUMNS = "*,exercises:session_exercises(*,sets:session_sets(*))"
+const val SESSION_COLUMNS = "*,exercise_count:session_exercises(count),exercises:session_exercises(*,set_count:session_sets(count),sets:session_sets(*))"
 
 /** Push payload: exercises reference the exercise by uuid; positions follow list order. */
 @Serializable

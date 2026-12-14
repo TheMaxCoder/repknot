@@ -13,4 +13,4 @@ Status: in progress. Start `218970e` on top of [090](090-release-cleanup.md). Is
 
 ## Verification and handoff
 
-`scripts/review-due` clean at the reviewed branch tip. Next: exercise short reads against the actual history decoder. Work on the earlier checkout stays separate. Record sync, migration, auth, concurrency and skipped checks explicitly.
+`scripts/review-due` clean at the reviewed branch tip. `d3b6723` reproduced both a missing second page and replacement of a good cached workout. The unchanged two `HistoryDownloadTest` cases passed after ordered paging, exact totals, comparing multi-page reads and checking embedded counts before adoption. `scripts/check --offline` passed. An isolated PostgREST probe against the Android projection with a one-row cap returned one child but the correct larger count for both relations. Oversized nested collections fail closed, not silently truncated. Check-ins use the same exact page reader. No hosted access. Next: deletion durability. Work on the earlier checkout stays separate. Record sync, migration, auth, concurrency and skipped checks explicitly.

@@ -506,5 +506,19 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F035",
+    "area": "sync",
+    "description": "Incomplete history downloads cannot replace cached workouts",
+    "steps": [
+      "Refresh with a capped synthetic history and confirm all pages appear",
+      "Interrupt a later page or truncate nested sets and confirm the previous history remains"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
