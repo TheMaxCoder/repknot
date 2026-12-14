@@ -69,7 +69,8 @@ internal fun coachSnapshot(archive: List<SessionSnapshot>, through: LocalDate): 
  * but do not compare across disputed history or silently substitute the current day. */
 fun localWorkoutReview(archive: List<SessionSnapshot>, today: LocalDate): WeeklyReview? {
     val through = archive.asSequence().map { it.row }
-        .filter { it.status == "pushed" || it.status == "finished" }
+        // A newer disputed completion must enter the window before we check warnings.
+        .filter { it.status != "in_progress" }
         .map { LocalDate.parse(it.performedOn) }
         .filter { it <= today }.maxOrNull() ?: return null
     val review = coachSnapshot(archive, through).review

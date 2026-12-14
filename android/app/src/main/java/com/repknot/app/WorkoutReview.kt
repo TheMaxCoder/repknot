@@ -28,15 +28,19 @@ internal fun workoutReview(review: WeeklyReview, id: String): WorkoutReview {
         .partition { it.evidence.last().sessionId == id }
     val summary = trend(current).ifEmpty {
         val gaps = review.warnings.filter { it.sessionId == id }.map { it.gap }
+        // LONG_GAP names the older workout, not the one being summarized.
+        val exercises = review.findings.filter { it.evidence.last().sessionId == id }.map { it.exerciseId }
+        val longGap = review.warnings.any { it.gap == ReviewGap.LONG_GAP && it.exerciseId in exercises }
         when {
             ReviewGap.LIGHT in gaps -> "Light day · excluded from comparisons"
             ReviewGap.AMBIGUOUS_ORDER in gaps -> "Same-day workout order unclear"
+            longGap -> "Previous match was at least 14 days earlier"
             ReviewGap.INCOMPLETE in gaps -> "No complete, comparable sets"
             else -> "No matching session in the last 28 days"
         }
     }
     val week = trend(current + other).ifEmpty {
-        when (val count = review.week.size) {
+        when (val count = review.week.count { it.hasCompleteExercise }) {
             0 -> "No eligible workouts"
             1 -> "1 eligible workout"
             else -> "$count eligible workouts"

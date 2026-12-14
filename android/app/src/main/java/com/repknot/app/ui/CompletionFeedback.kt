@@ -46,7 +46,7 @@ internal fun CompletionFeedback(session: WorkoutUiState.Session, review: Workout
                 Text(if (expanded) "Hide details" else "How this compares")
             }
             if (expanded) {
-                Text("Each exercise counts once this week. We compare its latest result with the previous match in 28 days.",
+                Text("Each exercise counts once this week. We look back 28 days and compare matches less than 14 days apart.",
                     style = MaterialTheme.typography.bodySmall, color = muted)
                 Text("Matches need the same exercise position, load, unit and number of top sets. We compare time or reps, adding RIR when recorded for every top set.",
                     style = MaterialTheme.typography.bodySmall, color = muted)

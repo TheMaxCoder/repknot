@@ -185,7 +185,10 @@ under the workout header after Finish, including before upload. The ViewModel
 observes session changes while the review is displayed and reads the archive
 transactionally off the main thread. The training date anchors the comparison.
 The session subset and seven-day trend use the latest eligible result per
-exercise against its previous comparable exposure within 28 days. A match
+exercise against its previous comparable exposure within 28 days. Matches must be
+less than 14 days apart. Eligibility counts require at least one complete exercise,
+without discarding timing for partial sessions. Home checks the latest nonfuture
+completion for disputes before showing an older comparison. A match
 requires the same position, unit, mode, top load and number of top sets.
 Details use the existing exposure formatter. Resume removes the review.
 This path needs no coaching account, model response or upload.

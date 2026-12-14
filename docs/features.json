@@ -464,5 +464,33 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F032",
+    "area": "review",
+    "description": "Finish explains a long gap between matches and counts only workouts with complete work as eligible",
+    "steps": [
+      "Compare matching exercises 14 days apart and check the reason for no comparison",
+      "Check that an empty workout is not eligible but a workout with one complete exercise is"
+    ],
+    "check": "test:app:com.repknot.app.WorkoutReviewTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F033",
+    "area": "review",
+    "description": "A newer disputed workout blocks the local Home comparison without blocking an earlier date",
+    "steps": [
+      "Check a comparison before a later disputed workout",
+      "Advance to the disputed day and check that both conflict states suppress the result"
+    ],
+    "check": "test:data:com.repknot.data.CoachSnapshotTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

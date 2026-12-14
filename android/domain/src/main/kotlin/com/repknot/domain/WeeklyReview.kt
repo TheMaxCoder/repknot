@@ -14,7 +14,7 @@ data class ReviewSession(
     val number: Int? = null,
 )
 
-data class ReviewedWorkout(val id: String, val date: LocalDate, val minutes: Int?)
+data class ReviewedWorkout(val id: String, val date: LocalDate, val minutes: Int?, val hasCompleteExercise: Boolean = true)
 enum class ReviewSignal { UP, HOLD, DOWN, FLAT_RUN, INSUFFICIENT }
 enum class ReviewGap {
     CONFLICT, INCOMPLETE, LIGHT, MISSING_TIME, ORDER_CHANGED, UNIT_CHANGED,
@@ -97,16 +97,19 @@ fun weeklyReview(input: List<ReviewSession>, through: LocalDate): WeeklyReview {
             continue
         }
         val workout = ReviewedWorkout(s.id, date, row.minutes?.takeIf { it > 0 })
-        if (date >= start) {
-            week += workout
-            if (workout.minutes == null) warnings += ReviewWarning(s.id, ReviewGap.MISSING_TIME)
-        }
+        var hasCompleteExercise = false
         for ((id, entries) in s.exercises.groupBy { it.exerciseId }.toSortedMap()) {
             if (id.isBlank() || entries.size != 1 || entries.single().invalid()) {
                 warnings += ReviewWarning(s.id, ReviewGap.INCOMPLETE, id)
                 continue
             }
+            hasCompleteExercise = true
             attempts.getOrPut(id) { mutableListOf() } += Attempt(workout, entries.single(), row.number)
+        }
+        if (date >= start) {
+            // Preserve timing and session identity even if nothing qualifies for comparison.
+            week += workout.copy(hasCompleteExercise = hasCompleteExercise)
+            if (workout.minutes == null) warnings += ReviewWarning(s.id, ReviewGap.MISSING_TIME)
         }
     }
     val findings = attempts.mapNotNull { (id, history) -> finding(id, history, start, warnings) }
