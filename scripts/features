@@ -23,6 +23,7 @@ id, area, description and steps never change once pushed (add a new entry instea
 changing check resets passes to false. (FEATURES_BASE=<rev> overrides the pushed base, for tests.)
 Evidence: the newest clean run of the entry's check whose commit has no android/ or e2e/
 changes up to HEAD (.check-results/*.jsonl, written by scripts/check and scripts/e2e).
+Device checks require an explicit fresh install; legacy runs cannot prove which build ran.
 """
 import json, os, re, subprocess, sys
 
@@ -197,7 +198,8 @@ def evidence(check):
     if check is None:
         return "no check", None
     if check.startswith("e2e/"):
-        candidates = [(r["flows"][check], r) for r in runs("e2e.jsonl") if check in r.get("flows", {}) and not r.get("dirty")]
+        candidates = [(r["flows"][check], r) for r in runs("e2e.jsonl")
+                      if r.get("installed") is True and check in r.get("flows", {}) and not r.get("dirty")]
     else:
         candidates = [(r["result"], r) for r in runs("check.jsonl")
                       if not r.get("dirty") and all(a == "--offline" for a in r.get("args", []))]
