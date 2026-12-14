@@ -111,4 +111,13 @@ class WorkoutTimingTest {
         assertEquals(fractions.size, fractions.toSet().size)
         assertTrue(fractions.first() > 0f && fractions.last() < 1f)
     }
+
+    // A tap saved before a program change kept the old rest target after the program moved on.
+    @Test fun savedRestTargetDoesNotOutliveTheProgramRestItReplaced() {
+        val legacy = savedRestOverrides(mapOf("rest_target_s.press" to 120, "waist_goal_cm" to "80.0"))
+        assertEquals(180, restTargetS("press", 180, legacy))
+        val saved = savedRestOverrides(mapOf("rest_target_s.press@180" to 120))
+        assertEquals(120, restTargetS("press", 180, saved))
+        assertEquals(150, restTargetS("press", 150, saved))
+    }
 }

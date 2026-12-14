@@ -11,6 +11,13 @@ internal fun updatedDoneCoachItems(items: Set<String>, noteId: String, index: In
     return if (done) current + key else current - key
 }
 
+internal const val KEY_REST_PREFIX = "rest_target_s."
+
+/** Saved per-exercise rest targets from device settings. */
+internal fun savedRestOverrides(all: Map<String, *>): Map<String, Int> = all.mapNotNull { (key, value) ->
+    if (key.startsWith(KEY_REST_PREFIX) && value is Int) key.removePrefix(KEY_REST_PREFIX) to value else null
+}.toMap()
+
 /** Device settings. Uploading is per workout / check-in (task 028), not a setting. */
 class AppSettings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -33,9 +40,7 @@ class AppSettings(context: Context) {
         seenNote.value = id
     }
 
-    private val overrides = MutableStateFlow(prefs.all.mapNotNull { (key, value) ->
-        if (key.startsWith(KEY_REST_PREFIX) && value is Int) key.removePrefix(KEY_REST_PREFIX) to value else null
-    }.toMap())
+    private val overrides = MutableStateFlow(savedRestOverrides(prefs.all))
     val restOverrides: StateFlow<Map<String, Int>> = overrides.asStateFlow()
 
     internal fun currentRestStore() = CurrentRestStore(prefs.getString(KEY_CURRENT_REST, null)) { identity ->
@@ -55,7 +60,6 @@ class AppSettings(context: Context) {
     private companion object {
         const val KEY_DONE_COACH_ITEMS = "done_coach_items"
         const val KEY_SEEN_COACH_NOTE = "seen_coach_note_id"
-        const val KEY_REST_PREFIX = "rest_target_s."
         const val KEY_CURRENT_REST = "current_rest_extension"
         const val KEY_WAIST_GOAL = "waist_goal_cm"
     }
