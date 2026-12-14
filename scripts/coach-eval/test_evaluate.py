@@ -66,6 +66,20 @@ class Trial(unittest.TestCase):
         self.assertIn("corrected by critique 3 controls lost 0", log.getvalue())
         self.assertIn("corrected by critique 0 controls lost 2", log.getvalue())
 
+    def test_adapter_without_optional_pane_launcher(self):
+        from pathlib import Path
+        from shutil import which
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from trial import ask
+        with TemporaryDirectory() as directory:
+            adapter = Path(directory) / "adapter"
+            adapter.write_text("#!/bin/sh\nprintf '%s\\n' '{\"text\":\"ok\",\"tokens\":1}'\n")
+            adapter.chmod(0o700)
+            (adapter.parent / "timeout").symlink_to(which("timeout"))
+            with patch.dict("os.environ", PATH=directory):
+                self.assertEqual("ok", ask(adapter, "synthetic"))
+
     def test_timeout_and_malformed_adapter_reply(self):
         import subprocess
         from unittest.mock import patch
