@@ -413,10 +413,11 @@ private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: W
     val row = exercise.row
     var cueDismissed by rememberSaveable(row.id) { mutableStateOf(false) }
     var editing by rememberSaveable(row.id) { mutableStateOf<String?>(null) }
-    // An update succeeded when the edited set's values change in state: leave edit mode then.
+    // Timer writes also update the row. Only a correction or deletion ends the edit.
     val edited = exercise.sets.firstOrNull { it.id == editing }
-    var editStart by remember(editing) { mutableStateOf(edited) }
-    LaunchedEffect(edited) { if (editing != null && edited != editStart) { editing = null; editStart = null } }
+    val values = edited?.let { Triple(it.load, it.reps, it.rir) }
+    val editStart = remember(editing) { values }
+    LaunchedEffect(values) { if (editing != null && values != editStart) editing = null }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Exercise actions live in the header menu (task 039: one ⋯ per screen).
             Text(row.exerciseName, style = MaterialTheme.typography.titleLarge)
@@ -492,7 +493,8 @@ private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: W
             }
             HorizontalDivider()
             Text(stringResource(if (editing == null) R.string.next_set else R.string.edit_set), style = MaterialTheme.typography.titleSmall)
-            SetInput(exercise, exercise.sets.firstOrNull { it.id == editing }, vm) { editing = null }
+            // Replacement keeps the session row id. Restored drafts must also match the exercise.
+            key(row.exerciseId) { SetInput(exercise, edited, vm) { editing = null } }
             var notes by rememberSaveable(row.id) { mutableStateOf(row.notes.orEmpty()) }
             var notesExpanded by rememberSaveable(row.id) { mutableStateOf(false) }
             TextButton(onClick = { notesExpanded = !notesExpanded }) { Text(notesLabel(row.notes)) }

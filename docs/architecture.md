@@ -16,7 +16,8 @@ The active workout uses a flat focused logger with Plan/Last comparison, saved-s
 filled load/reps entry and RIR controls. The session header's ⋯ offers Edit workout, Replace
 current, Session notes, Light day and Discard. The full-list editor moves, inserts, replaces and
 removes rows immediately; unlogged removals offer undo, and logged removals need confirmation.
-Moves retain row identity and associated sets. Structural DAO writes only apply in progress and
+Moves retain row identity and associated sets. An unfinished set follows that row through
+the editor only for the same exercise. Timer writes do not end an open set correction. Structural DAO writes only apply in progress and
 bump the session revision once per change. The editor is also available before Start on an
 in-memory preview draft; closing preview discards it, while Start creates the session from it and
 starts the clock. A draft is lost on process death. The rest strip remains visible during editing;

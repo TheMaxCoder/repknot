@@ -436,5 +436,33 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F030",
+    "area": "logging",
+    "description": "An unfinished set survives a visit to the editor but does not follow a replacement exercise",
+    "steps": [
+      "Type reps without logging and return from Edit workout without changes; check the reps remain",
+      "Replace the current exercise through Edit workout and check the old reps disappear"
+    ],
+    "check": "e2e/replace-draft.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F031",
+    "area": "logging",
+    "description": "Extending the current rest keeps a pending set correction open",
+    "steps": [
+      "Log a set, tap Edit and change the reps without saving",
+      "Extend rest through Quick input and check the changed reps and Update set are still visible"
+    ],
+    "check": "e2e/edit-during-rest.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
