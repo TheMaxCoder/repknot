@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import time
@@ -14,8 +15,9 @@ def ask(adapter, question):
     usage = None
     try:
         with tempfile.TemporaryDirectory() as scratch:
-            result = subprocess.run(["agent-pane", "coach-trial", "timeout", "-k", "5", "90",
-                                     str(adapter), question], cwd=scratch, text=True, capture_output=True)
+            pane = ["agent-pane", "coach-trial"] if shutil.which("agent-pane") else []
+            result = subprocess.run([*pane, "timeout", "-k", "5", "90", str(adapter), question],
+                                    cwd=scratch, stdin=subprocess.DEVNULL, text=True, capture_output=True)
         if result.returncode:
             print("adapter exit", result.returncode)
             return None
@@ -24,7 +26,10 @@ def ask(adapter, question):
             return None
         usage = data.get("tokens")
         return data["text"]
-    except (ValueError, OSError):
+    except OSError as error:
+        print("adapter launch failed:", error.strerror)
+        return None
+    except ValueError:
         return None
     finally:
         print(f"{time.monotonic() - start:.1f}s, tokens={usage if type(usage) is int else 'unknown'}",

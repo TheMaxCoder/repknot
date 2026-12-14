@@ -50,7 +50,8 @@ exit status. No emulator for test tooling.
 
 The following two explicit trials passed. Both use only fixed invented input.
 They consume subscription usage. On this machine local adapters live under the
-ignored private directory. On another machine supply two trusted executables
+ignored private directory. The runner requires GNU `timeout` and uses `agent-pane`
+when available (optional as of task 090). On another machine supply two trusted executables
 for different models. Each takes the synthetic prompt as its only argument,
 runs a fresh session with tools and context discovery disabled, writes one JSON
 object with string `text` and integer `tokens`, and exits nonzero on failure.
