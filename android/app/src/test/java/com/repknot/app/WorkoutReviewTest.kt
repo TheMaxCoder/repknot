@@ -47,6 +47,20 @@ class WorkoutReviewTest {
         assertEquals("1 eligible workout", ui.week)
     }
 
+    @Test fun longGapIsNotReportedAsMissingHistory() {
+        val lift = exercise("A", 7.0)
+        val ui = result(day(14, lift), day(0, lift))
+        assertTrue(ui.summary.contains("14 days"))
+        assertFalse(ui.summary.startsWith("No matching"))
+        assertEquals("1 steady", result(day(13, lift), day(0, lift)).summary)
+    }
+
+    @Test fun eligibleCountRequiresSomeCompleteWork() {
+        val empty = exercise("A", 7.0).copy(sets = emptyList())
+        assertEquals("No eligible workouts", result(day(0, empty)).week)
+        assertEquals("1 eligible workout", result(day(0, empty, exercise("B", 5.0, 1))).week)
+    }
+
     @Test fun sustainedFlatRunPreservesItsReason() {
         val ui = result(*listOf(21L, 14L, 7L, 0L).map { day(it, exercise("A", 8.0)) }.toTypedArray())
         assertEquals("1 steady", ui.summary)

@@ -44,6 +44,15 @@ class CoachSnapshotTest {
             .findings.none { it.signal == ReviewSignal.UP })
     }
 
+    @Test fun latestDisputeCannotLeaveAnOlderHomeComparisonVisible() {
+        for (status in listOf("conflict", "conflict_deleted")) {
+            val newer = snapshot("newer", -1, 1, 9.0).let { it.copy(row = it.row.copy(status = status)) }
+            val archive = listOf(prior, latest, newer)
+            assertNotNull(localWorkoutReview(archive, day))
+            assertNull(localWorkoutReview(archive, day.plusDays(1)))
+        }
+    }
+
     @Test fun completionNeedsTheExactFinishedRowButNoUpload() {
         val row = latest.row.copy(status = "finished", uploadRequested = false, baseRevision = null)
         val archive = listOf(prior, latest.copy(row = row))
