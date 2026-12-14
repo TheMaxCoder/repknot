@@ -12,8 +12,12 @@ Native Kotlin/Compose workout logger. Read `Repknot-PRD.md` for product scope,
   actual files and Git status/diff when available. Notes can be stale; reconcile
   them with evidence. Do not overwrite unrelated or unfinished work.
 - A new request may interrupt a task: preserve its handoff instead of erasing it.
-- Use one implementation task at a time per working tree (parallel work uses separate
-  Git worktrees). No orchestration framework is required.
+- Use one implementation task at a time per working tree. Separate worktrees do not
+  isolate shared files: never link a worker's `.env`, local settings or writable test
+  data to the shared checkout. Check for links before delegation. Omit `.env` for
+  offline checks. Stop if a required input is missing; never create or truncate it in place.
+- For an unattended or multi-outcome run, follow [the working agreement](docs/harness/unattended-runs.md)
+  before starting, at each checkpoint and on handoff. Small edits need no board.
 
 ## Size the work yourself
 - Small, clear, locally verifiable change: implement directly; no task file.

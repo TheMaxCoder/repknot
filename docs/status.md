@@ -10,8 +10,9 @@ Mention it in one line and ask whether to start; its defaults are already decide
 
 [091 — Five follow-ups](tasks/091-five-follow-ups.md) addresses the open findings from
 [090](tasks/090-release-cleanup.md), including [048](tasks/048-check-in-delete-intent.md).
-Reviewed locally. Integrate only after coordinating the shared checkout. No push,
-deployment or phone install yet. The ordinary-use coaching pilot remains separate.
+[093 — Integration and workflow](tasks/093-release-and-workflow.md) tracks local release
+checks. Hold phone builds and live rollout pending configuration recovery and approval.
+For the next ordinary upload follow [082](tasks/082-autonomous-coach.md#resume-here).
 
 ## Coaching roadmap
 
@@ -20,7 +21,7 @@ and resume its current child. It supersedes 051 as the plan; 081 retains its
 ordinary-use pilot checks. The harness handoff below remains separate.
 
 Latest slice: [089 — Program rest wins, coach fact gate, scheduled check](tasks/089-coach-gate-and-timer.md)
-(ADR [016](decisions/016-scheduled-workout-check.md)). Watch the next ordinary uploads.
+(ADR [016](decisions/016-scheduled-workout-check.md)). Check the running version before interpreting a result.
 
 ## Current state
 

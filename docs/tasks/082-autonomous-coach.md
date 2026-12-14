@@ -92,14 +92,25 @@ one before investigating the next. Prioritize a real decision over another demo.
 
 ## Resume here
 
-First check for an ordinary upload after Health `2d9af1c`. Check the version that
-actually ran before attributing a prior review to this baseline. Trace review or
-justified silence through [081](081-live-continuity.md#pilot-exit-checks).
-Use the active private decision book, not an invented workout. Check the
-prescribed sequence and what happened downstream; separate return to planned
-work from a like-for-like performance comparison. Revisit the phase against
-new check-ins rather than elapsed time. Confirm phone experience with the owner.
-Do not widen authority based on a shadow run.
+The first upload after `2d9af1c` is accounted for in [089](089-coach-gate-and-timer.md).
+Wait for the next ordinary upload after that repair. No extra workout, forced
+publication, new feature or routine questionnaire. The owner trains and uploads
+as usual. Do not use an unconfigured release-check build for this pilot.
+
+With permission in the private workspace, confirm the phone and running service
+versions, configuration and upload time. Do not credit an inactive branch. Trace
+one upload through the scheduled check, decision or justified silence, readback
+if published and the next Home refresh. Distinguish a missed check, stale advice
+and intentional silence. Keep raw evidence and personal conclusions private.
+Ask the owner only what the records cannot show: did the advice help, get in the
+way or make no difference? Leave missing observations unknown.
+
+Then revisit the same decision at its next comparable opportunity using the active
+private decision book. Check the prescribed sequence, downstream effects and
+adherence uncertainty. Separate return to planned work from comparable performance;
+revisit the phase against new check-ins, not elapsed time. Record a justified
+continue, change or close under [081](081-live-continuity.md#pilot-exit-checks).
+A successful delivery alone does not establish usefulness or extend authority.
 
 Keep the 086 branch separate until that baseline upload is observed. Reconcile
 its draft and critique instructions with 087 in isolation, then rehearse the

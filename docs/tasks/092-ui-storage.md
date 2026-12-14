@@ -28,7 +28,7 @@ Read the existing paths and existing tests. Implement and run `scripts/check --o
 
 - `scripts/review-due`: no output.
 - `scripts/check --offline` in the masked, network-isolated namespace: passed (build, lint and JVM tests). An earlier run failed because the new asynchronous test asserted before its owner coroutine ran; yielding to the coroutine fixed the test. Two initial sandbox setup attempts failed before a build completed (unreadable device mask; then a mount hiding Git metadata).
-- Lead: reviewed lifecycle, cancellation, file location and binding checks, collapsed the duplicate category enum. `scripts/check --offline` with ordinary configuration and `scripts/e2e e2e/local-workout-review.yaml e2e/quick-input.yaml` passed. Inspected both dialogs on the synthetic offline emulator. Account-denied rendering only; authenticated comparison not exercised.
+- Lead: reviewed lifecycle, cancellation, file location and binding checks, collapsed the duplicate category enum. `scripts/check --offline` (configuration not verified; see [093](093-release-and-workflow.md)) and `scripts/e2e e2e/local-workout-review.yaml e2e/quick-input.yaml` passed. Inspected both dialogs on the synthetic offline emulator. Account-denied rendering only; authenticated comparison not exercised.
 
 ## Handoff
 
