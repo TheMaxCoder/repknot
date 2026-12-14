@@ -188,7 +188,7 @@ class WorkoutViewModel(
 
     fun toggleRestTarget(exerciseId: String, programRestS: Int?) {
         val base = restTargetS(exerciseId, programRestS, restOverrides.value)
-        settings.setRestOverride(exerciseId, toggledRestTarget(base))
+        settings.setRestOverride(exerciseId, programRestS, toggledRestTarget(base))
         restStore.refresh(state.value, restOverrides.value)
         currentRest.value.key?.takeIf { it.exerciseId == exerciseId }?.let(::recordTimer)
     }

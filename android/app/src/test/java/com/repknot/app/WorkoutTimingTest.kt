@@ -120,4 +120,12 @@ class WorkoutTimingTest {
         assertEquals(120, restTargetS("press", 180, saved))
         assertEquals(150, restTargetS("press", 150, saved))
     }
+
+    @Test fun legacyKeysAreRemovedAndTheExtensionStillWins() {
+        assertEquals(listOf("rest_target_s.press"), legacyRestKeys(mapOf("rest_target_s.press" to 120, "rest_target_s.press@180" to 120)))
+        val saved = mapOf(restOverrideKey("press", 180) to 120)
+        assertEquals(150, restTargetS("press", 180, saved + ("press" to 150)))
+        assertEquals(120, restTargetS("x", null, mapOf(restOverrideKey("x", null) to 120)))
+        assertEquals(180, restTargetS("x", null, mapOf(restOverrideKey("x", null) to 180)))
+    }
 }

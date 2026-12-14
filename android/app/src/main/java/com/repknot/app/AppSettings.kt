@@ -13,10 +13,13 @@ internal fun updatedDoneCoachItems(items: Set<String>, noteId: String, index: In
 
 internal const val KEY_REST_PREFIX = "rest_target_s."
 
-/** Saved per-exercise rest targets from device settings. */
+/** Saved rest targets keyed by [restOverrideKey]. Older unqualified entries no longer apply. */
 internal fun savedRestOverrides(all: Map<String, *>): Map<String, Int> = all.mapNotNull { (key, value) ->
-    if (key.startsWith(KEY_REST_PREFIX) && value is Int) key.removePrefix(KEY_REST_PREFIX) to value else null
+    if (key.startsWith(KEY_REST_PREFIX) && '@' in key && value is Int) key.removePrefix(KEY_REST_PREFIX) to value else null
 }.toMap()
+
+internal fun legacyRestKeys(all: Map<String, *>): List<String> =
+    all.keys.filter { it.startsWith(KEY_REST_PREFIX) && '@' !in it }
 
 /** Device settings. Uploading is per workout / check-in (task 028), not a setting. */
 class AppSettings(context: Context) {
@@ -41,15 +44,21 @@ class AppSettings(context: Context) {
     }
 
     private val overrides = MutableStateFlow(savedRestOverrides(prefs.all))
+
+    init {
+        val legacy = legacyRestKeys(prefs.all)
+        if (legacy.isNotEmpty()) prefs.edit().apply { legacy.forEach(::remove) }.apply()
+    }
     val restOverrides: StateFlow<Map<String, Int>> = overrides.asStateFlow()
 
     internal fun currentRestStore() = CurrentRestStore(prefs.getString(KEY_CURRENT_REST, null)) { identity ->
         prefs.edit().putString(KEY_CURRENT_REST, identity).apply()
     }
 
-    fun setRestOverride(exerciseId: String, seconds: Int) {
-        check(prefs.edit().putInt(KEY_REST_PREFIX + exerciseId, seconds).commit())
-        overrides.value = overrides.value + (exerciseId to seconds)
+    fun setRestOverride(exerciseId: String, programRestS: Int?, seconds: Int) {
+        val key = restOverrideKey(exerciseId, programRestS)
+        check(prefs.edit().putInt(KEY_REST_PREFIX + key, seconds).commit())
+        overrides.value = overrides.value + (key to seconds)
     }
 
     fun setWaistGoalCm(value: Double) {
