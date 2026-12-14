@@ -4,8 +4,7 @@
 #
 # Usage: scripts/init              boot/reuse, install, launch
 #        scripts/init --no-install boot/reuse, launch what is installed
-#        scripts/init --stop       shut the emulator down (it renders in software and keeps
-#                                  the CPU busy; stop it when checks are done)
+#        scripts/init --stop       shut the emulator down when checks are done
 #
 # Only ever talks to the emulator serial, never to a phone that may also be attached.
 # Local config (paths stay out of this public repo), from the environment or .env:
@@ -71,7 +70,7 @@ else
     port="${SERIAL#emulator-}"
     echo "Booting $AVD (log: $log)"
     nohup "$emulator" -avd "$AVD" -port "$port" -no-window -no-audio -no-boot-anim -no-snapshot \
-      -gpu swiftshader_indirect >"$log" 2>&1 &
+      -gpu host >"$log" 2>&1 &
   else
     echo "Emulator process already starting; waiting for $SERIAL"
   fi
