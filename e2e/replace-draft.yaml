@@ -1,0 +1,22 @@
+# Leaving the editor alone keeps a draft. A different exercise must not inherit it.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- tapOn: "Reps"
+- eraseText
+- inputText: "987"
+- hideKeyboard
+- tapOn: "Workout menu"
+- tapOn: "Edit workout"
+- tapOn: "Done"
+- assertVisible: "987"
+- tapOn: "Workout menu"
+- tapOn: "Edit workout"
+- tapOn: '1\. .*, 0 sets logged'
+- tapOn: "Replace"
+- tapOn: "Barbell curl|Face pull"
+- tapOn: "Done"
+- assertVisible: "Barbell curl|Face pull"
+- assertNotVisible: "987"
+- runFlow: common/discard-workout.yaml

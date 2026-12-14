@@ -1,0 +1,20 @@
+# Timer metadata is not a successful correction of the logged set.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- tapOn: "Log set"
+- tapOn: "Edit"
+- tapOn: "Reps"
+- eraseText
+- inputText: "876"
+- hideKeyboard
+- assertVisible: "Update set"
+- tapOn: "Workout menu"
+- tapOn: "Quick input"
+- tapOn: "Add 30s to this rest"
+- tapOn: "Close"
+- assertVisible: "Update set"
+- assertVisible: "876"
+- tapOn: "Cancel"
+- runFlow: common/discard-workout.yaml
