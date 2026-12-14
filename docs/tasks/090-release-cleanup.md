@@ -1,6 +1,6 @@
 # 090 — Review the 67 commits and prepare a release decision
 
-Status: blocked for release. Pilot complete. Starting commit `2d0d2be`; base `6176231`.
+Status: done. Starting commit `2d0d2be`; base `6176231`. [091](091-five-follow-ups.md) addressed the five open findings below in isolated branches; the original decision and evidence follow.
 
 **Hold.** Next: reproduce a capped history response with synthetic data and prove cache replacement is safe before release. Also resolve [048](048-check-in-delete-intent.md) separately. No actual loss was established.
 

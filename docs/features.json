@@ -117,9 +117,9 @@
       "Each exercise shows ▲, = or ▼; dips are flagged; light days do not count"
     ],
     "check": "test:domain:com.repknot.domain.ProgressTest",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "passes": false,
+    "verified_at": "218970e5eb1718758ef4b5f0c713f84b3fec3c90",
+    "verified_by": "docs/reviews/push/2026-12-15-218970e.md",
     "owner_check": "pending"
   },
   {

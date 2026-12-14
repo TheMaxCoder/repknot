@@ -1,16 +1,17 @@
 # Project status
 
-Updated: 2026-11-28
+Updated: 2026-12-15
 
 ## Raise at the start of every session
 Parked by the owner (2026-12-11): [050 — Work through Linear tickets and pull requests](tasks/050-pr-and-linear-flow.md).
 Mention it in one line and ask whether to start; its defaults are already decided, so don't re-open them.
 
-## Release hold
+## Release preparation
 
-[090 — Release cleanup](tasks/090-release-cleanup.md) reviewed all 67 original commits.
-Before release, prove a partial download cannot remove cached history and resolve
-[048](tasks/048-check-in-delete-intent.md). The coaching pilot remains separate.
+[091 — Five follow-ups](tasks/091-five-follow-ups.md) addresses the open findings from
+[090](tasks/090-release-cleanup.md), including [048](tasks/048-check-in-delete-intent.md).
+Reviewed locally. Integrate only after coordinating the shared checkout. No push,
+deployment or phone install yet. The ordinary-use coaching pilot remains separate.
 
 ## Coaching roadmap
 
@@ -46,8 +47,7 @@ Latest slice: [089 — Program rest wins, coach fact gate, scheduled check](task
 Harness work: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–2 done:
 `scripts/init`, Maestro flows via `scripts/e2e`; next: `docs/features.json`).
 
-Next ready: [048 — Remember check-in deletion](tasks/048-check-in-delete-intent.md) (weekly review
-2026-11-28 finding 1; findings 2–4 fixed in 56fe6dd).
+Done locally: [048 — Remember check-in deletion](tasks/048-check-in-delete-intent.md) in 091.
 
 Done 2026-11-28 (delegated to Pi, lead-reviewed, pushed): [045 — Review fixes](tasks/045-review-fixes-coach-and-copy.md),
 [046 — Progress new normal](tasks/046-progress-new-normal.md), [047 — Lock-screen rest countdown](tasks/047-lock-screen-rest-countdown.md).
