@@ -12,6 +12,11 @@ import kotlinx.coroutines.sync.withLock
 internal class CheckInUploads(private val dao: CheckInDao) {
     private val lock = Mutex()
 
+    suspend fun refresh(remoteDelete: suspend (String) -> Unit, fetch: suspend () -> List<ServerCheckIn>): Exception? {
+        dao.replaceCache(fetch())
+        return null
+    }
+
     /** Upserts every pending check-in; returns the first failure (the rest are still tried). */
     suspend fun push(upsert: suspend (CheckInRow) -> Unit): Exception? {
         var firstFailure: Exception? = null

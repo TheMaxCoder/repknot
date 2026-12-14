@@ -53,9 +53,10 @@ class SessionSync(
         mutableStep.value = SyncStep.HISTORY
         dao.refreshHistory { offset -> client.page("workout_sessions", SESSION_COLUMNS, offset) }
         mutableStep.value = SyncStep.CHECK_INS
-        checkIns?.replaceCache(completeRows { offset -> client.page("checkins", CHECKIN_COLUMNS, offset) }
-            .map { codec.decodeFromJsonElement<ServerCheckIn>(it) })
-        var firstFailure: Exception? = null
+        var firstFailure = checkInUploads?.refresh(::deleteRemote) {
+            completeRows { offset -> client.page("checkins", CHECKIN_COLUMNS, offset) }
+                .map { codec.decodeFromJsonElement<ServerCheckIn>(it) }
+        }
         try {
             if (coachNotes != null) {
                 val notes = client.from("coach_notes").select(Columns.raw(COACH_NOTE_COLUMNS)) {
@@ -80,10 +81,12 @@ class SessionSync(
     }
 
     /** Deletes a check-in not uploaded yet, never racing its upload; returns whether it did. */
-    suspend fun deleteCheckIn(id: String): Boolean = checkInUploads?.delete(id) { rowId ->
+    suspend fun deleteCheckIn(id: String): Boolean = checkInUploads?.delete(id, ::deleteRemote) ?: false
+
+    private suspend fun deleteRemote(rowId: String) {
         if (cloud.state.first() is CloudState.SignedIn)
             cloud.requireClient().from("checkins").delete { filter { eq("id", rowId) } }
-    } ?: false
+    }
 
     private suspend fun push(row: SessionRow) {
         val snapshot = dao.snapshot(row.id) ?: return
