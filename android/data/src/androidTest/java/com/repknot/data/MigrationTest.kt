@@ -24,7 +24,7 @@ class MigrationTest {
     private val name11 = "migration-test-11.db"
     private val migrations = arrayOf(WorkoutDatabase.MIGRATION_4_5, WorkoutDatabase.MIGRATION_5_6,
         WorkoutDatabase.MIGRATION_6_7, WorkoutDatabase.MIGRATION_7_8, WorkoutDatabase.MIGRATION_8_9,
-        WorkoutDatabase.MIGRATION_9_10, WorkoutDatabase.MIGRATION_10_11)
+        WorkoutDatabase.MIGRATION_9_10, WorkoutDatabase.MIGRATION_10_11, WorkoutDatabase.MIGRATION_11_12)
     @get:Rule val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), WorkoutDatabase::class.java)
 
     @Test fun v4WorkoutSurvivesUpgradeToV5WithLightOff() {
@@ -139,6 +139,23 @@ class MigrationTest {
                 assertEquals(listOf("waiting"), db.sessions().pending().map { it.id })
             }
         } finally { db.close() }
+    }
+
+    @Test fun v11RetainsCachedAndPendingCheckInsWithoutSchedulingDeletes() {
+        val file = "migration-test-12.db"
+        helper.createDatabase(file, 11).apply {
+            execSQL("INSERT INTO checkins (id,checkedOn,pending) VALUES ('a','2001-01-01',0), ('b','2001-01-02',1)")
+            close()
+        }
+        helper.runMigrationsAndValidate(file, 12, true, WorkoutDatabase.MIGRATION_11_12).apply {
+            query("SELECT id,pending FROM checkins ORDER BY id").use {
+                assertEquals(2, it.count)
+                it.moveToFirst(); assertEquals("a", it.getString(0)); assertEquals(0, it.getInt(1))
+                it.moveToNext(); assertEquals("b", it.getString(0)); assertEquals(1, it.getInt(1))
+            }
+            query("SELECT id FROM checkin_deletions").use { assertEquals(0, it.count) }
+            close()
+        }
     }
 
     @Test fun v10PreservesLoggedSetsWithoutInventingTimerTargets() {

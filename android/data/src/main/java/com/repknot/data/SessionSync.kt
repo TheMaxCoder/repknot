@@ -84,8 +84,10 @@ class SessionSync(
     suspend fun deleteCheckIn(id: String): Boolean = checkInUploads?.delete(id, ::deleteRemote) ?: false
 
     private suspend fun deleteRemote(rowId: String) {
-        if (cloud.state.first() is CloudState.SignedIn)
-            cloud.requireClient().from("checkins").delete { filter { eq("id", rowId) } }
+        val user = (cloud.state.first() as? CloudState.SignedIn)?.userId
+        check(!user.isNullOrBlank() && checkOwner(user)) { "Sign in with the bound account to sync deletions" }
+        cloud.requireClient().from("checkins").delete { filter { eq("id", rowId); eq("user_id", user) } }
+        check((cloud.state.first() as? CloudState.SignedIn)?.userId == user) { "Account changed during delete" }
     }
 
     private suspend fun push(row: SessionRow) {

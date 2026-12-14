@@ -158,7 +158,9 @@ which respects system animation duration settings. History includes
 - Check-ins: the phone caches the server's check-ins (replaced on refresh) and keeps
   phone-added ones `pending`; saving one requests a sync, which upserts every pending row by
   its phone id and then marks it uploaded (failed pushes retry on later syncs). A check-in
-  can be deleted until it reaches the server.
+  can be deleted while pending. Room 12 removes the local measurement and queues only its ID
+  atomically. Refresh filters those IDs, retries deletion with the bound account, and discards
+  a stale fetch if a local deletion intervened. Only confirmed requests retire queued IDs.
   Sessions carry a `light` flag excluded from
   progress statuses.
 - Progress (domain `Progress.kt`, `Body.kt`) is computed on the phone from the local cache,

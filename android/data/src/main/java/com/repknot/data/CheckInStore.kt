@@ -33,6 +33,10 @@ data class CheckInRow(
     @androidx.room.ColumnInfo(defaultValue = "0") val uploadRequested: Boolean = false,
 )
 
+/** An offline delete retains only the identifier, not the measurement. */
+@Entity(tableName = "checkin_deletions")
+data class CheckInDeletion(@PrimaryKey val id: String)
+
 @Serializable
 data class ServerCheckIn(
     val id: String,
@@ -68,9 +72,21 @@ interface CheckInDao {
     suspend fun put(rows: List<CheckInRow>)
     /** A check-in added on this phone; it uploads with the next sync. */
     suspend fun add(row: CheckInRow) = put(listOf(row.copy(pending = true, uploadRequested = true)))
-    /** Deletes a check-in that has not reached the server yet; returns whether it did. */
     @Query("DELETE FROM checkins WHERE id = :id AND pending = 1")
-    suspend fun deleteLocal(id: String): Int
+    suspend fun removePending(id: String): Int
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun queueDelete(row: CheckInDeletion)
+    @Query("SELECT id FROM checkin_deletions ORDER BY id")
+    suspend fun deletions(): List<String>
+    @Query("DELETE FROM checkin_deletions WHERE id = :id")
+    suspend fun confirmDelete(id: String)
+
+    @Transaction
+    suspend fun deleteLocal(id: String): Int {
+        val removed = removePending(id)
+        if (removed == 1) queueDelete(CheckInDeletion(id))
+        return removed
+    }
     @Query("UPDATE checkins SET pending = 0 WHERE id = :id")
     suspend fun uploaded(id: String)
     @Query("DELETE FROM checkins WHERE pending = 0")
@@ -80,6 +96,7 @@ interface CheckInDao {
     @Transaction
     suspend fun replaceCache(remote: List<ServerCheckIn>) {
         deleteCached()
-        put(remote.map { it.toRow() })
+        val deleted = deletions().toSet()
+        put(remote.filterNot { it.id in deleted }.map { it.toRow() })
     }
 }

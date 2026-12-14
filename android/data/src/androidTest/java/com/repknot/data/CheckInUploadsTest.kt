@@ -65,6 +65,20 @@ class CheckInUploadsTest {
         assertTrue(remoteDeleted.isEmpty())
     }
 
+    @Test fun cancellationRetainsOnlyDeleteIntentUntilAcknowledgement() = runBlocking {
+        val dao = db.checkIns()
+        val uploads = CheckInUploads(dao)
+        dao.add(CheckInRow("example", "2001-01-01"))
+        val cancelled = runCatching {
+            uploads.delete("example") { throw kotlinx.coroutines.CancellationException() }
+        }
+        assertTrue(cancelled.exceptionOrNull() is kotlinx.coroutines.CancellationException)
+        assertNull(dao.get("example"))
+        assertEquals(listOf("example"), dao.deletions())
+        assertNull(uploads.refresh({ assertEquals("example", it) }) { emptyList() })
+        assertTrue(dao.deletions().isEmpty())
+    }
+
     @Test fun aFailedUploadKeepsTheRowPendingAndDeletable() = runBlocking {
         val dao = db.checkIns()
         dao.add(CheckInRow("c1", "2026-11-01", waistCm = 90.0))

@@ -1,6 +1,6 @@
 # 048 — Remember check-in deletion until the server confirms it
 
-Status: ready · starting commit: (fill in when started)
+Status: done · starting commit: `c3112bc` (part of 091)
 
 Source: [weekly review 2026-11-28](../reviews/2026-11-28.md) finding 1, a follow-up to task 040
 item 1 (weekly review 2026-11-18), which narrowed but did not close the gap.
@@ -41,8 +41,7 @@ Sync/deletion logic and a schema migration on a table that holds real check-ins:
 `Review:` in commits.
 
 ## Progress
-- 2026-11-28: task written from the weekly review triage; not started.
+- `844dda3`: both new regressions reproduced on synthetic Room data (stale refresh and offline restart). Schema 11 already existed. Use an additive version 12 ID-only queue rather than retaining deleted measurements. Filter queued IDs transactionally. Fetch outside the lock, then apply under it; refetch if deletion intervened. Cancellation and failed owner checks retain delete intent. No live deletes.
 
 ## Handoff
-Next action: implement per the plan (a good candidate for `scripts/delegate`), then run
-`scripts/check` and `:data:connectedDebugAndroidTest` on the emulator.
+`scripts/check --offline` passed. `ANDROID_SERIAL=emulator-5554 ./gradlew --offline :data:connectedDebugAndroidTest` passed 37 tests including the unchanged regression pair, cancellation and 11 → 12 migration. Three optional transport/shared-session cases skipped. Schema comparison confirmed all existing tables unchanged. No real data or live backend. Include the change in the 091 combined review.

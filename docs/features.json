@@ -520,5 +520,19 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F036",
+    "area": "sync",
+    "description": "Deleted pending check-ins stay hidden across offline restarts and refreshes",
+    "steps": [
+      "Simulate a lost upload acknowledgement, delete offline and reopen the app",
+      "Sync again and confirm the entry remains hidden while the delete retries, including during a concurrent refresh"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
