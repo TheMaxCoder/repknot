@@ -1,4 +1,4 @@
-# A local finish shows its comparison before upload. Reopening clears the review.
+# Finishing requests upload and locks logging; Done returns Home.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
@@ -6,15 +6,12 @@ appId: com.repknot.app
 - tapOn: "Log set"
 - tapOn: "Finish workout"
 - tapOn: "Finish"
-- assertVisible: "Saved on this phone · not uploaded"
 - assertVisible: "Workout review"
 - assertVisible: "Last 7 days.*"
-- stopApp
-- launchApp
-- assertVisible: "Workout review"
-- tapOn: "How this compares"
-- assertVisible: "Each exercise counts once.*"
-- tapOn: "Resume workout"
-- assertVisible: "Finish workout"
-- assertNotVisible: "Workout review"
-- runFlow: common/discard-workout.yaml
+- assertNotVisible: "Log set"
+- extendedWaitUntil:
+    visible:
+      text: "Uploaded|Saved on phone · uploads when online"
+    timeout: 60000
+- tapOn: "Done"
+- assertVisible: "Start"

@@ -1,8 +1,5 @@
 package com.repknot.app
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Intent
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -245,6 +242,7 @@ private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel,
             WorkoutMenu(session, vm, session.exercises.getOrNull(index), now, edit) { picker = it }
         }
     }
+    UploadStatus(session.row, vm)
     if (session.row.light) Text(stringResource(R.string.light_day), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
     if (session.row.status == "finished" || session.row.status == "pushed") {
         key(session.row) {
@@ -255,7 +253,7 @@ private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel,
     if (index >= 0) {
         val exercise = session.exercises[index]
         holder.SaveableStateProvider(exercise.row.id) {
-            ExerciseCard(exercise, session.choices, vm, notes)
+            ExerciseCard(exercise, session.choices, vm, notes, session.row.status == "in_progress")
         }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(enabled = index > 0, onClick = {
@@ -280,9 +278,13 @@ private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel,
         }
     }
     if (index < 0) TextButton(onClick = { showAll = !showAll }) { Text(stringResource(if (showAll) R.string.hide_exercises else R.string.view_all_exercises)) }
-    if (showAll) session.exercises.forEach { exercise ->
-        TextButton(onClick = { selected = exercise.row.id; showAll = false }, modifier = Modifier.fillMaxWidth()) {
-            Text("${exercise.row.exerciseName} · ${exercise.sets.size}${exercise.row.plannedSets?.let { " / $it" } ?: ""}")
+    if (showAll) {
+        val remaining = remainingExercises(session.exercises.map { ExerciseCompletion(it.row.id, it.row.plannedSets, it.sets.size) }).map { it.id }.toSet()
+        if (remaining.isEmpty()) Text(stringResource(R.string.all_exercises_done))
+        session.exercises.filter { it.row.id in remaining }.forEach { exercise ->
+            TextButton(onClick = { selected = exercise.row.id; showAll = false }, modifier = Modifier.fillMaxWidth()) {
+                Text("${exercise.row.exerciseName} · ${exercise.sets.size}${exercise.row.plannedSets?.let { " / $it" } ?: ""}")
+            }
         }
     }
     if (showAll && session.row.status == "in_progress") TextButton(onClick = edit, modifier = Modifier.fillMaxWidth()) {
@@ -341,7 +343,6 @@ private fun RestStrip(session: WorkoutUiState.Session, vm: WorkoutViewModel, now
 
 @Composable
 private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel, now: () -> Long, overrides: Map<String, Int>) {
-    var confirmDiscard by rememberSaveable(session.row.id) { mutableStateOf(false) }
     var confirmFinish by rememberSaveable(session.row.id) { mutableStateOf(false) }
     val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     if (keyboardOpen) {
@@ -350,7 +351,7 @@ private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel
         Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 RestLine(session, vm, now, overrides)
-                FinishSection(session.row, vm, { confirmDiscard = true }) { confirmFinish = true }
+                FinishSection(session.row, vm) { confirmFinish = true }
             }
         }
     }
@@ -362,7 +363,6 @@ private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel
         confirmButton = { TextButton(onClick = { vm.finish(); confirmFinish = false }) { Text(stringResource(R.string.finish)) } },
         dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text(stringResource(R.string.cancel)) } },
     )
-    if (confirmDiscard && session.row.discardable()) DiscardDialog(vm) { confirmDiscard = false }
 }
 
 /** The logger's only ⋯, with editing and workout actions. */
@@ -409,7 +409,7 @@ internal fun visibleExerciseCue(cue: ExerciseCue?, activeNotes: List<CoachNoteIt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: WorkoutViewModel, notes: CoachNotesUiState) {
+private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: WorkoutViewModel, notes: CoachNotesUiState, editable: Boolean) {
     val row = exercise.row
     var cueDismissed by rememberSaveable(row.id) { mutableStateOf(false) }
     var editing by rememberSaveable(row.id) { mutableStateOf<String?>(null) }
@@ -480,27 +480,31 @@ private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: W
                         if (maxWidth.value / LocalDensity.current.fontScale < 240f) {
                             Column {
                                 details(Modifier.fillMaxWidth())
-                                Row(verticalAlignment = Alignment.CenterVertically) { actions() }
+                                if (editable) Row(verticalAlignment = Alignment.CenterVertically) { actions() }
                             }
                         } else {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                                 details(Modifier.weight(1f))
-                                actions()
+                                if (editable) actions()
                             }
                         }
                     }
                 }
             }
-            HorizontalDivider()
-            Text(stringResource(if (editing == null) R.string.next_set else R.string.edit_set), style = MaterialTheme.typography.titleSmall)
-            // Replacement keeps the session row id. Restored drafts must also match the exercise.
-            key(row.exerciseId) { SetInput(exercise, edited, vm) { editing = null } }
+            if (editable) {
+                HorizontalDivider()
+                Text(stringResource(if (editing == null) R.string.next_set else R.string.edit_set), style = MaterialTheme.typography.titleSmall)
+                // Replacement keeps the session row id. Restored drafts must also match the exercise.
+                key(row.exerciseId) { SetInput(exercise, edited, vm) { editing = null } }
+            }
             var notes by rememberSaveable(row.id) { mutableStateOf(row.notes.orEmpty()) }
             var notesExpanded by rememberSaveable(row.id) { mutableStateOf(false) }
             TextButton(onClick = { notesExpanded = !notesExpanded }) { Text(notesLabel(row.notes)) }
             if (notesExpanded) {
-                OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.exercise_notes)) }, modifier = Modifier.fillMaxWidth())
-                OutlinedButton(onClick = { vm.saveExerciseNotes(row.id, notes) }) { Text(stringResource(R.string.save_notes)) }
+                if (editable) {
+                    OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.exercise_notes)) }, modifier = Modifier.fillMaxWidth())
+                    OutlinedButton(onClick = { vm.saveExerciseNotes(row.id, notes) }) { Text(stringResource(R.string.save_notes)) }
+                } else Text(row.notes.orEmpty())
             }
     }
 }
@@ -618,61 +622,37 @@ internal fun ExercisePicker(choices: List<ExerciseRow>, inWorkout: Set<String>, 
 }
 
 @Composable
-private fun FinishSection(row: SessionRow, vm: WorkoutViewModel, requestDiscard: () -> Unit, requestFinish: () -> Unit) {
-    val status = row.status
-    val uploadStep by vm.uploadStep.collectAsState()
-    val context = LocalContext.current
-    val shareTitle = stringResource(R.string.share_workout)
-    val clipboardLabel = stringResource(R.string.clipboard_workout)
-    // Full width with even button pairs in every state, so nothing collapses to one side (task 041).
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        val statusStyle = MaterialTheme.typography.bodyMedium
-        val statusColor = MaterialTheme.colorScheme.onSurfaceVariant
-        when (status) {
-            "in_progress" -> {
-                OutlinedButton(onClick = requestFinish, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.finish_workout)) }
+private fun FinishSection(row: SessionRow, vm: WorkoutViewModel, requestFinish: () -> Unit) {
+    when {
+        row.status == "in_progress" -> OutlinedButton(onClick = requestFinish, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.finish_workout))
+        }
+        row.status == "pushed" || (row.status == "finished" && row.uploadRequested) ->
+            Button(onClick = vm::done, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.done)) }
+    }
+}
+
+@Composable
+private fun UploadStatus(row: SessionRow, vm: WorkoutViewModel) {
+    val step by vm.uploadStep.collectAsState()
+    if (row.status == "in_progress") return
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        when {
+            step != null -> UploadProgress(step!!)
+            row.status == "finished" -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(if (row.uploadRequested) R.string.finish_upload_pending else R.string.saved_not_uploaded),
+                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = vm::upload) { Text(stringResource(if (row.uploadRequested) R.string.retry else R.string.upload)) }
             }
-            "finished" -> {
-                val step = uploadStep
-                if (step != null) UploadProgress(step)
-                else {
-                    // Nothing reaches the server without this tap (task 028).
-                    Text(stringResource(if (row.uploadRequested) R.string.upload_pending else R.string.saved_not_uploaded), style = statusStyle, color = statusColor)
-                    Button(onClick = vm::upload, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(if (row.uploadRequested) R.string.retry_upload else R.string.upload))
-                    }
-                }
-                val neverUploaded = row.number == null && row.baseRevision == null
-                ButtonPair(
-                    first = if (neverUploaded && step == null) ({ OutlinedButton(onClick = vm::resume, modifier = it) { Text(stringResource(R.string.resume_workout)) } }) else null,
-                    second = when {
-                        row.discardable() && step == null -> ({ OutlinedButton(onClick = requestDiscard, modifier = it) { Text(stringResource(R.string.discard)) } })
-                        row.uploadRequested -> ({ OutlinedButton(onClick = vm::done, modifier = it) { Text(stringResource(R.string.done)) } })
-                        else -> null
-                    },
-                )
-            }
-            "pushed" -> {
-                Text(stringResource(R.string.sync_uploaded), style = statusStyle, color = MaterialTheme.colorScheme.primary)
-                Button(onClick = vm::done, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.done)) }
-            }
-            "conflict", "conflict_deleted" -> {
-                Text(stringResource(if (status == "conflict") R.string.sync_conflict else R.string.sync_deleted_conflict), style = statusStyle)
+            row.status == "pushed" -> Text(stringResource(R.string.sync_uploaded), color = MaterialTheme.colorScheme.primary)
+            row.status == "conflict" || row.status == "conflict_deleted" -> {
+                Text(stringResource(if (row.status == "conflict") R.string.sync_conflict else R.string.sync_deleted_conflict))
                 ButtonPair(
                     { Button(onClick = vm::keepMine, modifier = it) { Text(stringResource(R.string.keep_mine)) } },
                     { OutlinedButton(onClick = vm::takeTheirs, modifier = it) { Text(stringResource(R.string.take_theirs)) } },
                 )
             }
         }
-        if (status != "in_progress") ButtonPair(
-            { OutlinedButton(onClick = { vm.share { text ->
-                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                context.startActivity(Intent.createChooser(send, shareTitle))
-            } }, modifier = it) { Text(stringResource(R.string.share)) } },
-            { OutlinedButton(onClick = { vm.share { text ->
-                context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(clipboardLabel, text))
-            } }, modifier = it) { Text(stringResource(R.string.copy)) } },
-        )
     }
 }
 

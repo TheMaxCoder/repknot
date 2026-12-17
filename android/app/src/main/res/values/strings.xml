@@ -53,8 +53,11 @@
     <string name="other_workouts">Other workouts</string>
     <string name="add_exercise">Add exercise</string>
     <string name="up_next">UP NEXT</string>
-    <string name="view_all_exercises">View all exercises</string>
-    <string name="hide_exercises">Hide exercises</string>
+    <string name="view_all_exercises">Show remaining exercises</string>
+    <string name="hide_exercises">Hide remaining exercises</string>
+    <string name="all_exercises_done">All exercises done</string>
+    <string name="finish_upload_pending">Saved on phone · uploads when online</string>
+    <string name="retry">Retry</string>
     <string name="instead_of">instead of %1$s</string>
     <string name="prescribed_exercise">prescribed exercise</string>
     <plurals name="prescription_sets">

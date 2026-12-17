@@ -115,6 +115,13 @@ fun sessionState(snapshot: SessionSnapshot, history: List<PastSession>, exercise
     }, exercises)
 }
 
+internal fun remainingExercises(exercises: List<ExerciseCompletion>): List<ExerciseCompletion> =
+    exercises.filter { it.completed < (it.target ?: 1) }
+
+internal suspend fun finishAndPush(id: String?, now: () -> Long, finish: suspend (String, Long) -> Int, push: suspend () -> Unit) {
+    if (id != null && finish(id, now()) > 0) push()
+}
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class WorkoutViewModel(
     private val sessions: SessionDao, private val reference: ReferenceDao, private val sync: SessionSync,
@@ -369,8 +376,13 @@ class WorkoutViewModel(
     fun saveSessionNotes(notes: String) = action {
         current.get()?.let { sessions.saveSessionNotes(it, notes.trim().ifEmpty { null }) }
     }
-    /** Marks the workout finished. It stays on the phone until Upload is tapped (task 028). */
-    fun finish() = action { current.get()?.let { sessions.finishAt(it, now()) } }
+    /** Atomically finish and request upload; later syncs retry if the push fails. */
+    fun finish() {
+        if (!uploading.compareAndSet(false, true)) return
+        action(onEnd = { uploading.value = false }) {
+            finishAndPush(current.get(), now, sessions::finishAndRequestUpload) { sync.refreshAndPush() }
+        }
+    }
     /** Marks the finished workout for upload and pushes it; later syncs retry if this fails. */
     fun upload() {
         if (!uploading.compareAndSet(false, true)) return
