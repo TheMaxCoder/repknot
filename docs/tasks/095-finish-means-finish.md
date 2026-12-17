@@ -1,6 +1,6 @@
 # 095 — Finish means finish
 
-Status: blocked · starting commit `7066e74` · 2026-12-18
+Status: in progress · starting commit `7066e74` · 2026-12-18
 
 ## Outcome
 
@@ -15,9 +15,12 @@ network return (ADR 001) is unchanged.
 
 ## Acceptance
 
-1. Confirming **Finish** in the existing dialog marks the session finished **and**
-   requests its upload in one step, then starts the push (same path `upload()` uses
-   today). Offline, it stays requested and the existing retries push it later.
+1. Confirming **Finish** in the existing dialog calls the new
+   `SessionDao.finishAndRequestUpload(id, now())` (lead commit `06211ed`: one write sets
+   finished and upload requested), then starts the push the way `upload()` does today
+   (same `uploading` guard, `sync.refreshAndPush()` when it returned > 0). Offline, it
+   stays requested and the existing retries push it later. Do not call `finishAt` and
+   `requestUpload` separately.
 2. A finished, pushed or conflicted session shows no set input: no "Next set" heading,
    load/reps/RIR fields or Log set/Update set button, and no per-set Edit or Delete. Sets
    still display. Exercise notes stay readable. Corrections go through ⋯ → Edit workout,
@@ -99,5 +102,6 @@ and write failures? If yes, please authorize a narrowly scoped `android/data/**`
 change and its appropriate Room tests. If no, explicitly accept the possibility of a
 finished workout stranded without upload intent after an interruption between writes.
 
-Next action: resolve that question, then update the scope and verification as needed
-before implementing. No unfinished implementation changes.
+Lead answer (2026-12-18): yes, atomic. The lead added and device-tested
+`finishAndRequestUpload` in `06211ed`; `android/data/**` stays out of the worker's scope.
+Next action: worker implements acceptance 1–6.
