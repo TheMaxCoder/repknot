@@ -33,8 +33,9 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
 - Confirmed 2026-12-17: notes are the single input, "Done for you" brief items with
   `Coach: undo` notes are the undo path, and the defaults below apply.
 - New exercises get an appropriate name: the movement as the catalog already names it plus
-  the distinguishing equipment in parentheses, e.g. "Shoulder press (plate-loaded machine)";
-  the unit matches what was logged; existing exercises are never renamed.
+  the equipment actually used, as the owner calls it, in parentheses, e.g. "Shoulder press
+  (calf raise machine)" for a press done on another machine (owner, 2026-12-18); the unit
+  matches what was logged; existing exercises are never renamed.
 
 ## Agreed defaults
 
