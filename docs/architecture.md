@@ -122,6 +122,14 @@ Check-in reminder (task 039): an exact alarm posts a notification Mon/Wed/Fri at
 time unless a check-in dated today exists (a check-in saved today clears it); the tap opens
 Progress → Body with Add check-in. Rescheduled on firing, app start, boot, app update and
 clock changes. Rest alerts clear only their own (tagged) notifications.
+Finish means finish (task 095, 2026-12-18, supersedes task 028's Upload tap): confirming
+Finish runs `SessionDao.finishAndRequestUpload` (one write: finished, finish time kept,
+upload requested) and then pushes; offline, the existing retries push it later. A finished
+workout is read-only (no set input, set edits or note edits) and has no in-app correction.
+Upload state sits under the title; the bottom offers only Done. Legacy finished workouts
+without an upload request keep an Upload button. Show remaining exercises lists exercises
+with fewer logged sets than planned (unplanned ones until their first set).
+
 Rest alert sound (task 094 side request, 2026-12-17): the end-of-rest notification channel
 `rest_alert_chime` plays a short rising chime (`res/raw/rest_chime.ogg`, generated in-house)
 as a notification sound with the existing vibration, so music only dips; silent mode mutes it.

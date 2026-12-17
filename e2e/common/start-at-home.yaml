@@ -1,5 +1,5 @@
-# Launch without clearing state (that would sign the test account out), discard a workout
-# left over from an earlier run, and end on Home.
+# Launch without clearing state (that would sign the test account out), discard or close a
+# workout left over from an earlier run, and end on Home.
 appId: com.repknot.app
 ---
 - launchApp:
@@ -8,5 +8,11 @@ appId: com.repknot.app
     when:
       visible: "Finish workout"
     file: discard-workout.yaml
+# A finished workout left open by an interrupted run is queued for upload; close it (task 095).
+- runFlow:
+    when:
+      visible: "Done"
+    commands:
+      - tapOn: "Done"
 - tapOn: "Home"
 - assertVisible: "Next in rotation"

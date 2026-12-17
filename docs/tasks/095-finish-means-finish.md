@@ -1,6 +1,6 @@
 # 095 — Finish means finish
 
-Status: in progress · starting commit `7066e74` · 2026-12-18
+Status: done (online upload after Finish not yet seen on a signed-in device) · starting commit `7066e74` · 2026-12-18
 
 ## Outcome
 
@@ -114,10 +114,25 @@ lead should review the wiring and offline behavior.
 - GPU rendering: host Mesa confirmed. `scripts/init --stop`: stopped emulator.
 - `git diff --check`: passed. Full e2e and manual online/offline checks remain for lead.
 
+## Lead review (2026-12-18)
+
+- Bug fixed: the worker's `finish()` returned before saving when another upload held the
+  `uploading` guard, losing the Finish tap. Now the finish always saves; only the push is
+  skipped and left to the running upload or a later retry.
+- A failed push after Finish no longer shows the red "Action failed" banner (offline it
+  appeared for a queued workout); the top status line explains it.
+- `e2e/common/start-at-home.yaml` closes a finished workout left open by an interrupted
+  run, which otherwise blocked every later flow.
+- Features F038–F040 added; architecture and ADR 001 note updated.
+- Verified: `scripts/check` passed; `scripts/e2e` all 10 flows passed; manual offline
+  check on the emulator: Finish shows "Saved on phone · uploads when online" with Retry at
+  the top, no set input or set actions, one Done, no banner; Show remaining exercises
+  lists only exercises with sets left.
+- Not verified: the online upload itself. The emulator is signed out ("Sign in to sync",
+  the configuration-recovery item in status), so Retry and the network-return retry could
+  not push. Check on a signed-in device.
+
 ## Handoff
 
-No open specification questions. Next: lead reviews `418eebb`, especially finish/request
-ordering, in-progress protection and retry; runs the full e2e suite and manual online/offline
-finished-screen checks; updates feature evidence as specified above. The targeted flow ran
-before the commit, so rerun for commit evidence. Existing unrelated working-tree changes
-were left untouched. Architecture documentation is out of worker scope and needs lead update.
+Done apart from the signed-in upload check above. Next: owner phone check once phone
+builds resume.

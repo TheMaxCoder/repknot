@@ -376,11 +376,17 @@ class WorkoutViewModel(
     fun saveSessionNotes(notes: String) = action {
         current.get()?.let { sessions.saveSessionNotes(it, notes.trim().ifEmpty { null }) }
     }
-    /** Atomically finish and request upload; later syncs retry if the push fails. */
-    fun finish() {
-        if (!uploading.compareAndSet(false, true)) return
-        action(onEnd = { uploading.value = false }) {
-            finishAndPush(current.get(), now, sessions::finishAndRequestUpload) { sync.refreshAndPush() }
+    /**
+     * Atomically finish and request upload (task 095), then push. The finish is always saved; if
+     * another upload is already running, that one or a later retry pushes this workout.
+     */
+    fun finish() = action {
+        finishAndPush(current.get(), now, sessions::finishAndRequestUpload) {
+            // The workout is saved and queued; the status line explains a failed push, so no error banner.
+            if (uploading.compareAndSet(false, true)) try { sync.refreshAndPush() }
+                catch (e: CancellationException) { throw e }
+                catch (e: Exception) { Log.w("RepknotWorkout", "Push after finish failed; queued for retry", e) }
+                finally { uploading.value = false }
         }
     }
     /** Marks the finished workout for upload and pushes it; later syncs retry if this fails. */

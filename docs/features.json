@@ -548,5 +548,46 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F038",
+    "area": "upload",
+    "description": "Confirming Finish uploads the workout without another tap, retrying later when offline",
+    "steps": [
+      "Log a set, Finish and confirm online; see the upload progress at the top, then Uploaded and Done",
+      "Repeat in airplane mode; see Saved on phone · uploads when online, then reconnect and see it upload"
+    ],
+    "check": "e2e/workout-review.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F039",
+    "area": "workout",
+    "description": "A finished workout shows its sets and notes read-only with one Done button",
+    "steps": [
+      "Finish a workout and confirm no set fields, Log set, set Edit or Delete, Share, Copy, Resume or Discard remain"
+    ],
+    "check": "e2e/workout-review.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F040",
+    "area": "workout",
+    "description": "Show remaining exercises lists only exercises with sets still to log",
+    "steps": [
+      "Log all planned sets of one exercise, open Show remaining exercises and confirm it is not listed",
+      "Log every planned set and see All exercises done"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
