@@ -20,6 +20,9 @@ For “continue”, read [082 — Autonomous personal coach](tasks/082-autonomou
 and resume its current child. It supersedes 051 as the plan; 081 retains its
 ordinary-use pilot checks. The harness handoff below remains separate.
 
+Next coaching slice: [094 — Reviewer that sorts notes and acts within limits](tasks/094-acting-reviewer.md)
+(owner decisions pending on Quick input and the undo path).
+
 Latest slice: [089 — Program rest wins, coach fact gate, scheduled check](tasks/089-coach-gate-and-timer.md)
 (ADR [016](decisions/016-scheduled-workout-check.md)). Check the running version before interpreting a result.
 
