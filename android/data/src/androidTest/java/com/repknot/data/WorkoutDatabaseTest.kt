@@ -122,6 +122,20 @@ class WorkoutDatabaseTest {
         assertEquals(listOf("s1"), dao.pending().map { it.id })
     }
 
+        @Test fun finishMarksForUploadInOneWrite() = runBlocking {
+        val dao = db.sessions()
+        db.logSet("s1", "set", 20.0)
+        assertEquals(1, dao.finishAndRequestUpload("s1", 1000L))
+        val row = dao.get("s1")!!
+        assertEquals("finished", row.status); assertTrue(row.uploadRequested); assertEquals(1000L, row.finishedAt)
+        assertEquals(listOf("s1"), dao.pending().map { it.id })
+        assertFalse(dao.discard("s1"))
+        // A repeat keeps the first finish time.
+        dao.finishAndRequestUpload("s1", 2000L)
+        assertEquals(1000L, dao.get("s1")!!.finishedAt)
+        assertEquals(0, dao.finishAndRequestUpload("missing", 1000L))
+    }
+
         @Test fun checkInsUploadOnSaveAndCanBeDeletedUntilUploaded() = runBlocking {
         val dao = db.checkIns()
         dao.add(CheckInRow("c1", "2026-11-02", waistCm = 91.0)); dao.add(CheckInRow("c2", "2026-11-02", weightKg = 75.0))

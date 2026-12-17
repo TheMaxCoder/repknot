@@ -202,6 +202,12 @@ interface SessionDao {
     @Query("UPDATE sessions SET status = 'in_progress', finishedAt = NULL, uploadRequested = 0 WHERE id = :id AND status = 'finished' AND number IS NULL AND baseRevision IS NULL")
     suspend fun resume(id: String): Int
     /** Every local edit bumps the local revision; an uploaded session becomes pending again. */
+    /**
+     * Finish means finish (task 095): one write marks the workout finished and for upload, so a
+     * process death cannot leave it finished but never uploaded. Conflicts stay untouched.
+     */
+    @Query("UPDATE sessions SET status = 'finished', finishedAt = COALESCE(finishedAt, :now), uploadRequested = 1 WHERE id = :id AND status NOT IN ('conflict', 'conflict_deleted')")
+    suspend fun finishAndRequestUpload(id: String, now: Long): Int
     /** Marks a finished workout for upload (the explicit Upload tap); returns whether it was marked. */
     @Query("UPDATE sessions SET uploadRequested = 1 WHERE id = :id AND status = 'finished'")
     suspend fun requestUpload(id: String): Int
