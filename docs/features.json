@@ -534,5 +534,19 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F037",
+    "area": "rest",
+    "description": "A rest reaching its target plays a short distinct chime with the vibrating alert",
+    "steps": [
+      "Log a set, wait for the rest target with the app in the background and sound on",
+      "Hear the rising three-note chime once with the vibration; music, if playing, only dips"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

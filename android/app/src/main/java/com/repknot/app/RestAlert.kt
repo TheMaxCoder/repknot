@@ -8,19 +8,22 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 
 /**
  * End-of-rest alert (task 027). One exact alarm at a time: each Log replaces it, leaving the
- * workout cancels it. High importance with vibration and no sound, so music keeps playing and
- * a mirrored smartwatch gets an alerting notification.
+ * workout cancels it. High importance with vibration and a short app chime (res/raw/rest_chime),
+ * played as a notification so music only dips briefly; silent mode mutes it.
  */
 object RestAlert {
     // Channel settings are fixed once created, and a deleted id comes back with its old
     // settings, so each change needs a new id. History: rest_timer (silent), rest_alert
-    // (vibration), rest_alert_sound (sound + vibration; owner asked to drop the sound again).
-    private const val CHANNEL = "rest_alert_quiet"
-    private val OLD_CHANNELS = listOf("rest_timer", "rest_alert", "rest_alert_sound")
+    // (vibration), rest_alert_sound (default sound; owner dropped it), rest_alert_quiet
+    // (vibration only), rest_alert_chime (owner asked for a distinct sound, 2026-12-17).
+    private const val CHANNEL = "rest_alert_chime"
+    private val OLD_CHANNELS = listOf("rest_timer", "rest_alert", "rest_alert_sound", "rest_alert_quiet")
     private const val EXTRA_TEXT = "text"
     private const val TAG = "rest_alert"
 
@@ -56,7 +59,9 @@ object RestAlert {
         manager.createNotificationChannel(NotificationChannel(CHANNEL,
             context.getString(R.string.rest_channel_name), NotificationManager.IMPORTANCE_HIGH).apply {
             description = context.getString(R.string.rest_channel_description)
-            setSound(null, null)
+            setSound(Uri.parse("android.resource://${context.packageName}/${R.raw.rest_chime}"),
+                AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
             enableVibration(true)
             vibrationPattern = longArrayOf(0, 300, 150, 300)
         })

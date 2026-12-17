@@ -122,6 +122,9 @@ Check-in reminder (task 039): an exact alarm posts a notification Mon/Wed/Fri at
 time unless a check-in dated today exists (a check-in saved today clears it); the tap opens
 Progress → Body with Add check-in. Rescheduled on firing, app start, boot, app update and
 clock changes. Rest alerts clear only their own (tagged) notifications.
+Rest alert sound (task 094 side request, 2026-12-17): the end-of-rest notification channel
+`rest_alert_chime` plays a short rising chime (`res/raw/rest_chime.ogg`, generated in-house)
+as a notification sound with the existing vibration, so music only dips; silent mode mutes it.
 
 Workout preview compares the prescription and previous performance in compact columns,
 with a fixed Start action above the navigation inset. Target suggestions are no longer
