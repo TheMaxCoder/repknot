@@ -41,4 +41,12 @@ if [ -n "$last" ]; then
 else
   echo "review-due: no weekly review yet; run scripts/weekly-review"
 fi
+
+# App ideas the Health reviewer parked from workout notes (task 094). Private: count only.
+inbox="${REPKNOT_HEALTH_DIR:-$(dirname "$PWD")/health}/inbox/app-ideas.jsonl"
+if [ -f "$inbox" ]; then
+  new="$(grep -c '"status": "new"' "$inbox" 2>/dev/null || true)"
+  [ "${new:-0}" -gt 0 ] && echo "review-due: $new new app idea(s) parked by the coach in Health inbox/app-ideas.jsonl;" \
+    "turn each into a task with public wording, then mark it taken there"
+fi
 exit 0

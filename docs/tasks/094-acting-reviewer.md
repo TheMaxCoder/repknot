@@ -1,6 +1,6 @@
 # 094 — Reviewer that sorts notes and acts within limits
 
-Status: ready · starting commit `3e78f90` · 2026-12-17
+Status: in progress · starting commit `3e78f90` · 2026-12-17
 
 Child of [082](082-autonomous-coach.md). Health owns the coaching rules and every
 personal conclusion; this file holds the plan and progress only.
@@ -30,9 +30,13 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
   be undoable. Flag under `Review:` when implemented.
 - As few OKs as possible: reversible actions happen first and are reported with undo;
   OKs stay only where 082 requires them (lasting program changes, strategic changes).
-- Quick input: see open decision below.
+- Confirmed 2026-12-17: notes are the single input, "Done for you" brief items with
+  `Coach: undo` notes are the undo path, and the defaults below apply.
+- New exercises get an appropriate name: the movement as the catalog already names it plus
+  the distinguishing equipment in parentheses, e.g. "Shoulder press (plate-loaded machine)";
+  the unit matches what was logged; existing exercises are never renamed.
 
-## Proposed defaults (lead's recommendation, not yet confirmed)
+## Agreed defaults
 
 - **Notes are the single input.** Quick input's saved questions and app ideas go nowhere
   today. Retire that saving and point the owner to the exercise note (with the existing
@@ -45,11 +49,6 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
 - **Undo channel:** a `Coach: undo …` note on the next workout, or the laptop coach chat.
   Every automatic action is logged with what is needed to reverse it.
 - **Approvals** for program changes stay in the laptop coach chat for now.
-
-## Open decisions
-
-1. Confirm retiring Quick input's question/idea saving (the rest action stays).
-2. Confirm "Done for you" items and `Coach: undo` notes as the undo path.
 
 ## Plan
 
@@ -72,6 +71,17 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
 Each Health step: unit tests plus a shadow review on the real history (outcomes only in
 this file). Step 3 also: synthetic account relabel and undo on the emulator.
 
+## Progress
+
+- Step 1 done: Health `d300cc6` sorts notes into training notes and `app_feedback`,
+  parks new ideas in Health `inbox/app-ideas.jsonl` (also when the brief is held);
+  `scripts/review-due` reports the count without quoting it. Shadow review on the real
+  history verified in one round; no upload with app feedback seen yet.
+- Before this task, the same evening (Health `1cc3bcf`, `48628b8`, `1272c98`): cheaper
+  model, per-call run log with tokens, carry list and a fixing editor so a review finishes
+  in one round (about three calls).
+- Side request: rest alert chime (channel `rest_alert_chime`, F037).
+
 ## Handoff
 
-Next action: get answers to the open decisions, then start step 1 in Health.
+Next action: step 2 (action log and undo) in Health, then step 3.
