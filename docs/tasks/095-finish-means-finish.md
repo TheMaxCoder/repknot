@@ -1,6 +1,6 @@
 # 095 — Finish means finish
 
-Status: in progress · starting commit `7066e74` · 2026-12-18
+Status: blocked · starting commit `7066e74` · 2026-12-18
 
 ## Outcome
 
@@ -76,22 +76,30 @@ If acceptance needs a DAO change, stop and report.
 
 ## Progress
 
-Inspected the finish and upload path. No implementation changes made. Existing unrelated
-working-tree changes were left untouched.
+Inspected the finish/upload path and the existing workout editor after the lead's atomic
+DAO change. No implementation changes made. Existing unrelated working-tree changes were
+left untouched. Blocked on the correction path in acceptance 2.
 
 ## Decisions and discoveries
 
 `SessionDao.finishAt` and `SessionDao.requestUpload` are separate database writes. A
 process death or error between them can leave a finished session without upload intent;
-existing retries do not pick it up. Atomically recording both requires a data-layer
-transaction or query, which is outside the task scope. This is sync/intent logic requiring
-careful review.
+existing retries do not pick it up. The lead resolved this with the atomic DAO write in
+`06211ed`. The finish/upload ordering and intent remain sync logic requiring careful review.
+
+Acceptance 2 says corrections go through ⋯ → Edit workout, unchanged, but the menu and
+editor are only available for in-progress sessions. The editor changes the exercise list;
+it has no set correction UI, and its structural DAO operations reject finished sessions.
+Hiding per-set actions would remove the existing finished-session set correction path.
 
 ## Worker verification results
 
 - `scripts/review-due`: reported four commits ahead of origin/main containing code not
   yet change-reviewed.
-- `scripts/check`: passed on the existing baseline, before implementation.
+- `scripts/check`: passed on the existing baseline, before implementation (rerun after
+  inspecting the updated task; build, lint and existing JVM tests passed).
+- Current session `scripts/review-due`: reported seven commits ahead of origin/main
+  containing code not yet change-reviewed.
 - New JVM tests: not written or run; implementation blocked before changes.
 - Device checks: not run; no app changes made. Lead verification remains pending.
 
@@ -104,4 +112,17 @@ finished workout stranded without upload intent after an interruption between wr
 
 Lead answer (2026-12-18): yes, atomic. The lead added and device-tested
 `finishAndRequestUpload` in `06211ed`; `android/data/**` stays out of the worker's scope.
-Next action: worker implements acceptance 1–6.
+
+New question: Acceptance 2 says post-finish corrections go through ⋯ → Edit workout
+unchanged, but that editor is inaccessible after finishing, cannot edit sets, and its DAO
+operations reject finished sessions. Should this task instead intentionally leave finished
+workouts without a correction path, or should a correction path be specified and its scope
+(including any data changes) authorized? Until answered, no implementation has been made.
+
+Also, existing finished sessions can have `uploadRequested = false`, and conflict sessions
+cannot be closed by the current `done()`; acceptance 4 says Done is always enabled once
+finished and `done()` can close it. Should these legacy unrequested and conflict states be
+closable with Done, and should legacy unrequested workouts be requested automatically?
+
+Next action: lead resolves these questions, then worker implements acceptance 1–6 with
+atomic `finishAndRequestUpload` and runs the specified checks.
