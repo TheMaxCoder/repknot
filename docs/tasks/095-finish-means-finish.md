@@ -23,15 +23,20 @@ network return (ADR 001) is unchanged.
    `requestUpload` separately.
 2. A finished, pushed or conflicted session shows no set input: no "Next set" heading,
    load/reps/RIR fields or Log set/Update set button, and no per-set Edit or Delete. Sets
-   still display. Exercise notes stay readable. Corrections go through ⋯ → Edit workout,
-   unchanged.
+   still display. Exercise notes stay readable. There is no in-app correction after
+   Finish (lead decision 2026-12-18: same as an uploaded workout today; the owner can
+   explain a slip in a note). Do not change the editor.
 3. Upload status moves to the top, directly under the title row: while pushing, the
    existing `UploadProgress` (steps and bar); when requested but not yet acknowledged,
    "Saved on phone · uploads when online" with a **Retry** text button; when pushed,
    "Uploaded". Conflict states keep their current text and Keep mine / Take theirs
    buttons, also at the top.
-4. The bottom of a finished screen shows only a full-width **Done**, always enabled once
-   finished (the upload is already requested, so `done()` can close it). Share, Copy,
+4. The bottom of a finished screen shows only a full-width **Done** when the upload is
+   requested or the session is pushed (`done()` rules unchanged). A legacy finished
+   session without an upload request (finished before this change) instead shows at the
+   top "Saved on this phone · not uploaded" with an **Upload** button (existing
+   `upload()`), and Done appears once it is requested. Conflict sessions keep their
+   current behavior: no Done until resolved. Share, Copy,
    Upload, Resume workout and Discard are gone from this screen. History's Copy workout
    stays.
 5. The exercise list toggle reads **Show remaining exercises** / **Hide remaining
