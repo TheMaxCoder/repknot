@@ -1,6 +1,6 @@
 # 095 — Finish means finish
 
-Status: ready · starting commit `7066e74` · 2026-12-18
+Status: blocked · starting commit `7066e74` · 2026-12-18
 
 ## Outcome
 
@@ -73,8 +73,31 @@ If acceptance needs a DAO change, stop and report.
 
 ## Progress
 
-Not started.
+Inspected the finish and upload path. No implementation changes made. Existing unrelated
+working-tree changes were left untouched.
+
+## Decisions and discoveries
+
+`SessionDao.finishAt` and `SessionDao.requestUpload` are separate database writes. A
+process death or error between them can leave a finished session without upload intent;
+existing retries do not pick it up. Atomically recording both requires a data-layer
+transaction or query, which is outside the task scope. This is sync/intent logic requiring
+careful review.
+
+## Worker verification results
+
+- `scripts/review-due`: reported four commits ahead of origin/main containing code not
+  yet change-reviewed.
+- `scripts/check`: passed on the existing baseline, before implementation.
+- New JVM tests: not written or run; implementation blocked before changes.
+- Device checks: not run; no app changes made. Lead verification remains pending.
 
 ## Handoff
 
-Next action: `scripts/delegate docs/tasks/095-finish-means-finish.md`.
+Question: Must finishing and marking upload requested be atomic against process death
+and write failures? If yes, please authorize a narrowly scoped `android/data/**` DAO
+change and its appropriate Room tests. If no, explicitly accept the possibility of a
+finished workout stranded without upload intent after an interruption between writes.
+
+Next action: resolve that question, then update the scope and verification as needed
+before implementing. No unfinished implementation changes.
