@@ -1,6 +1,6 @@
 # 095 — Finish means finish
 
-Status: blocked · starting commit `7066e74` · 2026-12-18
+Status: in progress · starting commit `7066e74` · 2026-12-18
 
 ## Outcome
 
@@ -81,9 +81,9 @@ If acceptance needs a DAO change, stop and report.
 
 ## Progress
 
-Inspected the finish/upload path and the existing workout editor after the lead's atomic
-DAO change. No implementation changes made. Existing unrelated working-tree changes were
-left untouched. Blocked on the correction path in acceptance 2.
+Implemented acceptance 1–6 in `418eebb`: atomic finish and push, locked completed
+logging, upload status and Done, remaining exercise filter, JVM tests and updated review
+flow. Worker verification passed. Lead review and full device verification remain.
 
 ## Decisions and discoveries
 
@@ -92,10 +92,13 @@ process death or error between them can leave a finished session without upload 
 existing retries do not pick it up. The lead resolved this with the atomic DAO write in
 `06211ed`. The finish/upload ordering and intent remain sync logic requiring careful review.
 
-Acceptance 2 says corrections go through ⋯ → Edit workout, unchanged, but the menu and
-editor are only available for in-progress sessions. The editor changes the exercise list;
-it has no set correction UI, and its structural DAO operations reject finished sessions.
-Hiding per-set actions would remove the existing finished-session set correction path.
+The lead clarified that finished sessions have no set correction path, legacy unrequested
+sessions retain an Upload action, and conflicts have no Done until resolved. Unplanned
+exercises remain until one set; a planned count of zero is already complete.
+
+Review: finish-to-upload ordering and retry behavior change sync logic. The JVM finish
+test covers the ordering helper and conditional push, not a real DAO/sync integration;
+lead should review the wiring and offline behavior.
 
 ## Worker verification results
 
@@ -105,29 +108,16 @@ Hiding per-set actions would remove the existing finished-session set correction
   inspecting the updated task; build, lint and existing JVM tests passed).
 - Current session `scripts/review-due`: reported seven commits ahead of origin/main
   containing code not yet change-reviewed.
-- New JVM tests: not written or run; implementation blocked before changes.
-- Device checks: not run; no app changes made. Lead verification remains pending.
+- `scripts/check`: passed after implementation, including both new `FinishMeansFinishTest` JVM tests.
+- `scripts/e2e e2e/workout-review.yaml`: passed on the synthetic emulator with a dirty
+  checkout, so not recorded as commit evidence. It uploads the synthetic workout.
+- GPU rendering: host Mesa confirmed. `scripts/init --stop`: stopped emulator.
+- `git diff --check`: passed. Full e2e and manual online/offline checks remain for lead.
 
 ## Handoff
 
-Question: Must finishing and marking upload requested be atomic against process death
-and write failures? If yes, please authorize a narrowly scoped `android/data/**` DAO
-change and its appropriate Room tests. If no, explicitly accept the possibility of a
-finished workout stranded without upload intent after an interruption between writes.
-
-Lead answer (2026-12-18): yes, atomic. The lead added and device-tested
-`finishAndRequestUpload` in `06211ed`; `android/data/**` stays out of the worker's scope.
-
-New question: Acceptance 2 says post-finish corrections go through ⋯ → Edit workout
-unchanged, but that editor is inaccessible after finishing, cannot edit sets, and its DAO
-operations reject finished sessions. Should this task instead intentionally leave finished
-workouts without a correction path, or should a correction path be specified and its scope
-(including any data changes) authorized? Until answered, no implementation has been made.
-
-Also, existing finished sessions can have `uploadRequested = false`, and conflict sessions
-cannot be closed by the current `done()`; acceptance 4 says Done is always enabled once
-finished and `done()` can close it. Should these legacy unrequested and conflict states be
-closable with Done, and should legacy unrequested workouts be requested automatically?
-
-Next action: lead resolves these questions, then worker implements acceptance 1–6 with
-atomic `finishAndRequestUpload` and runs the specified checks.
+No open specification questions. Next: lead reviews `418eebb`, especially finish/request
+ordering, in-progress protection and retry; runs the full e2e suite and manual online/offline
+finished-screen checks; updates feature evidence as specified above. The targeted flow ran
+before the commit, so rerun for commit evidence. Existing unrelated working-tree changes
+were left untouched. Architecture documentation is out of worker scope and needs lead update.
