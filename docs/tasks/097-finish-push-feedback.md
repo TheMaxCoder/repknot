@@ -1,6 +1,6 @@
 # 097 — Push after Finish: free Done and show real failures
 
-Status: in progress · starting commit: `a40de4f`
+Status: done · starting commit: `a40de4f`
 
 ## Outcome
 From the 2026-12-20 change review of 095 ([report](../reviews/push/2026-12-20-4d39aef.md), finding 3):
@@ -70,6 +70,7 @@ Sync wiring change: flag under Review. Owner check: none needed beyond the e2e f
   account (classification is unit-tested; the refused case was seen on Home with the demo rows).
 
 ## Handoff
-Done once the review fixes pass `scripts/check` and `scripts/e2e`. F043 and F044 stay false:
+Done: `5f01ded` and `96635c9` pass `scripts/check` and all 11 `scripts/e2e` flows (on 96635c9).
+`96635c9` is not yet covered by a change review; the next pre-push review covers it. F043 and F044 stay false:
 the reviewer wants a check of the view model wiring (F043) and any check at all (F044); the
 slow-connection red/green was by hand. A recorded check for those is follow-up work.
