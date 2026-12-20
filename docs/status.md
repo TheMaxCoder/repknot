@@ -14,12 +14,10 @@ Mention it in one line and ask whether to start; its defaults are already decide
   “continue”, resume its current child. For the next ordinary upload follow
   [082 Resume here](tasks/082-autonomous-coach.md#resume-here).
 - Current coaching slice: [094 — Reviewer that sorts notes and acts within limits](tasks/094-acting-reviewer.md)
-  (step 1 done; next: action log and undo).
+  (step 1 done; next: action log, undo deferred; question open).
 - Coaching pilot: [081 — Live continuity](tasks/081-live-continuity.md) keeps its ordinary-use pilot checks.
 - Harness: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–4 done;
   next: step 5, module-rule check).
-- Done, leaving at the next push: 097 — Push after Finish: free Done and show real failures
-  (F043/F044 still need a recorded check).
 - Paused by the owner: [027 — Workout timing](tasks/027-workout-timing.md) (the rest alert does not
   buzz the watch; the next probes are in its handoff).
 - Still to see on the owner's phone: an online upload after Finish on a real workout (task 095,

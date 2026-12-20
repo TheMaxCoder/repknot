@@ -97,4 +97,8 @@ this file). Step 3 also: synthetic account relabel and undo on the emulator.
 
 ## Handoff
 
-Next action: step 2 (action log and undo) in Health, then step 3.
+Owner 2026-12-20: build step 2's action log only; the `Coach: undo` path waits until it is needed.
+Open question for the owner: nothing writes to the log until step 3, so build the log together
+with step 3's first action (the rest change)? Without the undo path, reversing that action means
+asking the coach on the laptop. Coaching decision 3 still says "with an undo"; update it once answered.
+Next action: that answer, then the log (Health) with the rest change.
