@@ -138,4 +138,45 @@ class WorkoutTimingTest {
         assertEquals(120, restTargetS("x", null, mapOf(restOverrideKey("x", null) to 120)))
         assertEquals(180, restTargetS("x", null, mapOf(restOverrideKey("x", null) to 180)))
     }
+
+    @Test fun aTappedTargetHoldsOnEveryDayAndOnlyTheProgramOrABackTapEndsIt() {
+        // F045 end to end in pure rules: tap, keep through reloads, apply on other days, clear.
+        var saved = emptyMap<String, Int>()
+        // Unplanned today (planned at 3:00 on another day): one tap moves 2:00 to 3:00.
+        saved = restOverridesAfterTap("press", null, saved)
+        assertEquals(180, restTargetS("press", null, saved))
+        // The program reloads during the workout (sync): the choice is not retired.
+        val program = mapOf("press" to setOf<Int?>(180, 120))
+        assertEquals(emptySet<String>(), staleRestOverrides(saved, program))
+        // On days the plan includes it, with 2:00 or 3:00, the same target applies.
+        assertEquals(180, restTargetS("press", 120, saved))
+        assertEquals(180, restTargetS("press", 180, saved))
+        // Another exercise is untouched.
+        assertEquals(120, restTargetS("row", null, saved))
+
+        // Tapping back on the unplanned day keeps 2:00 as a choice: it still applies on the 3:00 day.
+        saved = restOverridesAfterTap("press", null, saved)
+        assertEquals(mapOf(restOverrideKey("press", null) to 120), saved)
+        assertEquals(120, restTargetS("press", 180, saved))
+
+        // On a planned 3:00 day, a tap from 2:00 lands on the plan: the choice is cleared.
+        assertEquals(emptyMap<String, Int>(), restOverridesAfterTap("press", 180, saved))
+        // On a planned 2:00 day, a tap to 3:00 replaces it; only one target per exercise is kept.
+        saved = restOverridesAfterTap("press", 120, saved)
+        assertEquals(mapOf(restOverrideKey("press", 120) to 180), saved)
+        assertEquals(180, restTargetS("press", null, saved))
+        // Tapping back to the day's program rest clears it, so each day follows the plan again.
+        saved = restOverridesAfterTap("press", 120, saved)
+        assertEquals(emptyMap<String, Int>(), saved)
+        assertEquals(180, restTargetS("press", 180, saved))
+    }
+
+    @Test fun onlyAProgramChangeToTheReplacedRestRetiresATarget() {
+        val saved = mapOf(restOverrideKey("press", 180) to 120, restOverrideKey("row", null) to 180, restOverrideKey("curl", 90) to 120)
+        val program = mapOf("press" to setOf<Int?>(150), "row" to setOf<Int?>(60), "curl" to setOf<Int?>(90))
+        // press@180 replaced a rest the program no longer uses; row's was chosen unplanned; curl's still matches.
+        assertEquals(setOf(restOverrideKey("press", 180)), staleRestOverrides(saved, program))
+        // An exercise the program dropped entirely keeps its target (no rows to compare with).
+        assertEquals(emptySet<String>(), staleRestOverrides(saved, emptyMap()))
+    }
 }

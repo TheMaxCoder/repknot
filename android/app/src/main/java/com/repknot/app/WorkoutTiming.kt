@@ -29,6 +29,32 @@ fun restTargetS(exerciseId: String, programRestS: Int?, overrides: Map<String, I
 
 fun toggledRestTarget(current: Int): Int = if (current <= 120) 180 else 120
 
+/**
+ * The saved targets after a tap on an exercise's rest target (task 099). Tapping back to the
+ * day's program rest clears the exercise's saved target, so the plan applies on every day
+ * again; without a plan, 2:00 is only the app default, so a tap to it is kept as a choice.
+ * Otherwise the new target replaces any other saved for that exercise.
+ */
+internal fun restOverridesAfterTap(exerciseId: String, programRestS: Int?, overrides: Map<String, Int>): Map<String, Int> {
+    val next = toggledRestTarget(restTargetS(exerciseId, programRestS, overrides))
+    val saved = overrides.keys.filter { '@' in it && it.substringBeforeLast('@') == exerciseId }
+    return if (programRestS != null && next == programRestS) overrides - saved.toSet()
+    else overrides - saved.toSet() + (restOverrideKey(exerciseId, programRestS) to next)
+}
+
+/**
+ * Saved targets the program no longer supports: one saved against a program rest that the
+ * exercise's rows in the active program no longer use. A target saved where the exercise was
+ * unplanned replaced no program rest, so no program change retires it (task 099).
+ */
+internal fun staleRestOverrides(overrides: Map<String, Int>, targets: Map<String, Set<Int?>>): Set<String> =
+    overrides.keys.filter { key ->
+        '@' in key && run {
+            val id = key.substringBeforeLast('@')
+            key != restOverrideKey(id, null) && targets[id]?.none { restOverrideKey(id, it) == key } == true
+        }
+    }.toSet()
+
 data class RestState(val sessionExerciseId: String, val elapsedS: Long)
 
 internal fun newestTimedSet(sets: List<SetRow>): SetRow? = sets.fold(null as SetRow?) { newest, set ->

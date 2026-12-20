@@ -55,36 +55,27 @@ class AppSettings(context: Context) {
         prefs.edit().putString(KEY_CURRENT_REST, identity).apply()
     }
 
-    fun setRestOverride(exerciseId: String, programRestS: Int?, seconds: Int) {
-        val key = restOverrideKey(exerciseId, programRestS)
-        val replaced = overrides.value.keys.filter { it.substringBeforeLast('@') == exerciseId && it != key }
-        val edit = prefs.edit().putInt(KEY_REST_PREFIX + key, seconds)
-        replaced.forEach { edit.remove(KEY_REST_PREFIX + it) }
-        check(edit.commit())
-        overrides.value = overrides.value - replaced.toSet() + (key to seconds)
-    }
+    /** A tap on the rest target: set, replace or clear the exercise's saved target. */
+    fun tapRestTarget(exerciseId: String, programRestS: Int?) = saveRestOverrides(restOverridesAfterTap(exerciseId, programRestS, overrides.value))
 
-    /** Back to the plan: the exercise follows the program rest on every day again (task 099). */
-    fun clearRestOverride(exerciseId: String) {
-        val saved = overrides.value.keys.filter { '@' in it && it.substringBeforeLast('@') == exerciseId }
-        if (saved.isEmpty()) return
-        val edit = prefs.edit()
-        saved.forEach { edit.remove(KEY_REST_PREFIX + it) }
-        check(edit.commit())
-        overrides.value = overrides.value - saved.toSet()
+    fun setRestOverride(exerciseId: String, programRestS: Int?, seconds: Int) {
+        val replaced = overrides.value.keys.filter { '@' in it && it.substringBeforeLast('@') == exerciseId }
+        saveRestOverrides(overrides.value - replaced.toSet() + (restOverrideKey(exerciseId, programRestS) to seconds))
     }
 
     internal fun retireChangedTargets(targets: Map<String, Set<Int?>>) {
-        // An exercise can appear with different rest times in the same program. A target
-        // saved where the exercise was unplanned replaced no program rest, so no program
-        // change can retire it (task 099); only another tap replaces it.
-        val stale = overrides.value.keys.filter { key ->
-            val id = key.substringBeforeLast('@')
-            key != restOverrideKey(id, null) && targets[id]?.none { restOverrideKey(id, it) == key } == true
-        }.toSet()
-        if (stale.isEmpty()) return
-        prefs.edit().apply { stale.forEach { remove(KEY_REST_PREFIX + it) } }.apply()
-        overrides.value = overrides.value - stale
+        val stale = staleRestOverrides(overrides.value, targets)
+        if (stale.isNotEmpty()) saveRestOverrides(overrides.value - stale)
+    }
+
+    private fun saveRestOverrides(next: Map<String, Int>) {
+        val before = overrides.value
+        if (next == before) return
+        val edit = prefs.edit()
+        (before.keys - next.keys).forEach { edit.remove(KEY_REST_PREFIX + it) }
+        next.forEach { (key, seconds) -> if (before[key] != seconds) edit.putInt(KEY_REST_PREFIX + key, seconds) }
+        check(edit.commit())
+        overrides.value = next
     }
 
     fun setWaistGoalCm(value: Double) {
