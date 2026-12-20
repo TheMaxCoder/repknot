@@ -7,7 +7,8 @@
 #        scripts/init --stop       shut the emulator down when checks are done
 #
 # Only ever talks to the emulator serial, never to a phone that may also be attached.
-# Local config (paths stay out of this public repo), from the environment or .env:
+# Local config (paths stay out of this public repo), from the environment, the checkout's .env,
+# then the machine file ~/.config/repknot/local.env (so a clone or worktree finds the same emulator):
 #   REPKNOT_AVD               AVD name (default Repknot_API36)
 #   REPKNOT_AVD_HOME          AVD directory (default: ANDROID_AVD_HOME, else ~/.android/avd)
 #   REPKNOT_EMULATOR_SERIAL   adb serial (default emulator-5554)
@@ -19,14 +20,16 @@ BOOT_TIMEOUT=240
 
 fail() { echo "FAILED: $1" >&2; [ -n "${2:-}" ] && echo "  FIX: $2" >&2; exit 1; }
 
-# Read only the keys this script needs from .env; credentials there are never loaded.
-if [ -f "$root/.env" ]; then
+# Read only the keys this script needs; credentials in .env are never loaded.
+machine_env="${XDG_CONFIG_HOME:-$HOME/.config}/repknot/local.env"
+for file in "$root/.env" "$machine_env"; do
+  [ -f "$file" ] || continue
   while IFS= read -r line || [ -n "$line" ]; do
     if [[ $line =~ ^(REPKNOT_AVD|REPKNOT_AVD_HOME|REPKNOT_EMULATOR_SERIAL)=(.*)$ ]]; then
       [ -n "${!BASH_REMATCH[1]:-}" ] || export "${BASH_REMATCH[1]}=${BASH_REMATCH[2]%$'\r'}"
     fi
-  done < "$root/.env"
-fi
+  done < "$file"
+done
 AVD="${REPKNOT_AVD:-Repknot_API36}"
 SERIAL="${REPKNOT_EMULATOR_SERIAL:-emulator-5554}"
 export ANDROID_AVD_HOME="${REPKNOT_AVD_HOME:-${ANDROID_AVD_HOME:-$HOME/.android/avd}}"
@@ -65,7 +68,7 @@ else
   if ! pgrep -f -- "-avd $AVD( |$)" >/dev/null; then
     [ -x "$emulator" ] || fail "emulator binary not found in the SDK" "install the SDK 'emulator' package"
     [ -e "$ANDROID_AVD_HOME/$AVD.ini" ] || fail "AVD '$AVD' not found in ANDROID_AVD_HOME" \
-      "set REPKNOT_AVD / REPKNOT_AVD_HOME in .env (see the header of scripts/init)"
+      "set REPKNOT_AVD / REPKNOT_AVD_HOME in .env or $machine_env. Never create an emulator: ask the owner"
     log="${XDG_RUNTIME_DIR:-/tmp}/repknot-emulator.log"
     port="${SERIAL#emulator-}"
     echo "Booting $AVD (log: $log)"

@@ -37,9 +37,10 @@ have="$(maestro --version 2>/dev/null | tail -1)"
 command -v jq >/dev/null || fail "jq not installed" "install jq"
 
 serial="${REPKNOT_EMULATOR_SERIAL:-}"
-if [ -z "$serial" ] && [ -f "$root/.env" ]; then
-  serial="$(sed -n 's/^REPKNOT_EMULATOR_SERIAL=//p' "$root/.env" | tail -1 | tr -d '\r')"
-fi
+for file in "$root/.env" "${XDG_CONFIG_HOME:-$HOME/.config}/repknot/local.env"; do
+  [ -z "$serial" ] && [ -f "$file" ] || continue
+  serial="$(sed -n 's/^REPKNOT_EMULATOR_SERIAL=//p' "$file" | tail -1 | tr -d '\r')"
+done
 serial="${serial:-emulator-5554}"
 
 cd "$root"

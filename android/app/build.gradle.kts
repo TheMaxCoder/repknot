@@ -4,10 +4,14 @@ plugins {
 }
 
 // Only the project URL and publishable key reach the app. They come from the repo's untracked
-// .env; never put DB URLs, passwords, or secret keys into BuildConfig.
-val dotenv: Map<String, String> = rootProject.file("../.env").takeIf { it.exists() }?.readLines()
+// .env, else the machine file ~/.config/repknot/local.env (so a clone or worktree builds the same
+// dev app); never put DB URLs, passwords, or secret keys into BuildConfig.
+fun envFile(file: File): Map<String, String> = file.takeIf { it.exists() }?.readLines()
     ?.mapNotNull { line -> Regex("^([A-Za-z0-9_]+)=(.*)$").find(line)?.destructured?.let { (k, v) -> k to v.trim() } }
     ?.toMap().orEmpty()
+val machineEnv = File(System.getenv("XDG_CONFIG_HOME") ?: "${System.getProperty("user.home")}/.config", "repknot/local.env")
+val dotenv: Map<String, String> = envFile(machineEnv).filterKeys { it == "SUPABASE_URL" || it == "SUPABASE_PUBLISHABLE_KEY" } +
+    envFile(rootProject.file("../.env"))
 android {
     namespace = "com.repknot.app"
     compileSdk = 36

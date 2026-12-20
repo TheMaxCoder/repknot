@@ -12,6 +12,15 @@ Native Kotlin/Compose workout logger. Read `Repknot-PRD.md` for product scope,
   actual files and Git status/diff when available. Notes can be stale; reconcile
   them with evidence. Do not overwrite unrelated or unfinished work.
 - A new request may interrupt a task: preserve its handoff instead of erasing it.
+- Start from the latest commit on local `main` (unpushed commits included) unless the task
+  file names another base and why; record it as the task's starting commit. Never build on
+  uncommitted changes.
+- In your own clone or worktree: use the shared test emulator; the scripts and build read
+  machine settings from `~/.config/repknot/local.env` when the copy has no `.env`. Never create
+  an emulator or your own backend settings; if a tool can't find them, stop and ask. Hand back
+  commits on a named branch ending with what still needs a live check; leave `docs/features.json`
+  to the lead. Delete copies, emulators and caches you made outside the repo, or list each
+  with its path and size.
 - Use one implementation task at a time per working tree. Separate worktrees do not
   isolate shared files: never link a worker's `.env`, local settings or writable test
   data to the shared checkout. Check for links before delegation. Omit `.env` for

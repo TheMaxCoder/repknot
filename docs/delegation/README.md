@@ -30,6 +30,8 @@ Keep it with the lead:
    rule is assigned to exactly one verifier (worker JVM test or lead device check).
    "Out of scope" means do not modify; list paths that must not even be read separately.
    The worker never edits `docs/features.json`; new entries are the lead's (ADR 009).
+   Each acceptance item names evidence that fails on the old code; a check that already
+   passes before the change proves nothing about it.
    Text/format functions: cover every input combination or give an explicit catch-all.
 2. `scripts/delegate docs/tasks/NNN-*.md` (run one task per worktree if parallel).
    Progress streams one line per tool call/message to `.delegate-logs/latest.progress`;
