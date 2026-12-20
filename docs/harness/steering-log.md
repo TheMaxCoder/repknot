@@ -5,6 +5,13 @@ shows, add a guide (instructions, scaffolding) or a sensor (a check), as code wh
 then confirm it fires. Three lines per entry; newest first. Worker-specific misses stay in
 `docs/delegation/README.md` (miss log).
 
+- 2026-11-30 · features · Gap: "works" lived in prose and the author judged its own work.
+  Added: `docs/features.json` + `scripts/features validate` in `scripts/check` (sensor: append-only,
+  passing entries need a reviewer's flip-true); change-review gives the verdicts (ADR 009).
+  Fires: validate rejects a hand-flipped `passes` and edited/removed entries (tested); a fresh
+  agent (pi, no chat history) answered that only the reviewer flips and workers never edit the
+  file. It also found the status page naming a finished step: a drift rule for step 4.
+
 - 2026-11-30 · e2e · Gap: nothing drove the real app; UI changes were checked by hand, and
   "checked on the emulator" in a commit could not be re-run by a reviewer.
   Added: Maestro flows in `e2e/` and `scripts/e2e` (sensor: per-flow pass/fail tied to a commit).
@@ -14,4 +21,5 @@ then confirm it fires. Three lines per entry; newest first. Worker-specific miss
   by hand and sometimes left the software-rendered emulator running.
   Added: `scripts/init` (guide: boot/reuse, install, launch, READY or FAILED with a FIX line;
   `--stop`) and AGENTS.md "Device checks" (when to boot).
-  Fires: pending — confirm a fresh session uses `scripts/init` unprompted for a UI check.
+  Fires: partly — a fresh agent asked how to verify a Compose change answered `scripts/e2e`
+  (boots via `scripts/init`) and `--stop` afterwards; not yet seen in a real unprompted task.

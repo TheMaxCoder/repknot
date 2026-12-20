@@ -16,6 +16,9 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
 - Map, don't rename: `docs/tasks/` stays the execution plans, `docs/decisions/` the ADRs.
 - No CI and no new blocking hooks (AGENTS.md); new checks go into `scripts/check` or print hints.
 - Out of scope: app behavior changes.
+- Every step ends with: AGENTS.md updated (command + when to use it), this checklist and the
+  handoff's next action, the `docs/status.md` line, a steering-log entry, and a fresh-agent
+  check (an agent with no chat history, read-only, answers from the repo how to use the step).
 
 ## Plan / progress
 1. [x] `scripts/init` — boot or reuse the test emulator, install, launch, confirm alive; `--stop`.
@@ -67,5 +70,7 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
   discarded by the start flow and the flow passed; unknown option / missing flow → FAILED + FIX.
 
 ## Handoff
-Next action: step 3 (`docs/features.json` + ADR 009, reviewer-only flips). Confirm step 1's steering entry fires: a fresh session uses
+Next action: step 4 (`scripts/check-docs` in `scripts/check`; then slim `docs/status.md`). Its first
+rule should catch what the step-3 fresh-agent check found by hand: the status page and this handoff
+naming a step the checklist already marks done. Confirm step 1's steering entry fires: a fresh session uses
 `scripts/init` unprompted for a UI check.

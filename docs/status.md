@@ -48,8 +48,8 @@ Latest slice: [089 — Program rest wins, coach fact gate, scheduled check](task
 
 ## Separate harness work
 
-Harness work: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–2 done:
-`scripts/init`, Maestro flows via `scripts/e2e`; next: `docs/features.json`).
+Harness work: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–3 done:
+`scripts/init`, Maestro flows, `docs/features.json` with reviewer-only flags; next: `scripts/check-docs`).
 
 Done locally: [048 — Remember check-in deletion](tasks/048-check-in-delete-intent.md) in 091.
 
