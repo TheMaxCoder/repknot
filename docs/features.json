@@ -660,9 +660,9 @@
       "On a day the plan includes it, the same tapped target applies"
     ],
     "check": "test:app:com.repknot.app.WorkoutTimingTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "c0b80dd78661984af9caf36144d150fb784c68c1",
+    "verified_by": "docs/reviews/push/2026-12-20-c0b80dd.md",
     "owner_check": "pending"
   },
   {
