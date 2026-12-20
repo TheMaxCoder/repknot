@@ -211,8 +211,9 @@ class WorkoutViewModel(
         val base = restTargetS(exerciseId, programRestS, restOverrides.value)
         val next = toggledRestTarget(base)
         // Tapping back to the day's plan clears the saved target rather than pinning that
-        // value on days the program plans differently (task 099 change review).
-        if (next == (programRestS ?: 120)) settings.clearRestOverride(exerciseId)
+        // value on days the program plans differently (task 099 change review). Without a
+        // plan, 2:00 is only the app default, so a tap to it is kept as a choice.
+        if (programRestS != null && next == programRestS) settings.clearRestOverride(exerciseId)
         else settings.setRestOverride(exerciseId, programRestS, next)
         restStore.refresh(state.value, restOverrides.value)
         currentRest.value.key?.takeIf { it.exerciseId == exerciseId }?.let(::recordTimer)
