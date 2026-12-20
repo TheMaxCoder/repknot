@@ -57,7 +57,7 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
 1. **Sort notes and park ideas** (Health only, no app change). Writer output gains a
    `notes` classification; code validates it and appends app feedback to a private
    inbox in Health. `scripts/review-due` reports new inbox entries without quoting them.
-2. **Action log and undo** (Health). Every automatic action records its reverse; a
+2. **Action log** (Health; undo note deferred by the owner 2026-12-20). Every automatic action records its reverse; a
    `Coach: undo` note or the laptop chat reverses it.
 3. **Exercise swap and rest changes** (Health + `scripts/repknot`). A rest-time change
    request is published as a new program version with only that rest changed, reported
@@ -90,6 +90,15 @@ this file). Step 3 also: synthetic account relabel and undo on the emulator.
 - Owner decision 2026-12-20: rest-time change requests are small reversible actions, applied
   automatically with undo once step 2 ships ([coaching decisions](../decisions/coaching.md) 3);
   step 3 gains "apply a rest change as a new program version".
+- Step 2 (log only) and step 3's rest change done (2026-12-20, Health `62bbce3`): route `rest`
+  with `{exercise, seconds}`, checked in code (known slug, 30-300 s in 15 s steps, one per
+  exercise); after the brief is verified, `automation/actions.py` publishes a version with only
+  that rest changed (verified in code), logs it with the previous values in
+  `actions/log.jsonl`, and commits both. Idempotent per action id; skips when the program file
+  is not the live version; restores the file if publishing fails. Owner decisions: the undo
+  note waits until needed; reversing is the laptop coach working from the log. Verified: Health
+  unit tests (52) pass; the program file and the live export are in step. Not verified: a real
+  upload with a rest note (the next one will show it; check the log and the new version).
 - Before this task, the same evening (Health `1cc3bcf`, `48628b8`, `1272c98`): cheaper
   model, per-call run log with tokens, carry list and a fixing editor so a review finishes
   in one round (about three calls).
@@ -97,8 +106,5 @@ this file). Step 3 also: synthetic account relabel and undo on the emulator.
 
 ## Handoff
 
-Owner 2026-12-20: build step 2's action log only; the `Coach: undo` path waits until it is needed.
-Open question for the owner: nothing writes to the log until step 3, so build the log together
-with step 3's first action (the rest change)? Without the undo path, reversing that action means
-asking the coach on the laptop. Coaching decision 3 still says "with an undo"; update it once answered.
-Next action: that answer, then the log (Health) with the rest change.
+Next action: step 3's exercise swap (catalog insert and relabel with undo data in the log);
+step 4 change limits. The `Coach: undo` note path waits until the owner needs it.

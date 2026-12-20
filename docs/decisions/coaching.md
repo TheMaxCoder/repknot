@@ -75,14 +75,16 @@ automatic coaching began (2026-12-12): a wrong program costs real training weeks
 **Consequences.** Renaming a workout key breaks the rotation link for that workout. A
 temporary alternate workout choice resets on republish.
 
-**Planned (task 094, owner decision 2026-12-17):** small reversible actions, such as filing a
-swapped exercise under a new catalog exercise and moving that session's sets to it, happen
-automatically, reported in the brief with an undo. Owner decision 2026-12-20: a change request
-in a workout note for an exercise's rest time counts as such a small reversible action (a new
-program version with only that rest changed); until the action log and undo ship it is
-proposed in the brief and waits for a yes. Record the rule here when it ships.
+**Exception (task 094, owner decisions 2026-12-17 and 2026-12-20):** small reversible actions
+happen automatically and are reported in the brief. In force: a workout note asking for an
+exercise's rest time is applied by the review worker as a new program version with only that
+rest changed (on every day the exercise appears), after the brief is verified, and logged with
+the previous values in Health's action log. Undo is the laptop coach reversing from that log;
+a `Coach: undo` note waits until it is needed (owner, 2026-12-20). Planned next: filing a
+swapped exercise under a new catalog exercise and moving that session's sets to it.
 
-**Revisit when** task 094's automatic actions ship, or approvals become the bottleneck.
+**Revisit when** an automatic action is wrong in a way the log cannot reverse, the owner asks
+for an in-app undo, or approvals become the bottleneck.
 
 ## 4. Reviews run on a schedule, not a live connection (ADR 014, 016)
 
