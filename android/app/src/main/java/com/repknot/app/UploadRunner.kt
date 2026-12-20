@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Runs one upload at a time in [scope], outside the workout's action lock, so Done never waits
@@ -22,12 +23,19 @@ internal class UploadRunner(
     val running: StateFlow<Boolean> = mutableRunning.asStateFlow()
     private val mutableFailure = MutableStateFlow<UploadFailure?>(null)
     val failure: StateFlow<UploadFailure?> = mutableFailure.asStateFlow()
+    private val again = AtomicBoolean(false)
 
-    /** Starts an upload unless one is running, and returns at once; [onFailure] runs if it fails. */
+    /**
+     * Starts an upload and returns at once; [onFailure] runs if it fails. While one runs, a start
+     * asks it to run once more, since it may have read the pending workouts already.
+     */
     fun start(onFailure: (UploadFailure) -> Unit = {}) {
-        if (!mutableRunning.compareAndSet(false, true)) return
+        if (!mutableRunning.compareAndSet(false, true)) { again.set(true); return }
         scope.launch {
-            try { push(); mutableFailure.value = null }
+            try {
+                do { again.set(false); push() } while (again.get())
+                mutableFailure.value = null
+            }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) { log(e); uploadFailure(e).let { mutableFailure.value = it; onFailure(it) } }
             finally { mutableRunning.value = false }

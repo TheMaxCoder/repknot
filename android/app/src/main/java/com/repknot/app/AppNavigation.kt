@@ -129,7 +129,7 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                             }
                             CoachNotesCard(coachNotesState, coachExerciseIds, openCoachNotes)
                             LocalWorkoutReviewButton()
-                            AttentionRows(progressState, pendingUploads, { openUploads(pendingUploads, workout) { nav = nav.push("settings") } },
+                            AttentionRows(progressState, pendingUploads, workout::retryUploads,
                                 { nav = nav.select(RootTab.PROGRESS) }, openCheckIn)
                         }
                     } else holder.SaveableStateProvider("workout") {

@@ -46,7 +46,11 @@ Sync wiring change: flag under Review. Owner check: none needed beyond the e2e f
   "Not uploaded · <reason>" in the error colour. A tapped Retry that fails offline still shows
   the banner. Home: an attention row "N workout(s) waiting to upload" / "… not uploaded ·
   <reason>" / "Uploading N workout(s)…", counting finished, requested, unpushed workouts other
-  than the one open; tap retries, or opens Settings for a sign-in problem.
+  than the one open; tap retries.
+- Change review 5f01ded (Sonnet): 408/429/5xx now count as offline (calm line), checked before
+  the sign-in class so an auth-server 5xx is not "check sign-in"; Home's row always retries
+  (it used to open Settings for a sign-in failure and never cleared); a start while an upload
+  runs makes it run once more, so a workout finished meanwhile is not skipped.
 - Discovery: the test emulator held 3 finished workouts from a locally seeded "demo" program
   (non-uuid ids, 2026-12-17), queued by 095's migration; the server refused them on every
   sync, silently before this task. With 097 Home showed "3 workouts not uploaded · the server
@@ -66,4 +70,6 @@ Sync wiring change: flag under Review. Owner check: none needed beyond the e2e f
   account (classification is unit-tested; the refused case was seen on Home with the demo rows).
 
 ## Handoff
-Code, tests, docs and F043/F044 entries done; next: commit, `scripts/e2e`, change review.
+Done once the review fixes pass `scripts/check` and `scripts/e2e`. F043 and F044 stay false:
+the reviewer wants a check of the view model wiring (F043) and any check at all (F044); the
+slow-connection red/green was by hand. A recorded check for those is follow-up work.

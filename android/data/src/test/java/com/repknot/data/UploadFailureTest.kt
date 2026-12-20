@@ -13,6 +13,10 @@ class UploadFailureTest {
         assertEquals(UploadFailure.OFFLINE, uploadFailure(UnknownHostException("no host")))
         assertEquals(UploadFailure.OFFLINE, uploadFailure(SocketTimeoutException("slow")))
         assertEquals(UploadFailure.OFFLINE, uploadFailure(RuntimeException("wrapped", IOException("reset"))))
+        // Temporary server trouble keeps the calm line too (change review 5f01ded, finding 1).
+        assertEquals(UploadFailure.OFFLINE, restFailure(408))
+        assertEquals(UploadFailure.OFFLINE, restFailure(429))
+        assertEquals(UploadFailure.OFFLINE, restFailure(503))
     }
 
     @Test fun signInProblemsAreAccountFailures() {
@@ -24,7 +28,7 @@ class UploadFailureTest {
 
     @Test fun serverRefusalsAndTheRestSayWhy() {
         assertEquals(UploadFailure.REJECTED, restFailure(400))
-        assertEquals(UploadFailure.REJECTED, restFailure(500))
+        assertEquals(UploadFailure.REJECTED, restFailure(422))
         assertEquals(UploadFailure.OTHER, uploadFailure(IllegalStateException("Unexpected push status: odd")))
     }
 }

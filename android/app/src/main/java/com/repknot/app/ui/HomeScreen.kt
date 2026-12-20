@@ -29,7 +29,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun AttentionRows(progress: ProgressUiState, uploads: PendingUploads, openUploads: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit) {
     if (uploads.count > 0) {
-        // Stays until every finished workout has uploaded (task 097); tapping retries or opens sign-in.
+        // Stays until every finished workout has uploaded (task 097); tapping retries the upload.
         val reason = uploads.failure?.let { uploadFailureReason(it) }
         val title = when {
             uploads.running -> pluralStringResource(R.plurals.home_uploads_running, uploads.count, uploads.count)

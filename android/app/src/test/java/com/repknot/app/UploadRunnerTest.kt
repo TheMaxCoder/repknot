@@ -27,9 +27,10 @@ class UploadRunnerTest {
         assertTrue("Done took the lock while the upload still ran", done && uploads.running.value)
         uploads.start()
         yield()
-        assertEquals("a second start while one runs is ignored", 1, pushes)
+        assertEquals("a second start does not run in parallel", 1, pushes)
         server.complete(Unit)
         while (uploads.running.value) yield()
+        assertEquals("but runs once more afterwards, for a workout finished meanwhile", 2, pushes)
         assertNull(uploads.failure.value)
     }
 

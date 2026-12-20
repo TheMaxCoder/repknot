@@ -571,9 +571,9 @@
       "Finish a workout and confirm no set fields, Log set, set Edit or Delete, Share, Copy, Resume or Discard remain"
     ],
     "check": "e2e/workout-review.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "5f01ded53c6bd811cd3ffa6899b0bc6bf31b1fb5",
+    "verified_by": "docs/reviews/push/2026-12-20-5f01ded.md",
     "owner_check": "pending"
   },
   {

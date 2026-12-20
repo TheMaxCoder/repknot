@@ -129,7 +129,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
                 WorkoutUiState.Loading -> CircularProgressIndicator()
                 WorkoutUiState.NoProgram -> Text(stringResource(R.string.no_program))
                 is WorkoutUiState.Today -> HomeScreen(current, progress, coachNotes, openCoachNotes,
-                    uploads = uploads, openUploads = { openUploads(uploads, vm, openSettings) },
+                    uploads = uploads, openUploads = vm::retryUploads,
                     onPreview = vm::preview, onStart = vm::start, openProgress = openProgress, openCheckIn = openCheckIn)
                 is WorkoutUiState.Session -> SessionScreen(current, vm, coachNotes, { editing = true }) { now }
                 is WorkoutUiState.Preview -> PreviewScreen(current, vm, coachNotes) { editing = true }
@@ -675,10 +675,6 @@ private fun ButtonPair(first: (@Composable (Modifier) -> Unit)?, second: (@Compo
         second?.invoke(Modifier.weight(1f))
     }
 }
-
-/** Home's upload row: a sign-in problem opens Settings, anything else retries the upload. */
-fun openUploads(uploads: PendingUploads, vm: WorkoutViewModel, openSettings: () -> Unit) =
-    if (uploads.failure == UploadFailure.ACCOUNT) openSettings() else vm.retryUploads()
 
 /** A few words on why an upload failed; null when offline, which later syncs retry on their own. */
 @Composable

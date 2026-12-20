@@ -134,10 +134,11 @@ upload requested) and then starts the push outside the workout's action lock, so
 waits for the network (task 097); offline, the existing retries push it later. A finished
 workout is read-only (no set input, set edits or note edits) and has no in-app correction.
 Upload state sits under the title; the bottom offers only Done. A failed upload is
-classified by `uploadFailure` (data): offline keeps "uploads when online"; a sign-in
+classified by `uploadFailure` (data): offline, timeouts and temporary server errors (408,
+429, 5xx) keep "uploads when online"; a sign-in
 problem, a server refusal or another error says "Not uploaded" and why. Home keeps a row
 for finished workouts still waiting to upload (with that reason) until they upload; tapping
-it retries, or opens Settings for a sign-in problem. Legacy finished workouts
+it retries. A start while an upload runs makes that upload run once more when it ends. Legacy finished workouts
 without an upload request keep an Upload button. Show remaining exercises lists exercises
 with fewer logged sets than planned (unplanned ones until their first set).
 
