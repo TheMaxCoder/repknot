@@ -51,4 +51,5 @@ Red: `./gradlew :app:testDebugUnitTest --tests com.repknot.app.WorkoutTimingTest
 `scripts/e2e` passed all 11 flows on `f13f5eb` (the emulator had lost the test2 sign-in after the
 connected test run; signed back in first). Installed on the owner's phone
 (2026-12-20, `68d7438`). Next action: `scripts/change-review` with the unpushed batch.
-Owner check pending: a tapped target holds for the rest of the workout and on another day.
+F045 stays false: its recorded check (`WorkoutTimingTest`) covers only the lookup; a
+unit-level check of the tap, keep and clear decisions would prove it. Owner check pending: a tapped target holds for the rest of the workout and on another day.
