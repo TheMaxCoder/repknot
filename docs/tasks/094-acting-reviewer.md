@@ -34,7 +34,8 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
   `Coach: undo` notes are the undo path, and the defaults below apply.
 - New exercises get an appropriate name: the movement as the catalog already names it plus
   the equipment actually used, as the owner calls it, in parentheses, e.g. "Shoulder press
-  (calf raise machine)" for a press done on another machine (owner, 2026-12-18); the unit
+  (cable machine)" for a press done on a machine it is not usually done on (owner rule,
+  2026-12-18; the example is invented); the unit
   matches what was logged; existing exercises are never renamed.
 
 ## Agreed defaults
