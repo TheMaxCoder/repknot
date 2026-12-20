@@ -25,6 +25,7 @@ Evidence: the newest clean run of the entry's check whose commit has no android/
 changes up to HEAD (.check-results/*.jsonl, written by scripts/check and scripts/e2e).
 Device checks require an explicit fresh install; legacy runs cannot prove which build ran.
 """
+import glob
 import json, os, re, subprocess, sys
 
 ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
@@ -211,9 +212,25 @@ def evidence(check):
     return "stale", candidates[-1][1]["commit"]
 
 
+def suite():
+    """One line: does a clean passing full e2e suite still count at HEAD?
+
+    Every flow in e2e/ needs a clean pass on a commit whose android/ and e2e/ match HEAD, so
+    a docs- or scripts-only commit after the full run does not call for another one."""
+    flows = sorted(os.path.relpath(f, ROOT) for f in glob.glob(os.path.join(ROOT, "e2e", "*.yaml"))
+                   if os.path.basename(f) != "config.yaml")
+    states = {f: evidence(f) for f in flows}
+    missing = [f"{os.path.basename(f)} ({s})" for f, (s, _) in states.items() if s != "pass"]
+    if not missing:
+        commits = sorted({c[:7] for _, c in states.values()})
+        return f"Full e2e suite: covered at HEAD ({len(flows)} of {len(flows)} flows pass, clean, on {', '.join(commits)})"
+    return f"Full e2e suite: run needed ({len(flows) - len(missing)} of {len(flows)} covered; missing: {', '.join(missing)})"
+
+
 def status():
     entries = load()
     head = git("rev-parse", "--short", "HEAD")
+    print(suite())
     print(f"HEAD {head}  ·  passes = reviewer-approved  ·  evidence = newest clean run valid at HEAD\n")
     print(f"{'id':5} {'passes':6} {'owner':7} {'evidence':16} description")
     for e in entries:
@@ -226,7 +243,7 @@ def status():
 def evidence_block():
     entries = load()
     head = git("rev-parse", "--short", "HEAD")
-    lines = [f"# Feature list evidence at {head}", "",
+    lines = [f"# Feature list evidence at {head}", "", suite(), "",
              "Evidence = the newest clean run of the feature's check whose commit has the same android/ and e2e/ "
              "as HEAD. `pass` is only a test result; whether the check proves the description is your call.", ""]
     for e in entries:

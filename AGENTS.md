@@ -70,8 +70,10 @@ applied under `Verified:` / `Not verified:`.
   the emulator; add or fix a flow when a journey changes.
 - After a failed run, `scripts/e2e --failed` reruns only the failures; evidence counts per
   flow, so never repeat the passes.
-- The full suite (`scripts/e2e`) runs on a batch's final commit: before its change review, and
-  again after fixing review findings. `scripts/init --stop` afterwards.
+- Before a batch's change review, and again after fixing review findings, the full suite must
+  cover the final commit: `scripts/features status` says on its first line whether it does (a
+  clean full pass counts until a later commit changes `android/` or `e2e/`). If not, run
+  `scripts/e2e`, then `scripts/init --stop`.
 
 ## Feature list
 `docs/features.json` says what the app does and whether a reviewer saw it proven
@@ -97,13 +99,13 @@ commit (not push) on `main`.
   deviations from a decision file or the task plan, and guesses about requirements.
 - Record the task's starting commit in its file so the reviewer can diff the range.
   The final report lists commits, verification, open concerns, and the next action.
-- Before asking the owner to push: run `scripts/check` and `scripts/e2e` on the final commit
-  (their results are the feature evidence), then `scripts/change-review` on the unpushed commits;
-  triage every finding (fixed, task, dismissed with reason), run `scripts/features apply <report>`,
+- Before asking the owner to push: run `scripts/check` on the final commit and make sure the full
+  e2e suite covers it (above); their results are the feature evidence. Then run
+  `scripts/change-review` on the unpushed commits; triage every finding (fixed, task, dismissed with reason), run `scripts/features apply <report>`,
   and commit the report with `docs/features.json`
   ([review and evidence decisions](docs/decisions/review-and-evidence.md)).
-- If you fixed findings, rerun `scripts/check` and the full suite, then review only the fixes
-  (`scripts/change-review <reviewed head>`). From that follow-up review, fix in this batch only
+- If you fixed findings, rerun `scripts/check`, cover the final commit with the full suite again
+  (above), then review only the fixes (`scripts/change-review <reviewed head>`). From that follow-up review, fix in this batch only
   data loss, a crash, a security problem or a fix that does not work; file the rest as a task.
 - Reviewers re-run checks rather than trusting reports, and verify claims against the diff.
 - For a reproducible bug fix, write the smallest regression test first. Run it against

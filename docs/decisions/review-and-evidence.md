@@ -78,8 +78,10 @@ work. Models rewrite JSON less freely than Markdown.
 automatically on a pass (a script cannot tell a check that proves nothing); Maestro-only checks
 (rules are better proven by unit tests); a Markdown checklist (easy to rewrite silently).
 
-**Consequences.** Flags lag the code by one push. `scripts/check` and the full `scripts/e2e`
-suite must run on a batch's final commit before each change review; while building, only the
+**Consequences.** Flags lag the code by one push. `scripts/check` must run on a batch's final
+commit before each change review, and a clean full `scripts/e2e` pass must cover it: one on an
+earlier commit counts while `android/` and `e2e/` are unchanged since (`scripts/features status`
+says so), so a docs- or scripts-only commit does not force a rerun; while building, only the
 touched journeys' flows run. Evidence is per flow, so after a failure `scripts/e2e --failed`
 reruns just the failed flows on the same commit. A feature whose behavior is removed stays
 false for good; a new entry describes the new behavior.
