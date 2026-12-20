@@ -19,6 +19,9 @@ From the 2026-12-20 change review of 095 ([report](../reviews/push/2026-12-20-4d
   until it uploads. Offline keeps today's line without a banner.
 - Tests: a JVM test that a running push does not block Done (fake sync that suspends), and
   one that classifies network vs non-network failures; `e2e/workout-review.yaml` still passes.
+- F039 proof ([third review](../reviews/push/2026-12-20-aa800ce.md), finding 1): in
+  `e2e/workout-review.yaml` assert "Set 1 actions" is visible before Finish, the logged set row
+  is still listed after it, and "Edit" is gone; then ask the next change review to judge F039.
 
 ## Scope
 `android/app/.../WorkoutViewModel.kt` (`finish`, `upload`, `done`, `action`), `WorkoutScreen.kt`

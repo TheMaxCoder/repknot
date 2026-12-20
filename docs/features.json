@@ -615,9 +615,9 @@
       "Tap How this compares and see the details open (Hide details)"
     ],
     "check": "e2e/workout-review.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "aa800ce9baeefb9d6079ea61e34042e502d051a6",
+    "verified_by": "docs/reviews/push/2026-12-20-aa800ce.md",
     "owner_check": "pending"
   }
 ]
