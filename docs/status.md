@@ -20,15 +20,13 @@ Mention it in one line and ask whether to start; its defaults are already decide
   (change-review finding on 095; before phone builds resume).
 - Paused by the owner: [027 — Workout timing](tasks/027-workout-timing.md) (the rest alert does not
   buzz the watch; the next probes are in its handoff).
-- Done, leaving at the next push: [098 — Decisions as current topic files](tasks/098-decision-topic-files.md),
-  [095 — Finish means finish](tasks/095-finish-means-finish.md) (an
-  online upload after Finish not yet seen on a real workout) and
-  [096 — Delete a saved check-in](tasks/096-delete-synced-check-in.md).
+- Still to see on the owner's phone: an online upload after Finish on a real workout (task 095,
+  pushed 2026-12-20).
 
 ## Release and phone
 Phone builds and live rollout are on hold until the owner approves. The test emulator is
 signed in as test2 again (2026-12-20). Before asking to push: `scripts/check`, `scripts/e2e`,
-then `scripts/change-review` on the unpushed commits (ADR 008).
+then `scripts/change-review` on the unpushed commits ([review decisions](decisions/review-and-evidence.md) 1).
 
 ## Reviews
 Weekly fresh-eyes review ([review decisions](decisions/review-and-evidence.md)): `scripts/weekly-review`;
