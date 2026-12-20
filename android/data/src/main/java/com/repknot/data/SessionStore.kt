@@ -261,6 +261,19 @@ interface SessionDao {
         deleteSessionRow(id)
         return true
     }
+    /**
+     * Deletes a finished workout whose latest changes never reached the server, even though
+     * Upload was requested. Only for a workout the server refused (SessionSync.discardRefused).
+     */
+    @Transaction
+    suspend fun discardUnuploaded(id: String): Boolean {
+        val row = get(id) ?: return false
+        if (row.status != "finished" || row.localRevision <= row.pushedLocalRevision) return false
+        deleteSets(id)
+        deleteExercises(id)
+        deleteSessionRow(id)
+        return true
+    }
     /** Values and the new revision are written in one transaction. */
     @Transaction
     suspend fun saveSet(set: SetRow) {

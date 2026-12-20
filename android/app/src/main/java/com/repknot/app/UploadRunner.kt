@@ -1,5 +1,6 @@
 package com.repknot.app
 
+import com.repknot.data.SessionRow
 import com.repknot.data.UploadFailure
 import com.repknot.data.uploadFailure
 import kotlinx.coroutines.CancellationException
@@ -49,5 +50,18 @@ internal class UploadRunner(
     }
 }
 
-/** Finished workouts waiting to upload, other than the one open in the logger (task 097). */
-data class PendingUploads(val count: Int = 0, val failure: UploadFailure? = null, val running: Boolean = false)
+/**
+ * Finished workouts waiting to upload, other than the one open in the logger (task 097).
+ * [refusedId] is one the server refused, which Home's row opens so the owner can discard it (task 100).
+ */
+data class PendingUploads(val count: Int = 0, val failure: UploadFailure? = null, val running: Boolean = false,
+                          val refusedId: String? = null)
+
+/** Home's waiting-to-upload row counts this workout: finished, Upload requested, changes not yet on the server, not open. */
+internal fun waitingToUpload(row: SessionRow, openId: String?): Boolean =
+    row.id != openId && row.status == "finished" && row.uploadRequested && row.localRevision > row.pushedLocalRevision
+
+internal fun pendingUploads(rows: List<SessionRow>, openId: String?, failure: UploadFailure?, running: Boolean, refused: Set<String>): PendingUploads {
+    val waiting = rows.filter { waitingToUpload(it, openId) }
+    return PendingUploads(waiting.size, failure, running, waiting.firstOrNull { it.id in refused }?.id)
+}

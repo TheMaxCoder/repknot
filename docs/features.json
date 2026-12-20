@@ -644,7 +644,7 @@
       "Finish one the server refuses or while signed out: the line says Not uploaded and why, and Home's row says the same",
       "Once it uploads, Home's row disappears"
     ],
-    "check": null,
+    "check": "test:app:com.repknot.app.PendingUploadsTest",
     "passes": false,
     "verified_at": null,
     "verified_by": null,
@@ -660,6 +660,21 @@
       "On a day the plan includes it, the same tapped target applies"
     ],
     "check": "test:app:com.repknot.app.WorkoutTimingTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F046",
+    "area": "workout",
+    "description": "A workout the server refuses on every upload can be discarded from the phone, after a warning that says how many sets will be lost; the server's copy, if any, stays",
+    "steps": [
+      "Finish a workout the server refuses: Home's row says Not uploaded · the server refused it",
+      "Tap the row: the workout opens with an explanation and Discard phone copy",
+      "Confirm: Home returns, the row is gone and the workout is deleted from the phone"
+    ],
+    "check": "test:data:com.repknot.data.RefusedUploadsTest",
     "passes": false,
     "verified_at": null,
     "verified_by": null,

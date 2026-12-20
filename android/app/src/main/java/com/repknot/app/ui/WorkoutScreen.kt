@@ -58,7 +58,7 @@ import com.repknot.domain.SetDelta
 import java.time.LocalDate
 
 @Composable
-fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit, signedOut: Boolean, openSettings: () -> Unit) {
+fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit, signedOut: Boolean, openUploads: () -> Unit, openSettings: () -> Unit) {
     val state by vm.state.collectAsState()
     val error by vm.error.collectAsState()
     val uploads by vm.pendingUploads.collectAsState()
@@ -129,7 +129,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
                 WorkoutUiState.Loading -> CircularProgressIndicator()
                 WorkoutUiState.NoProgram -> Text(stringResource(R.string.no_program))
                 is WorkoutUiState.Today -> HomeScreen(current, progress, coachNotes, openCoachNotes,
-                    uploads = uploads, openUploads = vm::retryUploads,
+                    uploads = uploads, openUploads = openUploads,
                     onPreview = vm::preview, onStart = vm::start, openProgress = openProgress, openCheckIn = openCheckIn)
                 is WorkoutUiState.Session -> SessionScreen(current, vm, coachNotes, { editing = true }) { now }
                 is WorkoutUiState.Preview -> PreviewScreen(current, vm, coachNotes) { editing = true }

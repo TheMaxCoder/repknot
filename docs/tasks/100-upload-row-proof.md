@@ -1,6 +1,6 @@
 # 100 — Prove Home's waiting-to-upload row and give a refused workout a way out
 
-Status: ready · starting commit: record when started
+Status: in progress · starting commit `9f4a36f` · 2026-12-20
 
 From finding 2 of the 2026-12-20 change review and
 097's open evidence (F043, F044).
@@ -23,6 +23,24 @@ From finding 2 of the 2026-12-20 change review and
 2. View-model test for F043.
 3. Ask the owner about the refused-workout exit; implement with an e2e flow if UI changes.
 
+## Progress
+
+- Owner decision 2026-12-20: option B, discard the phone's copy
+  ([sync decisions](../decisions/sync-and-data.md) 4).
+- Step 1 done: `waitingToUpload` / `pendingUploads` in `UploadRunner.kt`, tested by
+  `PendingUploadsTest`; F044's check is now that class.
+- Step 3 done: `SessionSync.refused` (in memory; `refusedAfter` tested by `RefusedUploadsTest`),
+  `SessionDao.discardUnuploaded` (guarded: finished with unacknowledged changes; emulator test
+  `SessionStoreTest.aRefusedWorkoutCanBeDiscardedOnlyWhileItsChangesAreUnuploaded`). Home's row
+  opens a refused workout; its history screen explains and offers Discard phone copy with a
+  warning naming the sets lost. New entry F046.
+- No Maestro flow for step 3: a refusal needs the local data changed behind the app (sqlite on
+  the emulator), which Maestro cannot do. Checked by hand on the emulator as test2: pointed a
+  logged exercise at an unknown exercise id, finished, saw "the server refused it" on the
+  status line and Home's row, tapped through, discarded; row gone, row/exercises/sets deleted.
+- Step 2 (F043 view-model test) not done: `WorkoutViewModel` has no JVM test harness (Room DAO,
+  `SessionSync` with a live client). It needs fakes for both; worth its own small task.
+
 ## Handoff
 
-Next action: step 1.
+Next action: commit is in; F043's view-model check remains (step 2), then mark done.

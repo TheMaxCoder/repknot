@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -128,19 +129,34 @@ private fun BroadDipLabel() {
 }
 
 @Composable
-fun WorkoutHistoryScreen(state: HistoryUiState, id: String, openExercise: (String) -> Unit) {
+fun WorkoutHistoryScreen(state: HistoryUiState, id: String, refused: Boolean = false, discardRefused: () -> Unit = {},
+                         openExercise: (String) -> Unit) {
     ArchiveLayout { ArchiveState(state) {
         val snapshot = state.sessions.firstOrNull { it.row.id == id }
         if (snapshot == null) Text("Workout no longer available.") else {
             val s = historyDisplay(snapshot)
             Text(historyTitle(s), style = MaterialTheme.typography.headlineMedium)
             Text(listOfNotNull(s.row.performedOn, historyStatus(s), if (s.row.light) "Light day" else null, duration(s)).joinToString(" · "))
+            if (refused) RefusedWorkout(snapshot.sets.size, discardRefused)
             CopyWorkoutButton(snapshot)
             if (s.row.id in state.dipSessionIds) BroadDipLabel()
             s.row.notes?.takeIf { it.isNotBlank() }?.let { Text("Notes: $it") }
             ExerciseRecords(s, openExercise = openExercise)
         }
     } }
+}
+
+/** The server refused this workout on every push; the way out is discarding the phone's copy (task 100). */
+@Composable
+private fun RefusedWorkout(sets: Int, discard: () -> Unit) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    Text(stringResource(R.string.refused_explanation), color = MaterialTheme.colorScheme.error)
+    OutlinedButton(onClick = { confirm = true }) { Text(stringResource(R.string.discard_phone_copy)) }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text(stringResource(R.string.discard_refused_title)) },
+        text = { Text(pluralStringResource(R.plurals.discard_refused_message, sets, sets)) },
+        confirmButton = { TextButton(onClick = { confirm = false; discard() }) { Text(stringResource(R.string.discard)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } })
 }
 
 @Composable

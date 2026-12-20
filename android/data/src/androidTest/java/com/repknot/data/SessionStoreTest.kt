@@ -114,6 +114,25 @@ class SessionStoreTest {
         edit(20.0); db.sessions().finish(id); db.sessions().acknowledge(id, 1, 5, 42)
         assertEquals(0, db.sessions().resume(id)); assertEquals("pushed", db.sessions().get(id)!!.status)
     }
+    @Test fun aRefusedWorkoutCanBeDiscardedOnlyWhileItsChangesAreUnuploaded() = runBlocking {
+        // Task 100: in progress or already uploaded, nothing is deleted.
+        edit(20.0)
+        assertFalse(db.sessions().discardUnuploaded(id))
+        db.sessions().finishAndRequestUpload(id, 1000L)
+        db.sessions().acknowledge(id, db.sessions().get(id)!!.localRevision, 5, 42)
+        assertFalse(db.sessions().discardUnuploaded(id))
+        assertEquals("pushed", db.sessions().get(id)!!.status)
+        // Finished with Upload requested but never acknowledged: the row, exercises and sets go.
+        val other = "refused"
+        db.sessions().put(draft(other).copy(status = "finished", localRevision = 2, pushedLocalRevision = 0, uploadRequested = true))
+        db.sessions().putExercises(listOf(SessionExerciseRow("rx", other, 0, "press-id", "DB press")))
+        db.sessions().putSets(listOf(SetRow("rs", other, "rx", 0, 20.0, "kg", 8.0, rir = 2)))
+        assertTrue(db.sessions().discardUnuploaded(other))
+        assertNull(db.sessions().get(other))
+        assertTrue(db.sessions().exercises(other).isEmpty())
+        assertTrue(db.sessions().sets(other).isEmpty())
+        assertNotNull(db.sessions().get(id))
+    }
     @Test fun acknowledgementDoesNotClearAnEditMadeDuringUpload() = runBlocking {
         edit(20.0); db.sessions().finish(id)
         val uploading = db.sessions().snapshot(id)!!.row.localRevision

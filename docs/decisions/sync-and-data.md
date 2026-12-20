@@ -79,7 +79,7 @@ content as the key (overwrites, duplicates).
 
 **Revisit when** automatic merging is wanted or sets need independent edits from two writers.
 
-## 4. Uploads: Finish requests them; retries until acknowledged (ADR 001; tasks 028, 048, 095, 096)
+## 4. Uploads: Finish requests them; retries until acknowledged (ADR 001; tasks 028, 048, 095, 096, 100)
 
 **Decision.**
 - Confirming **Finish** marks the workout finished and requests its upload in one Room write
@@ -91,6 +91,10 @@ content as the key (overwrites, duplicates).
 - Check-ins upload on save (every pending row, upserted by its phone ID). Deleting a check-in,
   pending or synced, removes the row and queues its ID in one Room write; refresh filters
   queued IDs and only a confirmed server delete retires them.
+- A workout the server **refuses** (a 4xx other than auth, timeout or rate limit) can be
+  discarded from the phone after a warning naming the sets that will be lost; whatever the
+  server already has stays and returns at the next history refresh. Owner decision 2026-12-20
+  (task 100). The refused list lives in memory: after a restart the next push lists it again.
 
 **Why.** Finishing is the owner's "done": a separate Upload tap (task 028, meant for the
 testing period) left finished workouts stranded on the phone. Doing both in one write means
@@ -98,7 +102,8 @@ a crash between them cannot lose the upload intent. The deletion queue stops a s
 refresh or an offline restart from bringing a deleted check-in back.
 
 **Rejected.** Manual upload only (strands data); finish and request as two writes (a crash
-between them loses the request).
+between them loses the request). For a refused workout: resolving it as a conflict (more to
+build and to decide for a case that should almost never happen).
 
 **Consequences.** No in-app correction after Finish. A failed push is shown only by the top
 status line (task 097 adds a visible state for non-network failures and frees Done during

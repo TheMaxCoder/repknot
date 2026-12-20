@@ -37,6 +37,13 @@ class SessionSync(
     private val mutableStep = MutableStateFlow<SyncStep?>(null)
     /** The running sync's current step; null when no sync runs. */
     val step: StateFlow<SyncStep?> = mutableStep.asStateFlow()
+    private val mutableRefused = MutableStateFlow<Set<String>>(emptySet())
+    /**
+     * Finished workouts the server refused on their last push (a 4xx other than auth, timeout or
+     * rate limit), so retrying cannot help; the owner may discard the phone's copy (task 100).
+     * Kept in memory: after a restart the next push refuses again and lists it again.
+     */
+    val refused: StateFlow<Set<String>> = mutableRefused.asStateFlow()
 
     suspend fun refreshAndPush() = mutex.withLock {
         try { refreshAndPushLocked() } finally { mutableStep.value = null }
@@ -73,9 +80,12 @@ class SessionSync(
         }?.let { if (firstFailure == null) firstFailure = it }
         mutableStep.value = SyncStep.WORKOUTS
         for (row in dao.pending()) {
-            try { push(row) }
+            try { push(row); mutableRefused.value = refusedAfter(mutableRefused.value, row.id, null) }
             catch (e: CancellationException) { throw e }
-            catch (e: Exception) { if (firstFailure == null) firstFailure = e }
+            catch (e: Exception) {
+                mutableRefused.value = refusedAfter(mutableRefused.value, row.id, uploadFailure(e))
+                if (firstFailure == null) firstFailure = e
+            }
         }
         firstFailure?.let { throw it }
     }
@@ -110,6 +120,17 @@ class SessionSync(
         }
     }
 
+    /**
+     * Deletes the phone's copy of a workout the server refused (task 100, owner choice B). Whatever
+     * the server already has stays, and the next history refresh brings it back. Returns whether
+     * it was removed.
+     */
+    suspend fun discardRefused(id: String): Boolean = mutex.withLock {
+        if (id !in mutableRefused.value || !dao.discardUnuploaded(id)) return@withLock false
+        mutableRefused.value = mutableRefused.value - id
+        true
+    }
+
     suspend fun keepMine(id: String) {
         val row = dao.get(id) ?: return
         if (row.status == "conflict_deleted") dao.recreateDeleted(id)
@@ -127,4 +148,11 @@ class SessionSync(
             dao.adopt(remote, row.localRevision)
         }
     }
+}
+
+/** One push's effect on the refused set: a refusal adds the workout; success removes it; other failures leave it. */
+internal fun refusedAfter(refused: Set<String>, id: String, failure: UploadFailure?): Set<String> = when (failure) {
+    null -> refused - id
+    UploadFailure.REJECTED -> refused + id
+    else -> refused
 }

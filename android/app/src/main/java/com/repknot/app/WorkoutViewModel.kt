@@ -148,9 +148,7 @@ class WorkoutViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     /** Why the last upload failed; null after one succeeds or before any ran. */
     val uploadFailure: StateFlow<UploadFailure?> = uploads.failure
-    val pendingUploads: StateFlow<PendingUploads> = combine(sessions.observeAllSessions(), currentId, uploads.failure, uploads.running) { rows, id, failure, running ->
-        PendingUploads(rows.count { it.id != id && it.status == "finished" && it.uploadRequested && it.localRevision > it.pushedLocalRevision }, failure, running)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, PendingUploads())
+    val pendingUploads: StateFlow<PendingUploads> = combine(sessions.observeAllSessions(), currentId, uploads.failure, uploads.running, sync.refused, ::pendingUploads).stateIn(viewModelScope, SharingStarted.Eagerly, PendingUploads())
 
     init {
         viewModelScope.launch {
@@ -391,6 +389,10 @@ class WorkoutViewModel(
     fun upload() = action {
         current.get()?.let { if (sessions.requestUpload(it) > 0) uploads.start(::explainTappedFailure) }
     }
+    /** Workouts the server refused; their history screen offers a discard (task 100). */
+    val refusedUploads: StateFlow<Set<String>> = sync.refused
+    /** Server refused this workout: delete the phone's copy; the server's, if any, stays (task 100). */
+    fun discardRefused(id: String, onDone: () -> Unit) = action { if (sync.discardRefused(id)) onDone() }
     /** Pushes every workout waiting to upload (Home's row). */
     fun retryUploads() = uploads.start(::explainTappedFailure)
     /** A tapped upload that fails offline gets the banner; other failures are on the status line. */

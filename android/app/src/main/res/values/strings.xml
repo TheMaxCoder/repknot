@@ -148,6 +148,13 @@
     <string name="discard_confirm_title">Discard this workout?</string>
     <string name="discard_confirm_message">Logged sets on this phone will be deleted.</string>
     <string name="discard">Discard</string>
+    <string name="refused_explanation">The server refused this workout, so it can\'t upload. Retrying won\'t help.</string>
+    <string name="discard_phone_copy">Discard phone copy</string>
+    <string name="discard_refused_title">Discard the phone\'s copy?</string>
+    <plurals name="discard_refused_message">
+        <item quantity="one">%1$d set on this phone never reached the server and will be lost. Anything the server already has stays.</item>
+        <item quantity="other">%1$d sets on this phone never reached the server and will be lost. Anything the server already has stays.</item>
+    </plurals>
     <string name="saved_not_uploaded">Saved on this phone · not uploaded</string>
     <string name="upload">Upload</string>
     <string name="session_notes">Session notes</string>
