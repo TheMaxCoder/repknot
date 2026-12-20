@@ -30,7 +30,7 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
    [ADR 009](../decisions/009-feature-list.md); `scripts/features` (status, validate, evidence,
    apply); `scripts/check` runs validate and records its result; `scripts/change-review` attaches
    the evidence and asks for "Feature verdicts". Only the reviewer flips `passes`.
-4. [ ] `scripts/check-docs` inside `scripts/check` (task statuses, links, passing features have a
+4. [x] `scripts/check-docs` inside `scripts/check` (task statuses, links, passing features have a
    check file and an approving report); then slim `docs/status.md` back to a routing page.
 5. [ ] Module-rule check with FIX messages (detekt ForbiddenImport or Konsist): e.g. UI must not
    import Room DAOs. New dependency: flag under Review.
@@ -70,7 +70,14 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
   discarded by the start flow and the flow passed; unknown option / missing flow → FAILED + FIX.
 
 ## Handoff
-Next action: step 4 (`scripts/check-docs` in `scripts/check`; then slim `docs/status.md`). Its first
-rule should catch what the step-3 fresh-agent check found by hand: the status page and this handoff
-naming a step the checklist already marks done. Confirm step 1's steering entry fires: a fresh session uses
+Step 4 done 2026-12-20: `scripts/check-docs` runs in `scripts/check` (links resolve, task statuses,
+status page at most 60 lines linking every open task and no done-and-pushed one, no orphaned docs);
+`scripts/tidy` removes finished files once pushed and `scripts/review-due` says when; status.md is
+a 37-line routing page. Verified: `scripts/check --offline` passed; check-docs failure cases tested
+in a throwaway worktree (no status, 107 lines, unlinked open task, broken link, link inside inline
+code ignored, done-and-pushed link, orphan); `TIDY_BASE=HEAD scripts/review-due` printed the tidy
+reminder; a fresh read-only agent answered from the repo when files leave, how to read one back,
+and what status.md holds. The check does not catch a status line naming a finished step inside an
+open task (the step-3 finding); that needs judgment, not a rule.
+Next action: step 5 (module-rule check). Confirm step 1's steering entry fires: a fresh session uses
 `scripts/init` unprompted for a UI check.

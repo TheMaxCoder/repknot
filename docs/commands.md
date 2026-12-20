@@ -6,6 +6,12 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
 - `scripts/db push` / `scripts/db test` — apply migrations / run pgTAP tests on the linked
   dev project (refuses any other project). Tests must roll back; see existing test layout.
 - `scripts/repknot …` — CLI as the signed-in user (`--as test2` for the second user).
+- `scripts/tidy [--yes|--count]` — remove finished task files and review reports already on
+  `origin/main`, unlinking them. Read one later: `git log -1 --format=%h -- '<path>'`, then
+  `git show <hash>^:<path>`.
+- `scripts/check-docs` — the docs rules alone (links, task statuses, status page, orphans); part
+  of `scripts/check`.
+- `scripts/test-e2e-evidence` — the evidence writer and reader with a stub Maestro; part of `scripts/check`.
 - `scripts/airtable-normalize <export-dir>` — regenerate import-ready CSVs from a
   private Airtable export (`private-data/README.md` describes the layout).
 - `python3 -B scripts/coach-eval/database.py` — synthetic sync and mailbox checks
@@ -37,7 +43,7 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
 - `scripts/coach-export [dir]` — read-only JSON snapshot of the owner's data for the separate
   coach workspace `../health` (its `./refresh` calls this).
 - `scripts/delegate <task-file> [feedback]` — run a task through the worker model;
-  logs go to the ignored `.delegate-logs/`.
+  logs go to the ignored `.delegate-logs/` and are deleted after 30 days.
 - `scripts/install-hooks` — enable the privacy gates for this clone (once).
 - `scripts/privacy-check --staged|--revs <range>|--history` — the pattern check by hand.
 - `scripts/push-gate --revs <range>` — the full pre-push gate without pushing, e.g.

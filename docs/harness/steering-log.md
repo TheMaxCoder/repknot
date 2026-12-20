@@ -5,6 +5,11 @@ shows, add a guide (instructions, scaffolding) or a sensor (a check), as code wh
 then confirm it fires. Three lines per entry; newest first. Worker-specific misses stay in
 `docs/delegation/README.md` (miss log).
 
+- 2026-12-20 · docs · Gap: docs/ kept every finished task and report (147 files, a 165-line status
+  diary), links rotted unnoticed (one broken ADR link), and nothing removed old records.
+  Added: `scripts/check-docs` in `scripts/check` (sensor) and `scripts/tidy` + a `review-due` line (guide).
+  Fires: found the broken link on first run; failure cases tested; reminder printed with a test base.
+
 - 2026-11-30 · features · Gap: "works" lived in prose and the author judged its own work.
   Added: `docs/features.json` + `scripts/features validate` in `scripts/check` (sensor: append-only,
   passing entries need a reviewer's flip-true); change-review gives the verdicts (ADR 009).

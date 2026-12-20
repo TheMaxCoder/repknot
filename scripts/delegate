@@ -22,6 +22,7 @@ thinking="${DELEGATE_THINKING:-high}"
 notes="docs/delegation/worker-notes.md"
 log_dir="$repo_root/.delegate-logs"
 mkdir -p "$log_dir"
+find "$log_dir" -maxdepth 1 -type f -mtime +30 -delete  # old worker logs; reviews live in Git
 run="$log_dir/$(date +%Y%m%d-%H%M%S)-$(basename "$task" .md)"
 raw="$run.jsonl"; progress="$run.progress"
 ln -sfn "$progress" "$log_dir/latest.progress"

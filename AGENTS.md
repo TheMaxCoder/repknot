@@ -50,11 +50,12 @@ Native Kotlin/Compose workout logger. Read `Repknot-PRD.md` for product scope,
   commands/results actually verified. Do not wait until context is exhausted.
 - Use task statuses: ready, in progress, blocked, done. Keep the blocker and useful
   independent next action explicit; do not mark unfinished work done.
-- `docs/status.md` is a short routing page: current state, task link, and next
-  priorities. Detailed progress lives only in the task. No separate session diary.
+- `docs/status.md` is a short routing page (at most 60 lines, `scripts/check-docs`): what to
+  raise, one linked line per open task, holds, and next priorities. Detailed progress lives only in the task. No separate session diary.
 - Completion requires the task's acceptance criteria and relevant checks. Record
   pending device/manual verification honestly. Update architecture docs if behavior
-  changes. Keep completed task records; do not read every old task on startup.
+  changes. Finished task files leave once pushed: when `scripts/review-due` says so,
+  run `scripts/tidy` and commit; Git keeps them (`docs/commands.md` says how to read one).
 - For one-shot changes, update durable docs only when project state or decisions
   change; the final report and Git diff are enough for trivial edits.
 
@@ -148,7 +149,7 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 `docs/delegation/README.md`. If you are the worker, execute the task; don't re-delegate.
 
 ## Commands
-- `scripts/check` — feature-list rules, debug build, Android lint, unit tests; result recorded.
+- `scripts/check` — feature-list and docs rules, debug build, Android lint, unit tests; result recorded.
 - `scripts/features [status|validate|evidence|apply <report>]` — the feature list and its evidence.
 - `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).

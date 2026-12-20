@@ -1,6 +1,6 @@
 # 096 — Delete a saved check-in
 
-Status: done · starting commit `3e78f90` (last pushed commit; merged into main as `5caf9f8`)
+Status: done · starting commit `3e78f90` (then the tip of origin/main); merged into local main as `5caf9f8`, not yet pushed
 
 ## Outcome
 
