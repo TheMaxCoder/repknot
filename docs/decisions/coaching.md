@@ -120,7 +120,13 @@ rows are untrusted.
 laptop endpoint (pairing, reachability, service management).
 
 **Consequences.** Briefs (2) are the live path. Deploying the mailbox needs a migration on
-the canonical backend, policy tests with synthetic accounts first, and the owner's go.
+the canonical backend, policy tests with synthetic accounts first, and the owner's go. Before
+it ships it must also prove: complete owner-scoped reads (nested sets included) with truncation
+or page changes detected, and both the Health view and the evidence bound to one successful
+refresh; fresh unique request IDs even after re-enabling; in-flight fetches fenced, and
+terminal decisions kept across refresh and restart; a disconnected phone hides a result at
+its expiry; and program rules, goals and retained decisions revalidated separately, since
+session revisions do not cover them.
 
 **Revisit when** briefs are not enough: the phone must apply, expire or withdraw advice.
 
