@@ -45,7 +45,7 @@ class CheckInUploadsTest {
         assertFalse(dao.get("c1")!!.pending)
     }
 
-    @Test fun deletingARowWhileItUploadsLeavesItUploaded() = runBlocking {
+    @Test fun deletingARowWhileItUploadsDeletesItAfterUpload() = runBlocking {
         val dao = db.checkIns()
         dao.add(CheckInRow("c1", "2026-11-01", waistCm = 90.0))
         val uploads = CheckInUploads(dao)
@@ -57,12 +57,12 @@ class CheckInUploadsTest {
             val delete = async { uploads.delete("c1") { remoteDeleted += it } }
             repeat(5) { yield() }
             release.complete(Unit)
-            // The upload won: the row stays, shown as uploaded, instead of vanishing locally only.
-            assertFalse(delete.await())
+            // The in-flight upload completes before deleting that same server row.
+            assertTrue(delete.await())
             assertNull(push.await())
         }
-        assertFalse(dao.get("c1")!!.pending)
-        assertTrue(remoteDeleted.isEmpty())
+        assertNull(dao.get("c1"))
+        assertEquals(listOf("c1"), remoteDeleted)
     }
 
     @Test fun syncedDeleteSurvivesRestartAndRefreshWithoutAffectingSameDayRow() = runBlocking {

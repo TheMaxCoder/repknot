@@ -55,6 +55,12 @@ conditional check-in and training attention rows. The check-in row opens Progres
 with Add check-in, and the training row opens Progress. Preview does not start a workout.
 The Home header has a labeled Settings icon, no app title.
 
+Progress → Body allows deletion of one pending or synced check-in after confirmation.
+Room removes the selected row and queues its ID atomically, so the summary updates
+and an offline restart or stale refresh cannot bring the entry back while deletion
+is queued. The UI shows pending deletion until sync confirms the request. The
+existing bound-account and owner-only server filters remain unchanged. ([096](tasks/096-delete-synced-check-in.md))
+
 Program versions (task 038, [ADR 006](decisions/006-program-versions-and-coach-publishing.md)):
 the coach workspace publishes new versions directly; the rotation counts sessions from every
 cached version with the active program's key, matched by workout key.

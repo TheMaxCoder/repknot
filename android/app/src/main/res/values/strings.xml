@@ -230,4 +230,6 @@
     <string name="coach_done">Done</string>
     <string name="coach_mark_done">Mark done</string>
     <string name="coach_mark_not_done">Mark not done</string>
+    <string name="delete_check_in_title">Delete this check-in?</string>
+    <string name="check_in_delete_pending">Check-in deletion waiting to sync</string>
 </resources>

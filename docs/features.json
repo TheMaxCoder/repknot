@@ -534,5 +534,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F037",
+    "area": "progress",
+    "description": "A saved body check-in can be deleted after confirmation, including after sync",
+    "steps": [
+      "Open Progress, then Body, and choose Delete on a saved check-in",
+      "Cancel once and verify it remains; confirm and verify only that row is removed",
+      "Reconnect after offline deletion and verify the check-in stays gone"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

@@ -80,7 +80,7 @@ class SessionSync(
         firstFailure?.let { throw it }
     }
 
-    /** Deletes a check-in not uploaded yet, never racing its upload; returns whether it did. */
+    /** Queues deletion of one check-in without racing its upload; returns whether it was removed locally. */
     suspend fun deleteCheckIn(id: String): Boolean = checkInUploads?.delete(id, ::deleteRemote) ?: false
 
     private suspend fun deleteRemote(rowId: String) {

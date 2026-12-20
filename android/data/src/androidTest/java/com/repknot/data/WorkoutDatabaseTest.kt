@@ -122,7 +122,7 @@ class WorkoutDatabaseTest {
         assertEquals(listOf("s1"), dao.pending().map { it.id })
     }
 
-        @Test fun checkInsUploadOnSaveAndCanBeDeletedUntilUploaded() = runBlocking {
+        @Test fun checkInsUploadOnSaveAndCanBeDeletedBeforeOrAfterUpload() = runBlocking {
         val dao = db.checkIns()
         dao.add(CheckInRow("c1", "2026-11-02", waistCm = 91.0)); dao.add(CheckInRow("c2", "2026-11-02", weightKg = 75.0))
         // A row saved under task 028 without an Upload tap is pending too.
@@ -131,8 +131,10 @@ class WorkoutDatabaseTest {
         assertEquals(1, dao.deleteLocal("c2"))
         dao.uploaded("c1")
         assertEquals(listOf("c0"), dao.pending().map { it.id })
-        assertEquals(0, dao.deleteLocal("c1"))  // on the server: kept
-        assertEquals(listOf("c0", "c1"), dao.all().map { it.id })
+        assertEquals(1, dao.deleteLocal("c1"))
+        assertEquals(0, dao.deleteLocal("c1"))  // already queued; repeated taps are a no-op
+        assertEquals(listOf("c0"), dao.all().map { it.id })
+        assertEquals(listOf("c1", "c2"), dao.deletions())
     }
 
         @Test fun recordedValuesSurviveDatabaseReopen() = runBlocking {

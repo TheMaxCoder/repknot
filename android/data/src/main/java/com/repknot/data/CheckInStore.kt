@@ -15,8 +15,7 @@ import kotlinx.serialization.Serializable
  * Body check-in. Server rows are a cache; `pending` rows were added on this phone and are not
  * on the server yet. Every pending row uploads with the next sync (check-ins upload on save since
  * 2026-11-18; task 028 had required an Upload tap, and rows saved then are uploaded too).
- * `uploadRequested` is kept for those older rows and set on new ones. A check-in can be deleted
- * until it reaches the server; afterwards check-ins are add-only on the phone.
+ * `uploadRequested` is kept for those older rows and set on new ones. Both pending and synced rows use the same queued deletion path.
  */
 @Entity(tableName = "checkins")
 data class CheckInRow(
@@ -72,18 +71,20 @@ interface CheckInDao {
     suspend fun put(rows: List<CheckInRow>)
     /** A check-in added on this phone; it uploads with the next sync. */
     suspend fun add(row: CheckInRow) = put(listOf(row.copy(pending = true, uploadRequested = true)))
-    @Query("DELETE FROM checkins WHERE id = :id AND pending = 1")
-    suspend fun removePending(id: String): Int
+    @Query("DELETE FROM checkins WHERE id = :id")
+    suspend fun removeById(id: String): Int
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun queueDelete(row: CheckInDeletion)
     @Query("SELECT id FROM checkin_deletions ORDER BY id")
     suspend fun deletions(): List<String>
+    @Query("SELECT COUNT(*) FROM checkin_deletions")
+    fun observeDeletionCount(): Flow<Int>
     @Query("DELETE FROM checkin_deletions WHERE id = :id")
     suspend fun confirmDelete(id: String)
 
     @Transaction
     suspend fun deleteLocal(id: String): Int {
-        val removed = removePending(id)
+        val removed = removeById(id)
         if (removed == 1) queueDelete(CheckInDeletion(id))
         return removed
     }

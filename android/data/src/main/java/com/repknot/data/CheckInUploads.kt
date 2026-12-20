@@ -5,7 +5,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Uploads phone check-ins and deletes ones not uploaded yet, one at a time: a Delete waits for an
+ * Uploads and deletes phone check-ins one at a time: a Delete waits for an
  * upload in flight, and an upload skips a row deleted meanwhile (weekly review 2026-11-18, task 040).
  * The network calls are passed in so the ordering can be tested without a server.
  */
@@ -59,8 +59,8 @@ internal class CheckInUploads(private val dao: CheckInDao) {
     }
 
     /**
-     * Deletes a check-in that is not uploaded yet; returns whether it did. [remoteDelete] also
-     * clears a server copy left by an upload whose acknowledgement never arrived. Retry at sync.
+     * Queues deletion of a pending or synced check-in; returns whether a row was removed locally.
+     * A failed server delete retains the queued ID for the next sync.
      */
     suspend fun delete(id: String, remoteDelete: suspend (String) -> Unit): Boolean = lock.withLock {
         if (dao.deleteLocal(id) == 0) return@withLock false

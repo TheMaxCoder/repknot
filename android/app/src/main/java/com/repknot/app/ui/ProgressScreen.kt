@@ -123,17 +123,34 @@ fun ProgressScreen(state: ProgressUiState, openBody: () -> Unit,
 @Composable
 fun BodyScreen(state: ProgressUiState, showDialog: Boolean, setShowDialog: (Boolean) -> Unit,
                addCheckIn: (String, String, String, String) -> Boolean, delete: (String) -> Unit) {
+    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     if (showDialog) CheckInDialog(state, addCheckIn) { setShowDialog(false) }
+    state.checkIns.firstOrNull { it.id == selectedId }?.let { row ->
+        val dismiss = { selectedId = null }
+        AlertDialog(
+            onDismissRequest = dismiss,
+            title = { Text(stringResource(R.string.delete_check_in_title)) },
+            text = { Text(checkInLine(row)) },
+            confirmButton = {
+                TextButton(onClick = { dismiss(); delete(row.id) }) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     ProgressLayout(state.loading, title = {
         Text(stringResource(R.string.body), style = MaterialTheme.typography.titleLarge)
     }) {
         if (state.loading) CircularProgressIndicator() else {
             BodyLines(state)
             TextButton(onClick = { setShowDialog(true) }) { Text(stringResource(R.string.add_check_in)) }
+            if (state.pendingCheckInDeletion) {
+                Text(stringResource(R.string.check_in_delete_pending), style = MaterialTheme.typography.bodySmall)
+            }
             state.checkIns.forEach { row ->
                 Text(checkInLine(row))
-                // Check-ins upload on save; one can be deleted until it reaches the server.
-                if (row.pending) TextButton(onClick = { delete(row.id) }) { Text(stringResource(R.string.delete)) }
+                TextButton(onClick = { selectedId = row.id }) { Text(stringResource(R.string.delete)) }
             }
         }
     }
