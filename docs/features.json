@@ -649,5 +649,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F045",
+    "area": "workout",
+    "description": "A rest target tapped on the timer applies to that exercise on every day, planned or not, and survives the program reloading; only a program change to the rest it replaced retires it",
+    "steps": [
+      "Add an exercise the plan does not have today but plans on another day with a different rest, tap its target once",
+      "Log the next sets: each rest uses the tapped target, also after the app syncs",
+      "On a day the plan includes it, the same tapped target applies"
+    ],
+    "check": "test:app:com.repknot.app.WorkoutTimingTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

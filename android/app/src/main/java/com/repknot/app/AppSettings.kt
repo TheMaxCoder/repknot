@@ -65,11 +65,12 @@ class AppSettings(context: Context) {
     }
 
     internal fun retireChangedTargets(targets: Map<String, Set<Int?>>) {
-        // An exercise can appear with different rest times in the same program.
-        // Leave ad-hoc exercises alone when the active plan says nothing about them.
+        // An exercise can appear with different rest times in the same program. A target
+        // saved where the exercise was unplanned replaced no program rest, so no program
+        // change can retire it (task 099); only another tap replaces it.
         val stale = overrides.value.keys.filter { key ->
             val id = key.substringBeforeLast('@')
-            targets[id]?.none { restOverrideKey(id, it) == key } == true
+            key != restOverrideKey(id, null) && targets[id]?.none { restOverrideKey(id, it) == key } == true
         }.toSet()
         if (stale.isEmpty()) return
         prefs.edit().apply { stale.forEach { remove(KEY_REST_PREFIX + it) } }.apply()

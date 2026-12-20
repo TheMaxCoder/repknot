@@ -12,12 +12,20 @@ fun programRestS(workoutKey: String?, programId: String?, workouts: List<Program
         .minByOrNull { it.position }?.restSMax
 }
 
-/** A saved target belongs to the program rest it replaced; a later program value wins. */
+/**
+ * A saved target remembers the program rest it replaced ("none" when the exercise was
+ * unplanned), so a later program change to that rest can retire it (task 099).
+ */
 fun restOverrideKey(exerciseId: String, programRestS: Int?): String = "$exerciseId@${programRestS ?: "none"}"
 
-/** A bare exercise id carries the transient extension for the current rest. */
+/**
+ * A bare exercise id carries the transient extension for the current rest. Otherwise the
+ * exercise's one saved target applies on every day, planned or not (task 099).
+ */
 fun restTargetS(exerciseId: String, programRestS: Int?, overrides: Map<String, Int>): Int =
-    overrides[exerciseId] ?: overrides[restOverrideKey(exerciseId, programRestS)] ?: programRestS ?: 120
+    overrides[exerciseId] ?: overrides[restOverrideKey(exerciseId, programRestS)]
+        ?: overrides.entries.firstOrNull { '@' in it.key && it.key.substringBeforeLast('@') == exerciseId }?.value
+        ?: programRestS ?: 120
 
 fun toggledRestTarget(current: Int): Int = if (current <= 120) 180 else 120
 

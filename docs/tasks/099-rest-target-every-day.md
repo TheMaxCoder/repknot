@@ -32,7 +32,11 @@ same program rest, so a target never crossed between planned and unplanned days.
 ## Progress
 
 - Step 1: both tests fail on `b0325cc` for the expected reason (unit: 120 instead of 180;
-  emulator: 120 instead of 150 after a program reload).
+  emulator: 120 instead of 150 after a program reload). Test-only commit `21f6aec`.
+- Step 2: fix committed; both tests green, `scripts/check` passes. One existing unit
+  assertion changed on purpose: a target saved against 3:00 now also applies on a day the
+  program says 2:30 (the old "stays on its own program rest" reading); retiring on a program
+  change is still covered by `RestOverrideTest.programChangeRetiresTheOverrideEvenWithoutAnotherTap`.
 
 ## Verification
 
@@ -41,4 +45,4 @@ Red: `./gradlew :app:testDebugUnitTest --tests com.repknot.app.WorkoutTimingTest
 
 ## Handoff
 
-Next action: step 2.
+Next action: `scripts/e2e` on the fix commit, install on the phone, then change review with the batch.
