@@ -69,6 +69,29 @@ class RestOverrideTest {
         }
     }
 
+    @Test fun tappingBackToTheProgramRestLeavesOtherDaysOnTheirPlan() = runBlocking {
+        // Change review of 099: tapping back to the day's program rest pinned it on every day.
+        val db = Room.inMemoryDatabaseBuilder(context, WorkoutDatabase::class.java).build()
+        val ref = db.reference()
+        val settings = AppSettings(context)
+        val current = object : CurrentSession {
+            override fun get(): String? = null
+            override fun set(id: String?) = Unit
+        }
+        val vm = WorkoutViewModel(db.sessions(), ref, SessionSync(CloudAccount("", ""), db.sessions(), ref), current, settings)
+        try {
+            vm.toggleRestTarget("lift", 180)
+            assertEquals(120, restTargetS("lift", 120, settings.restOverrides.value))
+            vm.toggleRestTarget("lift", 180)
+            assertEquals(180, restTargetS("lift", 180, settings.restOverrides.value))
+            assertEquals(120, restTargetS("lift", 120, settings.restOverrides.value))
+            assertEquals(120, restTargetS("lift", 120, AppSettings(context).restOverrides.value))
+        } finally {
+            vm.viewModelScope.coroutineContext.job.cancelAndJoin()
+            db.close()
+        }
+    }
+
     @Test fun programChangeRetiresTheOverrideEvenWithoutAnotherTap() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, WorkoutDatabase::class.java).build()
         val ref = db.reference()

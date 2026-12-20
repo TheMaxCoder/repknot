@@ -34,6 +34,21 @@ class UploadRunnerTest {
         assertNull(uploads.failure.value)
     }
 
+    /** Change review of 099's batch: a start while a failed upload winds down was dropped. */
+    @Test fun aStartWhileAnUploadEndsStillRuns() = runBlocking {
+        var pushes = 0
+        lateinit var uploads: UploadRunner
+        // The log call sits after the loop's last check and before the runner lets go,
+        // where a Finish can land.
+        uploads = UploadRunner(this, push = { pushes++; if (pushes == 1) throw IOException("offline") },
+            log = { uploads.start() })
+        uploads.start()
+        repeat(20) { yield() }
+        while (uploads.running.value) yield()
+        assertEquals("the workout finished meanwhile is pushed", 2, pushes)
+        assertNull(uploads.failure.value)
+    }
+
     @Test fun keepsTheLastFailureUntilAnUploadSucceeds() = runBlocking {
         var error: Exception? = IOException("offline")
         val seen = mutableListOf<UploadFailure>()
