@@ -45,15 +45,12 @@ From finding 2 of the 2026-12-20 change review and
   - Finding 2: `WorkoutViewModel.discardRefused` runs inside `action`, so it holds `actionMutex`
     while `SessionSync.discardRefused` waits on the sync mutex; a hanging push then stalls every
     action. Fix: run it outside `action` with its own guard, as the upload runner does.
-  - Finding 3: every non-auth 4xx counts as refused, including endpoint errors (404 during a
-    deploy, client/server mismatch); then Home's row stops retrying and the page says "Retrying
-    won't help". Options: keep a retry on the refused page, retry first and open on a second
-    refusal, or narrow refused to data statuses (400/409/422 with a PostgREST body). The owner
-    picks; the reviewer's first option is the smallest.
+  - Finding 3 (every non-auth 4xx counts as refused, endpoint errors included): dismissed by
+    the owner as too rare to plan for; see the revisit line in the sync decisions.
   - Finding 4: F044's check covers the count, not "says why"; F046's covers only `refusedAfter`.
     Point F046 at a JVM check of the discard path and the sets-lost count, or leave it false.
 
 ## Handoff
 
-Next action: fix review finding 2 (lock) and ask the owner about finding 3; then F043's
+Next action: fix review finding 2 (lock); then F043's
 view-model check (step 2) and better checks for F044/F046 (finding 4); then mark done.

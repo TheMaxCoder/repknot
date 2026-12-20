@@ -109,7 +109,9 @@ build and to decide for a case that should almost never happen).
 status line (task 097 adds a visible state for non-network failures and frees Done during
 the push).
 
-**Revisit when** the owner wants to correct sets after Finish, or another device logs workouts.
+**Revisit when** the owner wants to correct sets after Finish, or another device logs workouts,
+or an endpoint error (not the workout's data) actually marks a workout refused: every non-auth
+4xx counts as refused, and the owner chose (2026-12-20) to handle that case only if it happens.
 
 ## 5. Other writers (ADR 001)
 
