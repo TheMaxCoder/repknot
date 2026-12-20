@@ -6,6 +6,11 @@
 #        scripts/init --no-install boot/reuse, launch what is installed
 #        scripts/init --stop       shut the emulator down when checks are done
 #
+# The emulator runs as the systemd user unit repknot-emulator, and the timer
+# repknot-emulator-idle stops it 30 minutes after the last scripts/init (scripts/e2e calls it),
+# so a forgotten one stops itself. Each call resets the timer; if it cannot, the emulator is
+# stopped rather than left unwatched. `systemctl --user list-timers repknot-emulator-idle`
+# shows when. REPKNOT_EMULATOR_IDLE_MIN overrides the 30 minutes, for testing.
 # Only ever talks to the emulator serial, never to a phone that may also be attached.
 # Local config (paths stay out of this public repo), from the environment, the checkout's .env,
 # then the machine file ~/.config/repknot/local.env (so a clone or worktree finds the same emulator):
@@ -48,39 +53,75 @@ a() { "$adb" -s "$SERIAL" "$@"; }
 online() { [ "$(a get-state 2>/dev/null)" = device ]; }
 booted() { [ "$(a shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
 
+UNIT=repknot-emulator
+IDLE_MIN="${REPKNOT_EMULATOR_IDLE_MIN:-30}"
+unit_active() { systemctl --user is-active --quiet "$UNIT"; }
+stop_emulator() {
+  systemctl --user stop "$UNIT-idle.timer" 2>/dev/null || true
+  if unit_active; then systemctl --user stop "$UNIT"
+  elif online; then a emu kill >/dev/null
+  else return 1; fi
+  for _ in $(seq 30); do online || return 0; sleep 1; done
+}
+# (Re)start the timer that stops the emulator after IDLE_MIN minutes without a scripts/init.
+arm_idle_stop() {
+  systemctl --user stop "$UNIT-idle.timer" 2>/dev/null || true
+  systemctl --user reset-failed "$UNIT-idle.service" 2>/dev/null || true
+  if ! systemd-run --user --quiet --collect --unit="$UNIT-idle" --on-active="${IDLE_MIN}min" \
+      --timer-property=AccuracySec=10s systemctl --user stop "$UNIT"; then
+    stop_emulator || true
+    fail "could not arm the idle stop timer, so the emulator was stopped instead of left running" \
+      "check that systemd-run --user works (systemctl --user status)"
+  fi
+}
+
 install=1
 case "${1:-}" in
   "") ;;
   --no-install) install=0 ;;
   --stop)
-    if online; then a emu kill >/dev/null; echo "Stopped $SERIAL"; else echo "$SERIAL is not running"; fi
+    if stop_emulator; then echo "Stopped $SERIAL"; else echo "$SERIAL is not running"; fi
     exit 0 ;;
-  *) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 
 # 1. Emulator: reuse it if running, otherwise cold boot (~30 s; state persists between boots
 #    like a real phone). Snapshot boots (~6 s) are not used: they roll back the app's data, and
 #    loading then deleting one once left the app's data without its APK.
 start=$(date +%s)
+# An idle stop may be under way: let it finish, then boot a fresh one.
+for i in $(seq 40); do
+  [ "$(systemctl --user show -P ActiveState "$UNIT")" = deactivating ] || break
+  [ "$i" -gt 1 ] || echo "Waiting for the idle stop of $SERIAL to finish"
+  sleep 1
+done
 if online && booted; then
-  echo "Reusing $SERIAL"
+  if unit_active; then arm_idle_stop; echo "Reusing $SERIAL"
+  else echo "Reusing $SERIAL (started outside scripts/init, so it will not stop itself: scripts/init --stop)"; fi
 else
-  if ! pgrep -f -- "-avd $AVD( |$)" >/dev/null; then
+  if ! unit_active && ! pgrep -f -- "-avd $AVD( |$)" >/dev/null; then
     [ -x "$emulator" ] || fail "emulator binary not found in the SDK" "install the SDK 'emulator' package"
     [ -e "$ANDROID_AVD_HOME/$AVD.ini" ] || fail "AVD '$AVD' not found in ANDROID_AVD_HOME" \
       "set REPKNOT_AVD / REPKNOT_AVD_HOME in .env or $machine_env. Never create an emulator: ask the owner"
-    log="${XDG_RUNTIME_DIR:-/tmp}/repknot-emulator.log"
     port="${SERIAL#emulator-}"
-    echo "Booting $AVD (log: $log)"
-    nohup "$emulator" -avd "$AVD" -port "$port" -no-window -no-audio -no-boot-anim -no-snapshot \
-      -gpu host >"$log" 2>&1 &
+    echo "Booting $AVD (log: journalctl --user -u $UNIT)"
+    systemctl --user reset-failed "$UNIT" 2>/dev/null || true
+    arm_idle_stop  # before the boot, so the emulator never runs without it
+    env_args=()
+    for v in ANDROID_SDK_ROOT ANDROID_AVD_HOME HOME PATH DISPLAY WAYLAND_DISPLAY XDG_RUNTIME_DIR; do
+      [ -n "${!v:-}" ] && env_args+=("--setenv=$v")
+    done
+    systemd-run --user --quiet --collect --unit="$UNIT" \
+      -p ExecStop="$adb -s $SERIAL emu kill" -p TimeoutStopSec=30 "${env_args[@]}" \
+      "$emulator" -avd "$AVD" -port "$port" -no-window -no-audio -no-boot-anim -no-snapshot -gpu host \
+      || fail "could not start the $UNIT unit" "read: journalctl --user -u $UNIT"
   else
     echo "Emulator process already starting; waiting for $SERIAL"
   fi
   until online && booted; do
     sleep 2
     [ $(( $(date +%s) - start )) -lt $BOOT_TIMEOUT ] || fail "$SERIAL not booted after ${BOOT_TIMEOUT}s" \
-      "read the emulator log; if a stale process hangs, run scripts/init --stop or kill it"
+      "read journalctl --user -u $UNIT; if a stale process hangs, run scripts/init --stop or kill it"
   done
   echo "Booted in $(( $(date +%s) - start ))s"
 fi
@@ -101,6 +142,7 @@ if a shell pidof "$APP" >/dev/null; then
   echo "READY: $APP running on $SERIAL ($AVD)"
   echo "  screen: $adb -s $SERIAL exec-out screencap -p > /tmp/repknot-screen.png"
   echo "  stop:   scripts/init --stop"
+  unit_active && echo "  idle:   stops itself ${IDLE_MIN} min after the last scripts/init (scripts/e2e runs it)"
 else
   echo "FAILED: $APP is not running after launch. Recent crash and error log:" >&2
   a logcat -d -b crash 2>/dev/null | tail -40 >&2

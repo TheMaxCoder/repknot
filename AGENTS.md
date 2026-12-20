@@ -160,6 +160,7 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 - `scripts/features [status|validate|evidence|apply <report>]` — the feature list and its evidence.
 - `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).
+  A forgotten emulator stops itself 30 minutes after the last `scripts/init`.
 - `scripts/e2e [e2e/<flow>.yaml …]` — run the Maestro flows on the emulator (via `scripts/init`);
   per-flow pass/fail with the commit goes to the ignored `.check-results/`; `--failed` reruns
   the failures of the latest run.
