@@ -9,6 +9,10 @@ appId: com.repknot.app
 - assertVisible: "Workout review"
 - assertVisible: "Last 7 days.*"
 - assertNotVisible: "Log set"
+- assertNotVisible: "Reps"
+- assertNotVisible: "Load · .*"
+# Each set's Edit and ⋯ (Delete) sit together; the ⋯ is labelled "Set N actions".
+- assertNotVisible: "Set 1 actions"
 - assertNotVisible: "Resume workout"
 - assertNotVisible: "Share"
 - assertNotVisible: "Copy workout"
@@ -18,5 +22,11 @@ appId: com.repknot.app
     visible:
       text: "Uploaded"
     timeout: 60000
+- tapOn: "How this compares"
+- assertVisible: "Hide details"
+- tapOn: "Workout menu"
+- assertVisible: "Session notes"
+- assertNotVisible: "Discard workout"
+- pressKey: back
 - tapOn: "Done"
 - assertVisible: "Start"

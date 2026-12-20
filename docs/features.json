@@ -604,5 +604,20 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F042",
+    "area": "workout",
+    "description": "After Finish, the workout review shows the result and the last 7 days, and How this compares opens the comparison details",
+    "steps": [
+      "Log a set and confirm Finish",
+      "See Workout review and the Last 7 days line",
+      "Tap How this compares and see the details open (Hide details)"
+    ],
+    "check": "e2e/workout-review.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

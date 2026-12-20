@@ -13,12 +13,19 @@ appId: com.repknot.app
 - assertVisible: "987"
 - tapOn: "Workout menu"
 - tapOn: "Edit workout"
+- copyTextFrom: '1\. .*, 0 sets logged'
+- evalScript: ${output.before = maestro.copiedText}
 - tapOn: '1\. .*, 0 sets logged'
 - tapOn: "Replace"
 # Whichever workout the rotation is on, take the first exercise not already in it (those end in
 # "· in workout" and do not match). workout-review uploads a workout each run, so the rotation moves.
 - tapOn: "Back squat|Bench press|Incline dumbbell press|Barbell curl|Face pull|Lat pulldown"
 - tapOn: "Done"
-- assertVisible: "Back squat|Bench press|Incline dumbbell press|Barbell curl|Face pull|Lat pulldown"
+# The first exercise really changed.
+- tapOn: "Workout menu"
+- tapOn: "Edit workout"
+- copyTextFrom: '1\. .*, 0 sets logged'
+- assertTrue: ${maestro.copiedText != output.before}
+- tapOn: "Done"
 - assertNotVisible: "987"
 - runFlow: common/discard-workout.yaml
