@@ -38,6 +38,9 @@ same program rest, so a target never crossed between planned and unplanned days.
   program says 2:30 (the old "stays on its own program rest" reading); retiring on a program
   change is still covered by `RestOverrideTest.programChangeRetiresTheOverrideEvenWithoutAnotherTap`.
 
+- Change review (2026-12-20, finding 3): tapping back to the day's program rest now clears
+  the saved target instead of pinning that value on other days (test-first, `05990f3`).
+
 ## Verification
 
 Red: `./gradlew :app:testDebugUnitTest --tests com.repknot.app.WorkoutTimingTest` and

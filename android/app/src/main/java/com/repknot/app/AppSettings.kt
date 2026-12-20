@@ -64,6 +64,16 @@ class AppSettings(context: Context) {
         overrides.value = overrides.value - replaced.toSet() + (key to seconds)
     }
 
+    /** Back to the plan: the exercise follows the program rest on every day again (task 099). */
+    fun clearRestOverride(exerciseId: String) {
+        val saved = overrides.value.keys.filter { '@' in it && it.substringBeforeLast('@') == exerciseId }
+        if (saved.isEmpty()) return
+        val edit = prefs.edit()
+        saved.forEach { edit.remove(KEY_REST_PREFIX + it) }
+        check(edit.commit())
+        overrides.value = overrides.value - saved.toSet()
+    }
+
     internal fun retireChangedTargets(targets: Map<String, Set<Int?>>) {
         // An exercise can appear with different rest times in the same program. A target
         // saved where the exercise was unplanned replaced no program rest, so no program

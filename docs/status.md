@@ -9,6 +9,7 @@ Mention it in one line and ask whether to start; its defaults are already decide
 
 ## Open work
 - App: [099 — A changed rest target applies on every day and stays](tasks/099-rest-target-every-day.md).
+- App: [100 — Prove the waiting-to-upload row; a way out for a refused workout](tasks/100-upload-row-proof.md) (ready).
 - Coaching: [082 — Autonomous personal coach](tasks/082-autonomous-coach.md) is the plan; for
   “continue”, resume its current child. For the next ordinary upload follow
   [082 Resume here](tasks/082-autonomous-coach.md#resume-here).

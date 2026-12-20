@@ -30,15 +30,21 @@ internal class UploadRunner(
      * asks it to run once more, since it may have read the pending workouts already.
      */
     fun start(onFailure: (UploadFailure) -> Unit = {}) {
-        if (!mutableRunning.compareAndSet(false, true)) { again.set(true); return }
+        again.set(true)
+        if (!mutableRunning.compareAndSet(false, true)) return
         scope.launch {
-            try {
-                do { again.set(false); push() } while (again.get())
-                mutableFailure.value = null
+            while (true) {
+                try {
+                    while (again.getAndSet(false)) push()
+                    mutableFailure.value = null
+                }
+                catch (e: CancellationException) { throw e }
+                catch (e: Exception) { log(e); uploadFailure(e).let { mutableFailure.value = it; onFailure(it) } }
+                finally { mutableRunning.value = false }
+                // A start that landed after the last check and before the release above found
+                // the runner busy; take it over here unless a new runner already did.
+                if (!again.get() || !mutableRunning.compareAndSet(false, true)) return@launch
             }
-            catch (e: CancellationException) { throw e }
-            catch (e: Exception) { log(e); uploadFailure(e).let { mutableFailure.value = it; onFailure(it) } }
-            finally { mutableRunning.value = false }
         }
     }
 }
