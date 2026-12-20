@@ -66,11 +66,12 @@ def candidates():
     return out
 
 
-def plain(label, target):
+def plain(label, target, before=""):
     m = re.match(r"(\d{3})-", os.path.basename(target))
     if m and m.group(1) not in label:
         return f"{label} (task {m.group(1)})"
-    return f"task {label}" if re.fullmatch(r"\d{3}", label) else label
+    after_task = re.search(r"\btasks?\s*$", before, re.I)  # "task [038](…)" stays "task 038"
+    return f"task {label}" if re.fullmatch(r"\d{3}", label) and not after_task else label
 
 
 def unlink(gone):
@@ -86,7 +87,7 @@ def unlink(gone):
             if not target or "://" in target:
                 return m.group(0)
             resolved = os.path.normpath(os.path.join(os.path.dirname(p), target))
-            return plain(m.group(1), target) if resolved in gone else m.group(0)
+            return plain(m.group(1), target, text[:m.start()][-12:]) if resolved in gone else m.group(0)
 
         new = LINK.sub(sub, text)
         if new != text:

@@ -5,7 +5,9 @@
   - every docs/tasks/NNN-*.md has a status: ready, in progress, blocked or done
   - docs/status.md stays a routing page: at most 60 lines, links every open task, and links a
     done task only until it is pushed (then scripts/tidy removes it)
-  - every other docs/ Markdown file (outside tasks/, decisions/, reviews/) is named somewhere else,
+  - every docs/decisions/*.md file states what is in force: a "Status:" and "Updated: YYYY-MM-DD"
+    line, at most 250 lines, and a "Revisit when" in every "## " section except History
+  - every other docs/ Markdown file (outside tasks/ and reviews/) is named somewhere else,
     so nothing is orphaned
 CHECK_DOCS_BASE=<rev> overrides the remote base (default origin/main).
 """
@@ -86,7 +88,20 @@ if page in texts:
             if r.returncode == 0 and status_of(r.stdout) == "done":
                 fail(page, f"links {p}, which is done and pushed", "run scripts/tidy")
 
-others = [p for p in md if p.startswith("docs/") and not re.match(r"docs/(tasks|decisions|reviews)/", p)]
+DECISION_MAX = 250
+for p in (p for p in md if re.fullmatch(r"docs/decisions/[^/]+\.md", p)):
+    text = texts[p]
+    if not re.search(r"^Status: .*Updated: \d{4}-\d\d-\d\d", text, re.M):
+        fail(p, "no 'Status: … · Updated: YYYY-MM-DD' line", "add it under the title; update the date with each change")
+    if len(text.splitlines()) > DECISION_MAX:
+        fail(p, f"{len(text.splitlines())} lines (limit {DECISION_MAX})",
+             "drop replaced decisions (Git keeps them) or split the topic")
+    for section in re.split(r"^## ", text, flags=re.M)[1:]:
+        title = section.splitlines()[0]
+        if title.strip() != "History" and "**Revisit when**" not in section:
+            fail(f"{p} § {title}", "no **Revisit when** line", "say what would reopen this decision")
+
+others = [p for p in md if p.startswith("docs/") and not re.match(r"docs/(tasks|reviews)/", p)]
 corpus = {p: open(p, encoding="utf-8", errors="replace").read() for p in present
           if os.path.isfile(p) and os.path.getsize(p) < 1_000_000 and not p.endswith((".png", ".jar"))}
 for p in others:

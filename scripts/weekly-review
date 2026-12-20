@@ -27,13 +27,13 @@ workout logger with a Supabase backend, built by one owner with AI coding agents
 
 Your working directory is a clean checkout of the repository. You can read, grep, find and ls;
 you cannot run commands or change files. Start with AGENTS.md, docs/architecture.md,
-docs/status.md and the ADRs in docs/decisions/, then the attached commit range, then whatever
+docs/status.md and the decision files in docs/decisions/, then the attached commit range, then whatever
 code you need to check a suspicion. Look at the whole codebase where the recent changes touch
 it, not only the diff.
 
 Look for things that no longer hang together:
-- code that contradicts docs/architecture.md, an ADR or AGENTS.md, or docs that describe
-  behavior the code no longer has;
+- code that contradicts docs/architecture.md, a decision in docs/decisions/ or AGENTS.md, or
+  docs that describe behavior the code no longer has (name the decision file and section);
 - the same rule implemented in two places that can drift (e.g. a UI check mirroring a DAO query);
 - boundary leaks: domain depending on Android or data, UI doing persistence or sync work;
 - sync, revision, migration or upload logic that can lose, duplicate or strand data;
