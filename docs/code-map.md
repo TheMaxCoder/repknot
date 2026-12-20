@@ -1,0 +1,88 @@
+# Code map
+
+Where the app's code lives, by feature. Read it before editing Kotlin; [architecture](architecture.md)
+says what the app does and why. Paths are short: `app/ui/HomeScreen.kt` is
+`android/app/src/main/java/com/repknot/app/ui/HomeScreen.kt`; another source set keeps its name
+(`app/debug/…`). Tests sit in the same package under `src/test` (JVM) and `src/androidTest` (device:
+Room, DAOs, coach transport).
+
+`scripts/check-code-map` (part of `scripts/check`) fails when a source file has no line here, or when
+a named file's classes, interfaces or objects change. Write or reread the line, then run
+`scripts/check-code-map --confirm <path>`. Keep it to where; one line per file or group.
+
+## App shell
+- `app/MainActivity.kt` — activity entry; builds view models, the settings screen and its cloud section
+- `app/RepknotApplication.kt` — startup: cloud account and sync refresh wiring
+- `app/AppNavigation.kt`, `app/NavigationState.kt` — tabs, per-tab back stacks, logger takeover, reminder routing
+- `app/ui/HomeScreen.kt` — Home: suggested workout, Start/Preview, attention rows
+- `app/AppSettings.kt` — SharedPreferences: waist goal, coach state, saved rest targets
+- `app/ui/SettingsButton.kt` — Settings gear with the signed-out dot
+- `app/ui/theme/` — dark theme, wallpaper colors on Android 12+
+
+## Workout logger
+- `app/WorkoutViewModel.kt` — logger state and actions: preview, sets, finish, upload
+- `app/ui/WorkoutScreen.kt` — logger and preview screen
+- `app/ui/WorkoutEditor.kt` — full-list editor: reorder, add, replace, remove
+- `data/ExerciseOrder.kt` — the editor's moves, inserts, removals and substitutions in storage
+- `app/CurrentSession.kt` — id of the workout in progress
+- `app/ExerciseSelection.kt` — which exercise the logger shows
+- `app/SetInput.kt`, `app/TargetText.kt`, `app/PreviousSummary.kt` — typed load/reps/RIR; next-set target and previous-sets lines
+
+Rule: Finish is one write that also marks the workout for upload (`SessionStore.kt`); `finishAndPush`
+starts the upload and never waits for it.
+
+## Preview and time budget
+- `app/PreviewDraft.kt` — preview draft, 20/30/45-minute choices, manual edits
+- `app/WorkoutPreviewText.kt` — preview wording
+- `app/BudgetHistory.kt` — recent set counts and rest intervals for estimates
+- `domain/TimeBudget.kt` — sets that fit a time budget; logged intervals already include rest
+
+## Rest timer
+- `app/WorkoutTiming.kt` — rest-target resolution, rest and elapsed time
+- `app/CurrentRest.kt`, `app/CurrentRestStore.kt` — the current rest extension, kept across restarts; derived from saved overrides, never the display target
+- `app/RestCountdown.kt` — ongoing countdown notification and its service
+- `app/RestAlert.kt` — end-of-rest alarm and chime; a changed channel setting needs a new channel id
+- `app/ui/WavyProgress.kt` — wavy bar for rest and upload
+- `app/debug/DebugRestAlertReceiver.kt` — debug-only adb hook that posts rest alerts and check-in reminders
+
+## Quick input and voice
+- `app/QuickInputOwner.kt`, `app/QuickInputStore.kt`, `app/ui/QuickInputDialog.kt` — quick questions and ideas (the dialog also extends rest); file store with atomic replace
+- `app/VoiceDraft.kt`, `app/OnDeviceVoice.kt`, `app/ui/VoiceInput.kt` — hold-to-talk dictation; on-device recognizer only, never the default one
+
+## History
+- `app/HistoryViewModel.kt`, `app/HistoryMapping.kt`, `app/ui/HistoryScreen.kt` — workout and exercise lists, labels, copy, discarding a refused upload
+- `data/HistoryDownload.kt` — paged history download; recheck multi-page snapshots before retiring local entries
+
+## Progress and body
+- `app/ProgressViewModel.kt`, `app/ProgressText.kt`, `app/ui/ProgressScreen.kt` — Progress and Body screens, adding and deleting check-ins
+- `app/BodyText.kt` — measurement and trend wording
+- `app/CheckInReminder.kt` — check-in reminder and its alarm
+- `domain/Progress.kt` — per-exercise status, readiness, dip alerts
+- `domain/Body.kt` — waist and weight trends, goal date
+- `domain/ExerciseCue.kt` — rep comparison with earlier sessions
+- `app/WorkoutReview.kt`, `app/ui/CompletionFeedback.kt` — comparison card after Finish
+
+## Coach
+- `app/CoachNotesViewModel.kt`, `app/CoachNotesText.kt`, `app/ui/CoachNotesCard.kt`, `app/ui/CoachNoteStyle.kt` — Home brief card, full checklist, wording and icons
+- `domain/CoachNotes.kt` — groups notes: workout, general, other, done
+- `data/CoachNotesStore.kt` — latest coach note in Room
+- `data/CoachDelivery.kt`, `data/CoachReceiver.kt` — coach request and reply slots, file-backed inbox
+- `data/CoachSnapshot.kt`, `domain/WeeklyReview.kt` — 28-day snapshot and weekly findings sent for review
+- `app/LocalWorkoutReviewOwner.kt`, `app/ui/LocalWorkoutReview.kt` — debug on-device review, bound account only
+- `app/coachLab/CoachLab.kt`, `data/coachLab/LabCoach.kt` — Coach Lab flavour: local demo coach; `app/standard/CoachLab.kt` is its no-op stub
+
+## Sync and account
+- `data/CloudAccount.kt`, `app/CloudViewModel.kt` — Supabase client and sign-in state
+- `data/SessionSync.kt` — pushes workouts and check-ins; refreshes all synced data
+- `app/UploadRunner.kt` — one upload at a time, outside the workout's action lock
+- `data/UploadFailure.kt` — upload errors: offline, account, rejected, other
+- `app/NetworkValidation.kt` — notices a validated network
+- `data/CheckInUploads.kt` — check-in uploads and deletes in order; a delete waits for an upload in flight
+- `data/SessionMapping.kt` — sessions between server JSON, Room rows and push payloads
+- `data/ReferenceSync.kt`, `data/ReferenceStore.kt` — exercises and programs from the server, stored in Room
+- `domain/Program.kt` — programs, next-workout rotation (continues across republished versions), prefill
+
+## Local storage
+- `data/WorkoutDatabase.kt` — Room database and migrations; from v4 on, migrate, never reset
+- `data/SessionStore.kt` — sessions, exercises, sets, sync revisions
+- `data/CheckInStore.kt` — check-ins: cache, pending, queued deletions

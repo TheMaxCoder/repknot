@@ -1,7 +1,8 @@
 # Repknot
 
 Native Kotlin/Compose workout logger. Read `Repknot-PRD.md` for product scope,
-`docs/architecture.md` for boundaries, and `README.md` for setup.
+`docs/architecture.md` for boundaries, and `README.md` for setup. Before editing Kotlin,
+find the files in [the code map](docs/code-map.md).
 
 ## Start and resume
 - Read `docs/status.md` on entry and run `scripts/review-due`; mention anything it reports.
@@ -158,7 +159,7 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 `docs/delegation/README.md`. If you are the worker, execute the task; don't re-delegate.
 
 ## Commands
-- `scripts/check` — feature-list and docs rules, debug build, Android lint, unit tests; result recorded.
+- `scripts/check` — feature-list, docs and code-map rules, debug build, Android lint, unit tests; result recorded.
 - `scripts/features [status|validate|evidence|apply <report>]` — the feature list and its evidence.
 - `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).

@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Exercise scripts/check-code-map on a fixture repository.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp"/{scripts,docs}
+cp scripts/check-code-map "$tmp/scripts/"
+cd "$tmp"
+git init -q
+main=android/app/src/main/java/com/repknot/app
+mkdir -p "$main/ui/theme" android/app/src/test/java/com/repknot/app android/app/src/debug/java/com/repknot/app
+printf 'package com.repknot.app\nclass Logger\nprivate class Helper\nfun log() = Unit\n' > "$main/Logger.kt"
+printf 'package com.repknot.app.ui.theme\nfun Theme() = Unit\n' > "$main/ui/theme/Theme.kt"
+printf 'package com.repknot.app\nclass LoggerTest\n' > android/app/src/test/java/com/repknot/app/LoggerTest.kt
+printf '# Code map\nRun `scripts/check` first.\n- `app/Logger.kt` — the logger\n- `app/ui/theme/` — theme\n' > docs/code-map.md
+git add -A
+run() { scripts/check-code-map > out 2>&1 && status=0 || status=$?; }
+pass() { run; [ "$status" = 0 ] || { echo "$1: expected a pass, got:" >&2; cat out >&2; exit 1; }; }
+fails() { run; [ "$status" = 1 ] && grep -q "$2" out || { echo "$1: expected a failure saying '$2', got:" >&2; cat out >&2; exit 1; }; }
+
+fails 'named file never confirmed' 'app/Logger.kt: line not confirmed yet'
+scripts/check-code-map --confirm app/Logger.kt
+pass 'confirmed map; folder entry covers the theme; tests and script paths ignored'
+
+printf 'package com.repknot.app\nclass Receiver\n' > android/app/src/debug/java/com/repknot/app/Receiver.kt
+git add -A
+fails 'new file in another source set' 'app/debug/Receiver.kt: not in the code map'
+echo '- `app/debug/Receiver.kt` — debug hook' >> docs/code-map.md
+scripts/check-code-map --confirm app/debug/Receiver.kt
+pass 'new file named and confirmed'
+
+printf 'private class Inner\nfun more() = Unit\n' >> "$main/Logger.kt"
+pass 'private types and functions do not change the shape'
+printf 'data class Entry(val id: String)\n' >> "$main/Logger.kt"
+fails 'new public type' 'declarations changed (added: class Entry; removed: none)'
+scripts/check-code-map --confirm app/Logger.kt
+pass 'reshaped file confirmed'
+
+git rm -qf android/app/src/debug/java/com/repknot/app/Receiver.kt
+fails 'deleted file still named' 'names app/debug/Receiver.kt, which is not a tracked source'
+sed -i '/Receiver/d' docs/code-map.md
+pass 'stale line removed'
+
+for _ in $(seq 1300); do printf 'word ' >> docs/code-map.md; done
+fails 'map over the word cap' 'over the cap of 1000'
+echo 'test-code-map: ok'

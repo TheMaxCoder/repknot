@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Feature-list rules (scripts/features validate), docs checks (scripts/check-docs), the evidence
-# recorder test (scripts/test-e2e-evidence), debug build, Android lint, unit tests.
+# recorder test (scripts/test-e2e-evidence), the code map (scripts/test-code-map, scripts/check-code-map),
+# debug build, Android lint, unit tests.
 # Appends the result to .check-results/check.jsonl (ignored), tied to the commit:
 #   {"commit": "<sha>", "dirty": false, "ran_at": "...", "args": [], "result": "pass" | "fail"}
 # "dirty": uncommitted changes in android/; extra Gradle args other than --offline mark the run
@@ -11,6 +12,8 @@ repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 "$repo_root/scripts/features" validate || exit 1
 "$repo_root/scripts/check-docs" || exit 1
 "$repo_root/scripts/test-e2e-evidence" || { echo "check: FAILED scripts/test-e2e-evidence (evidence writer/reader)"; exit 1; }
+"$repo_root/scripts/test-code-map" || { echo "check: FAILED scripts/test-code-map (code map check)"; exit 1; }
+"$repo_root/scripts/check-code-map" || exit 1
 
 cd "$repo_root/android"
 status=0

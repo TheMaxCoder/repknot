@@ -12,6 +12,9 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
 - `scripts/check-docs` — the docs rules alone (links, task statuses, status page, orphans); part
   of `scripts/check`.
 - `scripts/test-e2e-evidence` — the evidence writer and reader with a stub Maestro; part of `scripts/check`.
+- `scripts/check-code-map [--confirm <path>…]` — every Kotlin source has a line in `docs/code-map.md`
+  and named files keep their confirmed classes; `--confirm` records a reread line. Part of `scripts/check`,
+  with `scripts/test-code-map` testing it on a fixture.
 - `scripts/airtable-normalize <export-dir>` — regenerate import-ready CSVs from a
   private Airtable export (`private-data/README.md` describes the layout).
 - `python3 -B scripts/coach-eval/database.py` — synthetic sync and mailbox checks
