@@ -77,7 +77,10 @@ temporary alternate workout choice resets on republish.
 
 **Planned (task 094, owner decision 2026-12-17):** small reversible actions, such as filing a
 swapped exercise under a new catalog exercise and moving that session's sets to it, happen
-automatically, reported in the brief with an undo. Record the rule here when it ships.
+automatically, reported in the brief with an undo. Owner decision 2026-12-20: a change request
+in a workout note for an exercise's rest time counts as such a small reversible action (a new
+program version with only that rest changed); until the action log and undo ship it is
+proposed in the brief and waits for a yes. Record the rule here when it ships.
 
 **Revisit when** task 094's automatic actions ship, or approvals become the bottleneck.
 

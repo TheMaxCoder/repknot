@@ -59,7 +59,9 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
    inbox in Health. `scripts/review-due` reports new inbox entries without quoting them.
 2. **Action log and undo** (Health). Every automatic action records its reverse; a
    `Coach: undo` note or the laptop chat reverses it.
-3. **Exercise swap** (Health + `scripts/repknot`). Catalog insert (reuse `seed-exercises`
+3. **Exercise swap and rest changes** (Health + `scripts/repknot`). A rest-time change
+   request is published as a new program version with only that rest changed, reported
+   with undo. Catalog insert (reuse `seed-exercises`
    logic) and a session-exercise relabel command with revision bump so the phone syncs;
    reviewer decides; brief reports it with undo. Room/sync impact checked first.
 4. **Change limits in code** (Health): weekly proposal budget, safety exception,
@@ -79,6 +81,15 @@ this file). Step 3 also: synthetic account relabel and undo on the emulator.
   parks new ideas in Health `inbox/app-ideas.jsonl` (also when the brief is held);
   `scripts/review-due` reports the count without quoting it. Shadow review on the real
   history verified in one round; no upload with app feedback seen yet.
+- Step 1b done (2026-12-20, Health `d84f1c4`): a note asking for a rest change was filed as
+  training advice and went unanswered. Every latest-workout note is now numbered and must be
+  sorted as training, change_request or app_feedback; a change request names its route
+  (program, app, already) and the brief item that answers it; code rejects a draft that skips
+  one; the run log records kinds and routes. Shadow review of that workout: sorted as a change
+  request and answered.
+- Owner decision 2026-12-20: rest-time change requests are small reversible actions, applied
+  automatically with undo once step 2 ships ([coaching decisions](../decisions/coaching.md) 3);
+  step 3 gains "apply a rest change as a new program version".
 - Before this task, the same evening (Health `1cc3bcf`, `48628b8`, `1272c98`): cheaper
   model, per-call run log with tokens, carry list and a fixing editor so a review finishes
   in one round (about three calls).
