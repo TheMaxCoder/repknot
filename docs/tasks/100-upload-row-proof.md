@@ -2,7 +2,7 @@
 
 Status: ready · starting commit: record when started
 
-From finding 2 of [the 2026-12-20 change review](../reviews/push/2026-12-20-e6ae4be.md) and
+From finding 2 of the 2026-12-20 change review and
 097's open evidence (F043, F044).
 
 ## Outcome
