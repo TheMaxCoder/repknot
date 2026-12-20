@@ -28,6 +28,7 @@ data class ProgressUiState(
     val declines: Int = 0,
     val recentDip: Boolean = false,
     val today: LocalDate = LocalDate.now(),
+    val pendingCheckInDeletion: Boolean = false,
 )
 
 class ProgressViewModel(
@@ -37,7 +38,7 @@ class ProgressViewModel(
     private val waistGoal: StateFlow<Double>,
     /** Asks the app to sync (pushes check-ins saved on this phone). */
     private val requestSync: () -> Unit,
-    /** Deletes a check-in not uploaded yet without racing its upload (SessionSync.deleteCheckIn). */
+    /** Queues a check-in deletion without racing its upload (SessionSync.deleteCheckIn). */
     private val removeCheckIn: suspend (String) -> Boolean,
     private val today: () -> LocalDate = LocalDate::now,
 ) : ViewModel() {
@@ -46,8 +47,9 @@ class ProgressViewModel(
 
     init {
         viewModelScope.launch {
-            combine(sessions.observeAllSessions(), checkIns.observeAll(), waistGoal) { _, rows, goal -> rows to goal }
-                .collect { (rows, goal) ->
+            combine(sessions.observeAllSessions(), checkIns.observeAll(), waistGoal, checkIns.observeDeletionCount()) { _, rows, goal, deletions ->
+                Triple(rows, goal, deletions > 0)
+            }.collect { (rows, goal, pendingDeletion) ->
                     mutableState.value = withContext(Dispatchers.Default) {
                         val history = sessions.history()
                         val prescriptions = reference.activeProgram()?.workouts?.flatMap { it.exercises }.orEmpty()
@@ -64,7 +66,7 @@ class ProgressViewModel(
                             names = items.associate { it.exerciseId to it.name },
                             body = if (rows.isEmpty()) null else bodySummary(checks, now, goal, declines, recentDip),
                             checkIns = rows.sortedByDescending { it.checkedOn }, declines = declines,
-                            recentDip = recentDip, today = now,
+                            recentDip = recentDip, today = now, pendingCheckInDeletion = pendingDeletion,
                         )
                     }
                 }

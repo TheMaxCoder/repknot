@@ -45,7 +45,7 @@ class CheckInUploadsTest {
         assertFalse(dao.get("c1")!!.pending)
     }
 
-    @Test fun deletingARowWhileItUploadsLeavesItUploaded() = runBlocking {
+    @Test fun deletingARowWhileItUploadsDeletesItAfterUpload() = runBlocking {
         val dao = db.checkIns()
         dao.add(CheckInRow("c1", "2026-11-01", waistCm = 90.0))
         val uploads = CheckInUploads(dao)
@@ -57,12 +57,37 @@ class CheckInUploadsTest {
             val delete = async { uploads.delete("c1") { remoteDeleted += it } }
             repeat(5) { yield() }
             release.complete(Unit)
-            // The upload won: the row stays, shown as uploaded, instead of vanishing locally only.
-            assertFalse(delete.await())
+            // The in-flight upload completes before deleting that same server row.
+            assertTrue(delete.await())
             assertNull(push.await())
         }
-        assertFalse(dao.get("c1")!!.pending)
-        assertTrue(remoteDeleted.isEmpty())
+        assertNull(dao.get("c1"))
+        assertEquals(listOf("c1"), remoteDeleted)
+    }
+
+    @Test fun syncedDeleteSurvivesRestartAndRefreshWithoutAffectingSameDayRow() = runBlocking {
+        val dao = db.checkIns()
+        val target = ServerCheckIn("target", "2001-01-01")
+        val keep = ServerCheckIn("keep", "2001-01-01")
+        dao.replaceCache(listOf(target, keep))
+        assertFalse(dao.get(target.id)!!.pending)
+
+        val attempts = mutableListOf<String>()
+        assertTrue(CheckInUploads(dao).delete(target.id) { attempts += it; error("offline") })
+        assertEquals(listOf(keep.id), dao.all().map { it.id })
+        assertEquals(listOf(target.id), dao.deletions())
+
+        // A fresh sync worker sees the durable queue and a stale server snapshot.
+        val reopened = CheckInUploads(dao)
+        assertNull(reopened.refresh({ id ->
+            attempts += id
+            assertEquals(listOf(keep.id), dao.all().map { it.id })
+        }) { listOf(target, keep) })
+        assertEquals(listOf(target.id, target.id), attempts)
+        assertEquals(listOf(keep.id), dao.all().map { it.id })
+        assertTrue(dao.deletions().isEmpty())
+        assertNull(reopened.refresh({ error("delete already confirmed") }) { listOf(keep) })
+        assertEquals(listOf(keep.id), dao.all().map { it.id })
     }
 
     @Test fun cancellationRetainsOnlyDeleteIntentUntilAcknowledgement() = runBlocking {
