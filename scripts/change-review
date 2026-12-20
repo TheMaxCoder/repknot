@@ -10,7 +10,8 @@ plus plans that look wrong. It also gives the feature verdicts for docs/features
 the only way a feature's `passes` flag changes. The report lands in
 docs/reviews/push/YYYY-MM-DD-<head>.md for the lead to triage (and `scripts/features apply`)
 before asking to push; nothing is committed here.
-Env: CHANGE_REVIEW_MODEL (default openai-codex/gpt-6.1-sol), CHANGE_REVIEW_THINKING (high).
+Env: CHANGE_REVIEW_MODEL (default openai-codex/gpt-6.1-sol, run through pi; claude/<model>, e.g.
+claude/sonnet, runs the claude CLI with the same read-only tools), CHANGE_REVIEW_THINKING (high).
 """
 import datetime, glob, os, subprocess, sys, tempfile
 
@@ -112,12 +113,21 @@ def main(argv):
                 if previous:
                     f.write(f"\n# Previous report ({os.path.basename(previous)})\n\n" + open(previous, encoding="utf-8").read())
             print(f"change-review: {commits} commit(s) {base[:7]}..{head[:7]}, reviewer {MODEL} ({THINKING})", file=sys.stderr)
-            cmd = ["pi", "-p", "--no-session", "--tools", "read,grep,find,ls", "--no-extensions", "--no-skills",
+            if MODEL.startswith("claude/"):
+                cmd = ["claude", "-p", "--model", MODEL.split("/", 1)[1], "--effort", THINKING,
+                       "--tools", "Read,Grep,Glob", "--strict-mcp-config", "--disable-slash-commands",
+                       "--no-session-persistence", "--system-prompt", SYSTEM]
+                prompt = open(context, encoding="utf-8").read() + \
+                    "\n\nReview the attached commits for regressions before they are pushed."
+            else:
+                prompt = None
+                cmd = ["pi", "-p", "--no-session", "--tools", "read,grep,find,ls", "--no-extensions", "--no-skills",
                    "--no-context-files", "--no-mcp", "--no-prompt-templates", "-na",
                    "--model", MODEL, "--thinking", THINKING, "--system-prompt", SYSTEM,
                    f"@{context}", "Review the attached commits for regressions before they are pushed."]
             try:
-                r = subprocess.run(cmd, cwd=checkout, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT)
+                r = subprocess.run(cmd, cwd=checkout, input=prompt, stdin=None if prompt else subprocess.DEVNULL,
+                                   capture_output=True, text=True, timeout=TIMEOUT)
             except subprocess.TimeoutExpired:
                 print("change-review: reviewer timed out", file=sys.stderr); return 1
         finally:
