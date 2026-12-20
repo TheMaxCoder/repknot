@@ -45,4 +45,7 @@ Red: `./gradlew :app:testDebugUnitTest --tests com.repknot.app.WorkoutTimingTest
 
 ## Handoff
 
-Next action: `scripts/e2e` on the fix commit, install on the phone, then change review with the batch.
+`scripts/e2e` passed all 11 flows on `f13f5eb` (the emulator had lost the test2 sign-in after the
+connected test run; signed back in first). Next action: install on the owner's phone (it
+disconnected before the install), then `scripts/change-review` with the unpushed batch.
+Owner check pending: a tapped target holds for the rest of the workout and on another day.
