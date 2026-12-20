@@ -41,6 +41,19 @@ From finding 2 of the 2026-12-20 change review and
 - Step 2 (F043 view-model test) not done: `WorkoutViewModel` has no JVM test harness (Room DAO,
   `SessionSync` with a live client). It needs fakes for both; worth its own small task.
 
+- Change review `docs/reviews/push/2026-12-20-c0b80dd.md` (Sonnet) left three findings here:
+  - Finding 2: `WorkoutViewModel.discardRefused` runs inside `action`, so it holds `actionMutex`
+    while `SessionSync.discardRefused` waits on the sync mutex; a hanging push then stalls every
+    action. Fix: run it outside `action` with its own guard, as the upload runner does.
+  - Finding 3: every non-auth 4xx counts as refused, including endpoint errors (404 during a
+    deploy, client/server mismatch); then Home's row stops retrying and the page says "Retrying
+    won't help". Options: keep a retry on the refused page, retry first and open on a second
+    refusal, or narrow refused to data statuses (400/409/422 with a PostgREST body). The owner
+    picks; the reviewer's first option is the smallest.
+  - Finding 4: F044's check covers the count, not "says why"; F046's covers only `refusedAfter`.
+    Point F046 at a JVM check of the discard path and the sets-lost count, or leave it false.
+
 ## Handoff
 
-Next action: commit is in; F043's view-model check remains (step 2), then mark done.
+Next action: fix review finding 2 (lock) and ask the owner about finding 3; then F043's
+view-model check (step 2) and better checks for F044/F046 (finding 4); then mark done.

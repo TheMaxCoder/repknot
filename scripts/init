@@ -142,7 +142,7 @@ if a shell pidof "$APP" >/dev/null; then
   echo "READY: $APP running on $SERIAL ($AVD)"
   echo "  screen: $adb -s $SERIAL exec-out screencap -p > /tmp/repknot-screen.png"
   echo "  stop:   scripts/init --stop"
-  unit_active && echo "  idle:   stops itself ${IDLE_MIN} min after the last scripts/init (scripts/e2e runs it)"
+  if unit_active; then echo "  idle:   stops itself ${IDLE_MIN} min after the last scripts/init (scripts/e2e runs it)"; fi
 else
   echo "FAILED: $APP is not running after launch. Recent crash and error log:" >&2
   a logcat -d -b crash 2>/dev/null | tail -40 >&2
