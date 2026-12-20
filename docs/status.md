@@ -8,6 +8,7 @@ Parked by the owner (2026-12-11): [050 — Work through Linear tickets and pull 
 Mention it in one line and ask whether to start; its defaults are already decided, so don't re-open them.
 
 ## Open work
+- App: [099 — A changed rest target applies on every day and stays](tasks/099-rest-target-every-day.md).
 - Coaching: [082 — Autonomous personal coach](tasks/082-autonomous-coach.md) is the plan; for
   “continue”, resume its current child. For the next ordinary upload follow
   [082 Resume here](tasks/082-autonomous-coach.md#resume-here).

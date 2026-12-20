@@ -32,6 +32,43 @@ class RestOverrideTest {
         }
     }
 
+    @Test fun aTargetChosenWithoutAPlanSurvivesAProgramReload() = runBlocking {
+        // Task 099: the exercise is planned on another day; reloading that program kept
+        // clearing the target chosen on a day where it was unplanned.
+        val db = Room.inMemoryDatabaseBuilder(context, WorkoutDatabase::class.java).build()
+        val ref = db.reference()
+        val settings = AppSettings(context)
+        val current = object : CurrentSession {
+            override fun get(): String? = null
+            override fun set(id: String?) = Unit
+        }
+        val vm = WorkoutViewModel(db.sessions(), ref, SessionSync(CloudAccount("", ""), db.sessions(), ref), current, settings)
+        try {
+            ref.insertExercises(listOf(ExerciseRow("lift", "lift", "Lift", "kg", false)))
+            suspend fun publish(version: Int) {
+                db.withTransaction {
+                    ref.deletePrescriptions()
+                    ref.deleteWorkouts()
+                    ref.deletePrograms()
+                    ref.insertPrograms(listOf(ProgramRow("p$version", "rotation", "Program", version, "2025-01-01", null, true)))
+                    ref.insertWorkouts(listOf(ProgramWorkoutRow("w", "p$version", "a", "Day", 0, null)))
+                    ref.insertPrescriptions(listOf(ProgramExerciseRow("r", "w", 0, "lift", 3, 5, 8, 1, 2, 180, 180, null, "kg", null)))
+                }
+                withTimeout(10000) { vm.state.first { it is WorkoutUiState.Today && it.programId == "p$version" } }
+            }
+            publish(1)
+            settings.setRestOverride("lift", null, 150)
+            publish(2)
+            // Retiring runs after the program row arrives; give a wrong clear time to happen.
+            withTimeoutOrNull(3000) { settings.restOverrides.first { it.isEmpty() } }
+            assertEquals(150, restTargetS("lift", null, settings.restOverrides.value))
+            assertEquals(150, restTargetS("lift", null, AppSettings(context).restOverrides.value))
+        } finally {
+            vm.viewModelScope.coroutineContext.job.cancelAndJoin()
+            db.close()
+        }
+    }
+
     @Test fun programChangeRetiresTheOverrideEvenWithoutAnotherTap() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, WorkoutDatabase::class.java).build()
         val ref = db.reference()

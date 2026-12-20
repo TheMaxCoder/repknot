@@ -121,6 +121,14 @@ class WorkoutTimingTest {
         assertEquals(150, restTargetS("press", 150, saved))
     }
 
+    @Test fun aSavedRestTargetAppliesOnEveryDayOfThatExercise() {
+        // Task 099: chosen on a day without a plan, it still applies where the program says 2:00.
+        val unplanned = mapOf(restOverrideKey("press", null) to 180)
+        assertEquals(180, restTargetS("press", 120, unplanned))
+        val planned = mapOf(restOverrideKey("press", 180) to 120)
+        assertEquals(120, restTargetS("press", null, planned))
+    }
+
     @Test fun legacyKeysAreRemovedAndTheExtensionStillWins() {
         assertEquals(listOf("rest_target_s.press"), legacyRestKeys(mapOf("rest_target_s.press" to 120, "rest_target_s.press@180" to 120)))
         val saved = mapOf(restOverrideKey("press", 180) to 120)
