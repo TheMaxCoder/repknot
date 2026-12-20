@@ -267,9 +267,9 @@
       "Resume the workout and see the review disappear"
     ],
     "check": "e2e/workout-review.yaml",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "passes": false,
+    "verified_at": "4d39aef0ef4cee475b45692e06c5621b21aa4bc7",
+    "verified_by": "docs/reviews/push/2026-12-20-4d39aef.md",
     "owner_check": "pending"
   },
   {
