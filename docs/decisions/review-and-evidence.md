@@ -16,19 +16,25 @@ each with a before/after scenario, plus the feature verdicts (3). Default review
 with the same prompt and read-only tools. Reports go to `docs/reviews/push/`; the lead marks
 each finding fixed (commit), task (link) or dismissed (reason) and commits the report.
 `scripts/review-due` says when unpushed code is not covered by a chain of reports starting at
-the remote tip; it never blocks.
+the remote tip; it never blocks. Fixes for a report get one follow-up review of the fix commits
+only (`scripts/change-review <reviewed head>`); its findings are fixed in the batch only for data
+loss, a crash, a security problem or a fix that does not work, and otherwise become a task.
 
 **Why.** An owner-run review once found three regressions that the author, the lead's diff
 review (which compares code with the lead's own spec), the privacy gate and the weekly review
 all missed; reading the code with "what did the user have before?" in mind catches them.
 
+The cap (2026-12-20): one batch on that day took three review rounds, each forcing a full
+check and device-suite rerun of about ten minutes, and the third round found nothing.
+
 **Rejected.** Reviewing every commit or task (more runs, more noise; pushes already batch
 work); a blocking pre-push hook (the privacy gate is the only blocking guard); widening the
-weekly review (runs after the push and dilutes both).
+weekly review (runs after the push and dilutes both); fixing every follow-up finding before the
+push (rounds without end, each with a full device run).
 
-**Consequences.** About one reviewer run per push plus triage; any later commit that changes
-code after a report needs another (smaller) review. Device-only problems still depend on the
-lead's emulator checks.
+**Consequences.** Usually one or two reviewer runs per push plus triage; any later commit that
+changes code after a report needs another (smaller) review. Minor follow-up findings wait one
+push in a task. Device-only problems still depend on the lead's emulator checks.
 
 **Revisit when** reports are mostly noise, or reviews keep missing regressions found later.
 
@@ -72,8 +78,10 @@ work. Models rewrite JSON less freely than Markdown.
 automatically on a pass (a script cannot tell a check that proves nothing); Maestro-only checks
 (rules are better proven by unit tests); a Markdown checklist (easy to rewrite silently).
 
-**Consequences.** Flags lag the code by one push. `scripts/check` and `scripts/e2e` must run on
-a batch's final commit before the change review. A feature whose behavior is removed stays
+**Consequences.** Flags lag the code by one push. `scripts/check` and the full `scripts/e2e`
+suite must run on a batch's final commit before each change review; while building, only the
+touched journeys' flows run. Evidence is per flow, so after a failure `scripts/e2e --failed`
+reruns just the failed flows on the same commit. A feature whose behavior is removed stays
 false for good; a new entry describes the new behavior.
 
 **Revisit when** the reviewer's verdicts prove unreliable, or the list grows too long to read.

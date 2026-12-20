@@ -3,6 +3,7 @@
 # result per flow, tied to the commit it ran on.
 #
 # Usage: scripts/e2e [--no-install] [e2e/<flow>.yaml ...]   (default: every flow in e2e/)
+#        scripts/e2e --failed   rerun only the flows that failed in the latest recorded run
 #
 # Boots/reuses the emulator and installs the current build via scripts/init first.
 # Results: one JSON line per run appended to .check-results/e2e.jsonl (ignored):
@@ -21,10 +22,12 @@ fail() { echo "FAILED: $1" >&2; [ -n "${2:-}" ] && echo "  FIX: $2" >&2; exit 1;
 
 init_args=()
 flows=()
+failed=false
 for arg in "$@"; do
   case "$arg" in
     --no-install) init_args+=(--no-install) ;;
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --failed) failed=true ;;
+    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) fail "unknown option $arg" "see scripts/e2e --help" ;;
     *) [ -f "$root/$arg" ] || fail "no flow file $arg" "pass a path relative to the repo root, like e2e/<flow>.yaml"
        flows+=("$arg") ;;
@@ -35,6 +38,18 @@ command -v maestro >/dev/null || fail "maestro not installed" "mise use -g maest
 have="$(maestro --version 2>/dev/null | tail -1)"
 [ "$have" = "$MAESTRO_VERSION" ] || echo "warning: maestro $have, flows were written for $MAESTRO_VERSION" >&2
 command -v jq >/dev/null || fail "jq not installed" "install jq"
+
+# Evidence is per flow (scripts/features takes each flow's newest valid result), so rerunning
+# only the failed flows on the same commit completes a full run without repeating the passes.
+if $failed; then
+  [ ${#flows[@]} -eq 0 ] || fail "--failed takes no flow files" "pass either --failed or flow files"
+  last="$root/.check-results/e2e.jsonl"
+  [ -s "$last" ] || fail "no recorded run to rerun" "run scripts/e2e first"
+  mapfile -t flows < <(tail -1 "$last" | jq -r '.flows | to_entries[] | select(.value != "pass") | .key')
+  [ ${#flows[@]} -gt 0 ] || { echo "no failed flows in the latest run"; exit 0; }
+  for f in "${flows[@]}"; do [ -f "$root/$f" ] || fail "flow $f no longer exists" "run the flows by name"; done
+  echo "rerunning: ${flows[*]}"
+fi
 
 serial="${REPKNOT_EMULATOR_SERIAL:-}"
 for file in "$root/.env" "${XDG_CONFIG_HOME:-$HOME/.config}/repknot/local.env"; do

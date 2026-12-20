@@ -65,9 +65,13 @@ applied under `Verified:` / `Not verified:`.
 - Docs, scripts, `domain`, `data` logic with JVM tests: `scripts/check` only.
 - Room schema, migrations, DAOs: also `ANDROID_SERIAL=emulator-5554 ./gradlew
   :data:connectedDebugAndroidTest` after `scripts/init`.
-- UI, navigation, notifications, manifest, permissions: `scripts/e2e` (flows in `e2e/`) and
-  check the touched screens on the emulator; add or fix a flow when a journey changes.
-- Before asking to push: `scripts/e2e` once over the batch. `scripts/init --stop` afterwards.
+- UI, navigation, notifications, manifest, permissions: while building, run only the flows for
+  the journeys you touched (`scripts/e2e e2e/<flow>.yaml …`) and check the touched screens on
+  the emulator; add or fix a flow when a journey changes.
+- After a failed run, `scripts/e2e --failed` reruns only the failures; evidence counts per
+  flow, so never repeat the passes.
+- The full suite (`scripts/e2e`) runs on a batch's final commit: before its change review, and
+  again after fixing review findings. `scripts/init --stop` afterwards.
 
 ## Feature list
 `docs/features.json` says what the app does and whether a reviewer saw it proven
@@ -98,6 +102,9 @@ commit (not push) on `main`.
   triage every finding (fixed, task, dismissed with reason), run `scripts/features apply <report>`,
   and commit the report with `docs/features.json`
   ([review and evidence decisions](docs/decisions/review-and-evidence.md)).
+- If you fixed findings, rerun `scripts/check` and the full suite, then review only the fixes
+  (`scripts/change-review <reviewed head>`). From that follow-up review, fix in this batch only
+  data loss, a crash, a security problem or a fix that does not work; file the rest as a task.
 - Reviewers re-run checks rather than trusting reports, and verify claims against the diff.
 - For a reproducible bug fix, write the smallest regression test first. Run it against
   the unfixed code, confirm it fails for the expected reason, and commit the test
@@ -154,7 +161,8 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 - `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).
 - `scripts/e2e [e2e/<flow>.yaml …]` — run the Maestro flows on the emulator (via `scripts/init`);
-  per-flow pass/fail with the commit goes to the ignored `.check-results/`.
+  per-flow pass/fail with the commit goes to the ignored `.check-results/`; `--failed` reruns
+  the failures of the latest run.
 - `cd android && ./gradlew :app:installDebug` — install on a connected device.
 - Database, CLI, data import and export, delegation, privacy and push gates, reviews:
   `docs/commands.md`.
@@ -169,6 +177,9 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 ## Process and autonomy
 State a short plan for substantial work, then proceed within the authorized task.
 Routine code, dependency, test, and dev Supabase changes do not need repeated approval.
+Once a task or batch is agreed, carry it through building, checks, review rounds and commits
+until it is ready to push; don't stop to ask whether to continue. Stop only for a decision that
+is the owner's, a blocker, or an action this file says to ask about.
 Confirm the database target is dev before operating; ask about destructive actions on
 retained data or unauthorized production/real-data operations. Keep credentials and
 personal health exports out of Git and privileged keys out of clients.

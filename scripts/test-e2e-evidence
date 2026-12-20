@@ -4,19 +4,25 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-mkdir "$tmp"/{scripts,docs,bin}
+mkdir "$tmp"/{scripts,docs,bin,e2e}
 cp scripts/{e2e,features} "$tmp/scripts/"
 cp docs/features.json "$tmp/docs/"
 cd "$tmp"
+touch e2e/start-and-discard-workout.yaml
 git init -q
-git add docs/features.json
+git add docs/features.json e2e
 git -c user.name=Fixture -c user.email=fixture@example.com commit -qm fixture
 printf '#!/bin/sh\nexit 0\n' > scripts/init
 cat > bin/maestro <<'STUB'
 #!/bin/sh
 if [ "$1" = --version ]; then echo 2.13.0; exit; fi
 while [ "$1" != --output ]; do shift; done
-echo '<testsuite><testcase name="start-and-discard-workout"/></testsuite>' > "$2"
+out=$2; shift 2; echo "$*" > "$(dirname "$0")/flows-run"
+if [ -n "${STUB_FAIL:-}" ]; then
+  echo '<testsuite><testcase name="start-and-discard-workout"><failure/></testcase></testsuite>' > "$out"
+else
+  echo '<testsuite><testcase name="start-and-discard-workout"/></testsuite>' > "$out"
+fi
 STUB
 chmod +x bin/maestro scripts/init
 export PATH="$tmp/bin:$PATH"
@@ -31,3 +37,9 @@ mv legacy .check-results/e2e.jsonl
 expect none 'older record without install information'
 scripts/e2e >/dev/null
 expect pass 'fresh install'
+STUB_FAIL=1 scripts/e2e >/dev/null
+expect fail 'failed flow'
+scripts/e2e --failed >/dev/null
+[ "$(cat bin/flows-run)" = e2e/start-and-discard-workout.yaml ] || { echo "--failed ran: $(cat bin/flows-run)" >&2; exit 1; }
+expect pass 'rerun of only the failed flow'
+scripts/e2e --failed | grep -q 'no failed flows' || { echo '--failed after a clean run should do nothing' >&2; exit 1; }
