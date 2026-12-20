@@ -211,8 +211,8 @@
     <string name="rest_channel_description">Plays a short chime and vibrates when a rest reaches its target. Music dips briefly; silent mode mutes the chime.</string>
     <string name="finish_confirm_title">Finish this workout?</string>
     <plurals name="finish_confirm_message">
-        <item quantity="one">%1$d set logged.</item>
-        <item quantity="other">%1$d sets logged.</item>
+        <item quantity="one">%1$d set logged. Finishing locks the workout and uploads it; sets can\'t be changed afterwards.</item>
+        <item quantity="other">%1$d sets logged. Finishing locks the workout and uploads it; sets can\'t be changed afterwards.</item>
     </plurals>
     <string name="finish">Finish</string>
     <string name="resume_workout">Resume workout</string>

@@ -1,4 +1,4 @@
-# Finishing requests upload and locks logging; Done returns Home.
+# Finishing uploads the workout (signed in as test2) and locks logging; Done returns Home.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
@@ -9,9 +9,14 @@ appId: com.repknot.app
 - assertVisible: "Workout review"
 - assertVisible: "Last 7 days.*"
 - assertNotVisible: "Log set"
+- assertNotVisible: "Resume workout"
+- assertNotVisible: "Share"
+- assertNotVisible: "Copy workout"
+- assertNotVisible: "Discard"
+# The emulator is signed in as test2, so the workout must actually reach the server.
 - extendedWaitUntil:
     visible:
-      text: "Uploaded|Saved on phone · uploads when online"
+      text: "Uploaded"
     timeout: 60000
 - tapOn: "Done"
 - assertVisible: "Start"

@@ -15,8 +15,10 @@ appId: com.repknot.app
 - tapOn: "Edit workout"
 - tapOn: '1\. .*, 0 sets logged'
 - tapOn: "Replace"
-- tapOn: "Barbell curl|Face pull"
+# Whichever workout the rotation is on, take the first exercise not already in it (those end in
+# "· in workout" and do not match). workout-review uploads a workout each run, so the rotation moves.
+- tapOn: "Back squat|Bench press|Incline dumbbell press|Barbell curl|Face pull|Lat pulldown"
 - tapOn: "Done"
-- assertVisible: "Barbell curl|Face pull"
+- assertVisible: "Back squat|Bench press|Incline dumbbell press|Barbell curl|Face pull|Lat pulldown"
 - assertNotVisible: "987"
 - runFlow: common/discard-workout.yaml
