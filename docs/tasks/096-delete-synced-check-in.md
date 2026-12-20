@@ -1,6 +1,6 @@
 # 096 — Delete a saved check-in
 
-Status: implemented; local verification passed · isolated release base: `3e78f90`
+Status: done · starting commit `3e78f90` (last pushed commit; merged into main as `5caf9f8`)
 
 ## Outcome
 
@@ -49,3 +49,19 @@ new schema unless verification shows an actual requirement. Hosted behavior is u
 
 - Review the exact diff from `3e78f90`, including the red-only test commit `525b61e`. The synced deletion test uses a fake transport. The UI flow has no account and verifies an offline deletion/restart; these checks complement each other.
 - Production configuration, a live server deletion, independent review, and phone delivery were not verified. No production data, main checkout code, or remote branch changed. Existing rollout hold remains.
+
+## Lead review (2026-12-20)
+
+- Re-ran red/green: `525b61e` fails at the delete call; `2eb6618` data suite 38 passed, 3 skipped.
+- Gap found: the isolated UI flow deleted only unsynced rows ("waiting to upload"), which
+  could already be deleted before 096, so it did not prove the synced case. Replaced it with
+  `e2e/delete-synced-check-in.yaml` in the standard suite: on the dev build signed in as the
+  synthetic test account it saves a check-in, waits for the upload, cancels once, deletes,
+  waits for the server confirmation and relaunches. Before 096 it fails (no Delete on a
+  synced row). The isolated flow is removed.
+- Live check: flow passed; querying the dev server as the synthetic account found no
+  check-in left for that day. Merged data suite: 42 tests, 0 failures, 3 skipped.
+- Merge: F037 collided with a different feature on main; renumbered F041.
+- The test emulator had been signed out since task 095; it is signed in again as the
+  synthetic account.
+- Not verified: the owner's phone (held with phone builds).

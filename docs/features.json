@@ -599,7 +599,7 @@
       "Cancel once and verify it remains; confirm and verify only that row is removed",
       "Reconnect after offline deletion and verify the check-in stays gone"
     ],
-    "check": null,
+    "check": "e2e/delete-synced-check-in.yaml",
     "passes": false,
     "verified_at": null,
     "verified_by": null,
