@@ -7,6 +7,12 @@ task; finished task files leave after they are pushed (`scripts/tidy`), and Git 
 Parked by the owner (2026-12-11): [050 — Work through Linear tickets and pull requests](tasks/050-pr-and-linear-flow.md).
 Mention it in one line and ask whether to start; its defaults are already decided, so don't re-open them.
 
+From 2027-01-03, once: measure [the code map](code-map.md) (added 2026-12-20). Run
+`waymark --since 14d .` and compare searches per session with 24 before the map; check the
+change reviews since then for a missed companion file or a broken rule the map names. Tell the
+owner both results (they decide whether it joins the harness guide), then delete this paragraph.
+Expires: 2027-01-31.
+
 ## Open work
 - App: [099 — A changed rest target applies on every day and stays](tasks/099-rest-target-every-day.md) (F045 check in; awaiting review).
 - App: [100 — Prove the waiting-to-upload row; a way out for a refused workout](tasks/100-upload-row-proof.md) (B built; F043 check left).
