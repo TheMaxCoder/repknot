@@ -32,17 +32,17 @@ Native Kotlin/Compose workout logger. Read `Repknot-PRD.md` for product scope,
 - Small, clear, locally verifiable change: implement directly; no task file.
 - Dependent steps, meaningful uncertainty, or likely handoff: create or update
   `docs/tasks/NNN-short-name.md` with an execution plan and progress.
-- Consequential architecture choice that future work depends on: record a short
-  ADR in `docs/decisions/NNN-short-name.md` when decided. This is independent of
-  task size. Routine implementation details do not need ADRs.
+- Consequential choice that future work depends on: record it in the topic file in
+  `docs/decisions/` (sync and data, navigation, review and evidence, coaching; add a topic
+  only when none fits) when decided, independent of task size. Routine details need none.
 - Upgrade a small task to a plan if investigation warrants it. State the choice
   briefly and proceed; classification and planning do not require approval.
 - A task file contains: status, starting commit, outcome/acceptance, scope, plan/progress,
   decisions/discoveries, verification, and handoff. Keep enough context to resume
   without chat history; link stable repo docs instead of copying them.
-- An ADR contains: status/date, context, decision, alternatives, consequences.
-  Record accepted choices, not an approval ceremony. If superseded, link the new
-  decision rather than silently rewriting the original rationale.
+- A decision file holds only what is in force: per decision, the decision, why, rejected
+  alternatives, consequences and "Revisit when". Change it in place in the same commit as
+  the code, and say in the commit message what changed and why; Git keeps the old wording.
 
 ## Checkpoint and finish
 - Update task notes after meaningful milestones, discoveries, and before stopping
@@ -71,7 +71,7 @@ applied under `Verified:` / `Not verified:`.
 
 ## Feature list
 `docs/features.json` says what the app does and whether a reviewer saw it proven
-([ADR 009](docs/decisions/009-feature-list.md)). When a task adds or changes a user-visible
+([review and evidence decisions](docs/decisions/review-and-evidence.md)). When a task adds or changes a user-visible
 behavior, the lead appends an entry (next id, `passes: false`, a check if one exists); entries
 never change or disappear once pushed. Nobody edits `passes`: only the reviewer's verdicts,
 applied with `scripts/features apply`. Workers never edit the file.
@@ -90,14 +90,14 @@ commit (not push) on `main`.
 - Always flag under `Review:` (and in the task notes): RLS/grants/security-definer or
   auth changes, migrations that drop or rewrite data, sync/conflict/revision logic,
   destructive device or database actions, weakened or skipped tests, new dependencies,
-  deviations from an ADR or the task plan, and guesses about requirements.
+  deviations from a decision file or the task plan, and guesses about requirements.
 - Record the task's starting commit in its file so the reviewer can diff the range.
   The final report lists commits, verification, open concerns, and the next action.
 - Before asking the owner to push: run `scripts/check` and `scripts/e2e` on the final commit
   (their results are the feature evidence), then `scripts/change-review` on the unpushed commits;
   triage every finding (fixed, task, dismissed with reason), run `scripts/features apply <report>`,
   and commit the report with `docs/features.json`
-  ([ADR 008](docs/decisions/008-pre-push-change-review.md)).
+  ([review and evidence decisions](docs/decisions/review-and-evidence.md)).
 - Reviewers re-run checks rather than trusting reports, and verify claims against the diff.
 - For a reproducible bug fix, write the smallest regression test first. Run it against
   the unfixed code, confirm it fails for the expected reason, and commit the test

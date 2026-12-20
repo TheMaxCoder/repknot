@@ -52,4 +52,4 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
   model into `docs/reviews/push/`; the lead triages before asking to push (ADR 008).
 - `scripts/review-due` — says whether a change review or the weekly review is due (advisory).
 - `scripts/weekly-review` — weekly fresh-eyes review by another model into `docs/reviews/`;
-  the lead triages each finding there ([ADR 007](decisions/007-weekly-fresh-eyes-review.md)).
+  the lead triages each finding there ([review decisions](decisions/review-and-evidence.md)).

@@ -22,8 +22,8 @@ review, visible progress and the handoff. Keep the existing [delegation rules](.
    Keep one outcome small enough to review in full. Commit tested steps. Get an independent
    review before dependent work or deployment. Record the exact range, checks, skips and
    verdict. Split oversized diffs at commits; check for gaps and truncation. Static review
-   is not a test run. Preserve [release review](../decisions/008-pre-push-change-review.md)
-   and [reviewer-only evidence](../decisions/009-feature-list.md).
+   is not a test run. Preserve [release review](../decisions/review-and-evidence.md)
+   and [reviewer-only evidence](../decisions/review-and-evidence.md).
 
    If a decision, failed prerequisite or unavailable reviewer blocks an item, record the
    reason and the smallest next action. Park dependents and continue independent approved

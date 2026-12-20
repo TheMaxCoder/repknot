@@ -41,9 +41,9 @@ nothing. A change in circumstances can invalidate a previously useful finding.
   deload) require independent review and an owner decision. Nutrition is advice,
   not an automatic prescription. No inferred consent, additional provider,
   private input transfer, new spend, deployment or public release from this plan.
-- Keep [ADR 010](../decisions/010-portable-coach.md), [012](../decisions/012-health-workspace.md),
-  [013](../decisions/013-live-briefs.md) and [014](../decisions/014-workout-signal.md).
-  Revisit [011](../decisions/011-coach-delivery.md) only for an identified delivery gap.
+- Keep [ADR 010](../decisions/coaching.md), [012](../decisions/coaching.md),
+  [013](../decisions/coaching.md) and [014](../decisions/coaching.md).
+  Revisit [011](../decisions/coaching.md) only for an identified delivery gap.
 
 ## Outcomes and evidence
 
@@ -78,7 +78,7 @@ one before investigating the next. Prioritize a real decision over another demo.
   on Health `086-rep-claim-audit`, not active in the running checkout. Other
   numerical claims remain open.
 - task 087 — M1/M2/M7 interactive and upload instructions
-  separated, current conclusions shared in Health `d10e327` per [ADR 015](../decisions/015-coaching-conversation-memory.md).
+  separated, current conclusions shared in Health `d10e327` per [ADR 015](../decisions/coaching.md).
   Fresh synthetic conversations and a no-write advisory review passed. Ordinary
   recall, correct use of the advice and owner benefit remain unverified.
 - task 088 — M2/M7 descriptive workout history and downstream
@@ -87,7 +87,7 @@ one before investigating the next. Prioritize a real decision over another demo.
   2026-12-14: signal and review worked, the draft missed owner-made differences, the
   critique deferred twice and the phone kept a stale brief. Fixed with a code-built fact
   sheet, five-question gate, repair round, neutral fallback, pinned model and a
-  scheduled check ([ADR 016](../decisions/016-scheduled-workout-check.md)); the same
+  scheduled check ([ADR 016](../decisions/coaching.md)); the same
   upload was then reviewed and published. **Integrated**; ordinary use pending.
 
 ## Implementation order

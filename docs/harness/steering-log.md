@@ -5,6 +5,11 @@ shows, add a guide (instructions, scaffolding) or a sensor (a check), as code wh
 then confirm it fires. Three lines per entry; newest first. Worker-specific misses stay in
 `docs/delegation/README.md` (miss log).
 
+- 2026-12-20 · decisions · Gap: 16 ADRs amended each other (coaching in 9 files), and three
+  stated rules the code no longer followed. Added: 4 topic files of current decisions, changed
+  in place (guide) + check-docs rules: Status/Updated, "Revisit when", 250-line cap (sensor);
+  the weekly review now asks for decision drift. Fires: the rules failed on a broken copy.
+
 - 2026-12-20 · docs · Gap: docs/ kept every finished task and report (147 files, a 165-line status
   diary), links rotted unnoticed (one broken ADR link), and nothing removed old records.
   Added: `scripts/check-docs` in `scripts/check` (sensor) and `scripts/tidy` + a `review-due` line (guide).

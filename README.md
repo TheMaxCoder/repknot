@@ -44,10 +44,10 @@ android/data    Room cache and drafts, Supabase client, sync
 supabase/       migrations and pgTAP tests
 ```
 
-- **Data model** ([ADR 002](docs/decisions/002-training-data-model.md)): exercises,
+- **Data model** ([decisions](docs/decisions/sync-and-data.md)): exercises,
   immutable program versions, and sessions that snapshot their prescription, so editing
   a program never rewrites history.
-- **Sync** ([ADR 001](docs/decisions/001-sync-model.md)): server data is cached on the
+- **Sync** ([decisions](docs/decisions/sync-and-data.md)): server data is cached on the
   phone, in-progress workouts stay local, finished ones are pushed whole. Revisions
   detect conflicts instead of a general sync framework.
 - **Access**: row-level security limits every table to its owner. The app ships only the

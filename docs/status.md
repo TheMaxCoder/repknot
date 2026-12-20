@@ -20,7 +20,8 @@ Mention it in one line and ask whether to start; its defaults are already decide
   (change-review finding on 095; before phone builds resume).
 - Paused by the owner: [027 — Workout timing](tasks/027-workout-timing.md) (the rest alert does not
   buzz the watch; the next probes are in its handoff).
-- Done, leaving at the next push: [095 — Finish means finish](tasks/095-finish-means-finish.md) (an
+- Done, leaving at the next push: [098 — Decisions as current topic files](tasks/098-decision-topic-files.md),
+  [095 — Finish means finish](tasks/095-finish-means-finish.md) (an
   online upload after Finish not yet seen on a real workout) and
   [096 — Delete a saved check-in](tasks/096-delete-synced-check-in.md).
 
@@ -30,7 +31,7 @@ signed in as test2 again (2026-12-20). Before asking to push: `scripts/check`, `
 then `scripts/change-review` on the unpushed commits (ADR 008).
 
 ## Reviews
-Weekly fresh-eyes review ([ADR 007](decisions/007-weekly-fresh-eyes-review.md)): `scripts/weekly-review`;
+Weekly fresh-eyes review ([review decisions](decisions/review-and-evidence.md)): `scripts/weekly-review`;
 the newest report is in `docs/reviews/`. `scripts/review-due` says when one is due.
 
 ## Next priorities

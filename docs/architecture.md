@@ -38,7 +38,7 @@ closes the preview and prompts the user to reopen it. A delayed preview Start
 cannot fall back to starting the full workout. Started sessions keep their
 saved prescription across reference refreshes.
 
-The app shell (task 030, [ADR 004](decisions/004-app-navigation-and-history.md)) has
+The app shell ([navigation decisions](decisions/navigation.md)) has
 Home, History and Progress bottom destinations with independent saveable detail stacks.
 Settings opens from the originating page; detail Back returns to that origin. Reselecting
 a tab returns to its root. History has independent Workouts/Exercises list positions
@@ -61,9 +61,9 @@ and an offline restart or stale refresh cannot bring the entry back while deleti
 is queued. The UI shows pending deletion until sync confirms the request. The
 existing bound-account and owner-only server filters remain unchanged. ([096](tasks/096-delete-synced-check-in.md))
 
-Program versions (task 038, [ADR 006](decisions/006-program-versions-and-coach-publishing.md)):
-the coach workspace publishes new versions directly; the rotation counts sessions from every
-cached version with the active program's key, matched by workout key.
+Program versions ([coaching decisions](decisions/coaching.md) 3): the rotation counts sessions
+from every cached version with the active program's key, matched by workout key. Publishing a
+version needs the owner's approval of the exact change.
 
 [Verified coaching reads](tasks/081-live-continuity.md) check paged workout rows against
 independent inventories before generating the Health view. Private automation
@@ -75,12 +75,12 @@ principles before seeing the draft. Its advice feeds the critique, not the
 publisher. Changed principles invalidate an in-flight assessment, but do not
 trigger another review on their own. No new Android storage or authority.
 
-[Live Health briefs](decisions/013-live-briefs.md) use this same notes path. A private
-[listener](decisions/014-workout-signal.md) receives empty signals on uploaded
-workout changes, including Session notes. Health checks metadata before export and
-rechecks the export before publication. Quick input remains device-local.
+Live Health briefs use this same notes path ([coaching decisions](decisions/coaching.md) 2, 4):
+a scheduled laptop check compares upload metadata with its watermark and reviews only on a
+change; the database's empty per-session broadcast is no longer used. Health rechecks the
+export before publication. Quick input remains device-local.
 
-Coach notes (task 034, [ADR 005](decisions/005-coach-notes.md)): coach tools publish
+Coach notes ([coaching decisions](decisions/coaching.md) 2): coach tools publish
 append-only briefs with `scripts/repknot publish-notes`; each refresh caches only the newest one
 (Room `coach_notes`, replaced wholesale; a fetch failure never blocks uploads). Home shows it in a
 tappable card under the workout card (task 044). Home shows the first unfinished cue for the
@@ -166,9 +166,9 @@ and the signed-in user's session; RLS restricts every table to its owner. Schema
   must match before adoption. Failed reads leave the affected cache intact. Local drafts
   and pending edits are retained. Server and phone share the ADR 002 shape (sessions → session exercises →
   sets, exercises referenced by uuid on push). Programs and exercises are read-only on
-  the phone and refreshed before sessions. Upload is explicit per workout (task 028):
-  finishing keeps it local; only an Upload tap marks it for push/retry. While it runs, the
-  footer shows `SessionSync.step` (account, reference, history, check-ins, workouts) with a
+  the phone and refreshed before sessions. Confirming Finish requests the upload
+  (task 095; [sync decisions](decisions/sync-and-data.md) 4). While it runs, the status under
+  the title shows `SessionSync.step` (account, reference, history, check-ins, workouts) with a
   animated wavy step bar (tasks 041 and 043). The rest timer uses the same custom indicator,
 which respects system animation duration settings. History includes
   those local completed records. Refresh still downloads independently.
@@ -191,16 +191,11 @@ which respects system animation duration settings. History includes
   "last 4 weeks" line and for the too-fast checks (verdict and dip alert), which should react quickly.
 - Persist edits and pending sync together, retain stable IDs, and handle retries without duplicates.
 - Upload acknowledgements must not discard newer local edits, and no writer (Android,
-  web, ChatGPT, CLI) may silently overwrite another's change. Revision rules are in
-  ADR 001. Session revisions govern sync; individual sets do not have sync revisions.
+  web, ChatGPT, CLI) may silently overwrite another's change. Revision rules are in the
+  [sync decisions](decisions/sync-and-data.md). Session revisions govern sync; individual sets do not have sync revisions.
 - Imports retain source IDs and ambiguous raw values.
 
-Training data model: [ADR 002](decisions/002-training-data-model.md) — exercises,
-immutable program versions, session prescription snapshots (being implemented in task 006).
-
-Sync model: [ADR 001](decisions/001-sync-model.md) — server data cached and refreshed on
-open, in-progress sessions phone-only, finished sessions pushed whole with retry and
-revision-based conflict detection. No general sync framework.
+Why the sync model and data model are shaped this way: [sync and data decisions](decisions/sync-and-data.md).
 
 ## Offline completion feedback
 
@@ -214,15 +209,15 @@ less than 14 days apart. Eligibility counts require at least one complete exerci
 without discarding timing for partial sessions. Home checks the latest nonfuture
 completion for disputes before showing an older comparison. A match
 requires the same position, unit, mode, top load and number of top sets.
-Details use the existing exposure formatter. Resume removes the review.
+Details use the existing exposure formatter.
 This path needs no coaching account, model response or upload.
 
 ## Health and Repknot
 
-[ADR 012](decisions/012-health-workspace.md) names Health as the single private
+The [coaching decisions](decisions/coaching.md) name Health as the single private
 coaching workspace. Its `./refresh` calls `scripts/coach-export` for a compact
 read-only snapshot. Health owns coaching instructions, rationale and retained
-reviews. [ADR 015](decisions/015-coaching-conversation-memory.md) separates
+reviews. Health separates
 interactive coaching from automatic brief instructions. Current coaching conclusions
 stay in Health and inform both modes without granting publication rights. Repknot
 owns workout records, offline operation and local validation.
@@ -255,7 +250,7 @@ Task 052 adds a pure domain replay in
 `WeeklyReview.kt`. It compares the latest eligible exposure from the last seven
 calendar days with the prior and earliest comparable entries in a 28-day window.
 The result carries source exposures and exclusion reasons. It uses the Progress
-comparison rules with additional eligibility checks. Task 057 consumes it locally. See [ADR 010](decisions/010-portable-coach.md).
+comparison rules with additional eligibility checks. Task 057 consumes it locally.
 
 Task 053 adds a test-only JVM projection
 (`:domain:coachCases`) and standalone evaluation under `scripts/coach-eval/`.
@@ -276,7 +271,7 @@ deduplication only. No background worker or notification is installed.
 Task 056 adds a read-only receiver in data.
 A versioned compact JSON proposal can select one exercise finding reproduced
 by the local weekly review. It cannot supply text, approve changes or execute
-actions. See [ADR 011](decisions/011-coach-delivery.md) for the planned sync
+actions. See [coaching decisions](decisions/coaching.md) 5 for the planned sync
 boundary. `coachSnapshot` projects a transactional session archive into local
 review facts. A separate digest over the training day and sorted server IDs
 and revisions binds the whole comparison window. Pending completions can
@@ -382,7 +377,7 @@ actual temporary policy relaxation here when introduced.
   only project. Before creating a prod project: log out and use `--db-url`, or keep prod in
   a separate account.
 - Room migrations: from v4 the phone holds real workouts. v4→v5 (session `light`),
-  v5→v6 (check-ins), v6→v7 (timing), v7→v8 (upload intent), v8→v9 (session source), v9→v10 (coach notes) and v10→v11 (rest targets) are explicit migrations tested by `MigrationTest`; every later schema
+  v5→v6 (check-ins), v6→v7 (timing), v7→v8 (upload intent), v8→v9 (session source), v9→v10 (coach notes) and v10→v11 (rest targets) and v11→v12 (check-in deletion queue) are explicit migrations tested by `MigrationTest`; every later schema
   change needs one. Only the synthetic v1–v3 databases may still be reset.
-- Server: the project holds real training history ([ADR 003](decisions/003-single-canonical-project.md)).
+- Server: the project holds real training history ([sync and data decisions](decisions/sync-and-data.md) 1).
   Migrations must preserve data; the 2026-11-01 drop-and-recreate was the last destructive one.

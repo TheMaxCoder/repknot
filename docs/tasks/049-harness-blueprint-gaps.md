@@ -27,7 +27,7 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
    force-stop; History opens a workout) and `scripts/e2e`, which records pass/fail per flow with
    the commit and a dirty flag in the ignored `.check-results/` (renamed from `.e2e-results/` in step 3).
 3. [x] `docs/features.json` (17 entries: 3 Maestro, 10 unit-test checks, 4 without a check yet) +
-   [ADR 009](../decisions/009-feature-list.md); `scripts/features` (status, validate, evidence,
+   [ADR 009](../decisions/review-and-evidence.md); `scripts/features` (status, validate, evidence,
    apply); `scripts/check` runs validate and records its result; `scripts/change-review` attaches
    the evidence and asks for "Feature verdicts". Only the reviewer flips `passes`.
 4. [x] `scripts/check-docs` inside `scripts/check` (task statuses, links, passing features have a

@@ -1,0 +1,85 @@
+# Decisions: review and evidence
+
+Status: current · Updated: 2026-12-20
+
+What holds now for how work is reviewed before and after it leaves, and how "it works" is
+recorded, with the reasons. Commands: [docs/commands.md](../commands.md). Change a decision
+here in the same commit as the scripts; the commit message says what changed and why.
+
+## 1. Pre-push change review (ADR 008)
+
+**Decision.** Before asking the owner to push, the lead runs `scripts/change-review` on the
+commits not on the remote. A model that wrote none of the code reads them read-only in a clean
+temporary checkout and reports at most 5 regressions, wrong-spec results or correctness bugs,
+each with a before/after scenario, plus the feature verdicts (3). Default reviewer
+`openai-codex/gpt-6.1-sol` through pi; `CHANGE_REVIEW_MODEL=claude/<model>` runs the claude CLI
+with the same prompt and read-only tools. Reports go to `docs/reviews/push/`; the lead marks
+each finding fixed (commit), task (link) or dismissed (reason) and commits the report.
+`scripts/review-due` says when unpushed code is not covered by a chain of reports starting at
+the remote tip; it never blocks.
+
+**Why.** An owner-run review once found three regressions that the author, the lead's diff
+review (which compares code with the lead's own spec), the privacy gate and the weekly review
+all missed; reading the code with "what did the user have before?" in mind catches them.
+
+**Rejected.** Reviewing every commit or task (more runs, more noise; pushes already batch
+work); a blocking pre-push hook (the privacy gate is the only blocking guard); widening the
+weekly review (runs after the push and dilutes both).
+
+**Consequences.** About one reviewer run per push plus triage; any later commit that changes
+code after a report needs another (smaller) review. Device-only problems still depend on the
+lead's emulator checks.
+
+**Revisit when** reports are mostly noise, or reviews keep missing regressions found later.
+
+## 2. Weekly fresh-eyes review (ADR 007)
+
+**Decision.** Once a week `scripts/weekly-review` has a model that wrote none of the code
+(default `openai-codex/gpt-6.1-sol`) read AGENTS.md, the architecture notes, the decision files
+and the commits since the last review, read-only in a clean checkout, and report at most 10
+findings to `docs/reviews/YYYY-MM-DD.md`: drift between docs and code (including a decision
+file the code contradicts), duplicated rules, boundary leaks, paths that can strand data. The
+lead triages each finding in the same session. It is advisory and blocks nothing;
+`scripts/review-due` reminds after 7 days.
+
+**Why.** Per-change checks miss drift that only shows across several changes, and the lead
+shares the blind spots of the plans it wrote.
+
+**Rejected.** Pull requests for every change (the owner would approve their own work); a
+scheduled job (needs the machine awake and the reviewer signed in); a reviewer from the lead's
+own model family by default (less independent).
+
+**Consequences.** Reports are public and pass the privacy gate. The read tools are not
+sandboxed; the prompt keeps the reviewer inside its checkout.
+
+**Revisit when** weeks get skipped despite the reminder, or reports stop finding anything.
+
+## 3. Feature list with reviewer-only pass flags (ADR 009)
+
+**Decision.** `docs/features.json` lists user-visible behaviors, each with one check: a
+Maestro flow (`scripts/e2e`) or a JVM test class (`scripts/check`), or none yet. Both scripts
+record results with their commit in the ignored `.check-results/`; a result is evidence only
+while `android/` and `e2e/` are unchanged since its commit. Only the change reviewer flips
+`passes` (verdicts in its report, applied with `scripts/features apply`); the builder never
+grades its own work. `owner_check` records the owner's phone check separately. Entries are
+append-only once pushed (id, area, description, steps never change); `scripts/features
+validate`, run by `scripts/check`, enforces this.
+
+**Why.** "Works" used to live in prose that nobody could re-run, and the author judged its own
+work. Models rewrite JSON less freely than Markdown.
+
+**Rejected.** The lead flipping after re-running a check (grades its own work); flipping
+automatically on a pass (a script cannot tell a check that proves nothing); Maestro-only checks
+(rules are better proven by unit tests); a Markdown checklist (easy to rewrite silently).
+
+**Consequences.** Flags lag the code by one push. `scripts/check` and `scripts/e2e` must run on
+a batch's final commit before the change review. A feature whose behavior is removed stays
+false for good; a new entry describes the new behavior.
+
+**Revisit when** the reviewer's verdicts prove unreliable, or the list grows too long to read.
+
+## History
+
+Replaces ADR 007 (weekly fresh-eyes review), 008 (pre-push change review) and 009 (feature
+list). Original text: `git show ecf5870:docs/decisions/008-pre-push-change-review.md` (and
+`007-…`, `009-…`).
