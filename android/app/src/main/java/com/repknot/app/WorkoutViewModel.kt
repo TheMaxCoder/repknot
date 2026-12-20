@@ -118,7 +118,8 @@ fun sessionState(snapshot: SessionSnapshot, history: List<PastSession>, exercise
 internal fun remainingExercises(exercises: List<ExerciseCompletion>): List<ExerciseCompletion> =
     exercises.filter { it.completed < (it.target ?: 1) }
 
-internal suspend fun finishAndPush(id: String?, now: () -> Long, finish: suspend (String, Long) -> Int, push: suspend () -> Unit) {
+/** Finishes and requests upload; [push] must only start the upload, never wait for it (task 097). */
+internal suspend fun finishAndPush(id: String?, now: () -> Long, finish: suspend (String, Long) -> Int, push: () -> Unit) {
     if (id != null && finish(id, now()) > 0) push()
 }
 
@@ -141,10 +142,15 @@ class WorkoutViewModel(
     private val mutableError = MutableStateFlow<Int?>(null)
     val error: StateFlow<Int?> = mutableError.asStateFlow()
     private val actionMutex = Mutex()
-    private val uploading = MutableStateFlow(false)
-    /** Non-null from the Upload tap until it ends: the sync step, or [SyncStep.ACCOUNT] while waiting to start. */
-    val uploadStep: StateFlow<SyncStep?> = combine(uploading, sync.step) { running, step -> if (running) step ?: SyncStep.ACCOUNT else null }
+    private val uploads = UploadRunner(viewModelScope, sync::refreshAndPush) { Log.w("RepknotWorkout", "Upload failed; queued for retry", it) }
+    /** Non-null while an upload this screen started runs: the sync step, or [SyncStep.ACCOUNT] while waiting to start. */
+    val uploadStep: StateFlow<SyncStep?> = combine(uploads.running, sync.step) { running, step -> if (running) step ?: SyncStep.ACCOUNT else null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    /** Why the last upload failed; null after one succeeds or before any ran. */
+    val uploadFailure: StateFlow<UploadFailure?> = uploads.failure
+    val pendingUploads: StateFlow<PendingUploads> = combine(sessions.observeAllSessions(), currentId, uploads.failure, uploads.running) { rows, id, failure, running ->
+        PendingUploads(rows.count { it.id != id && it.status == "finished" && it.uploadRequested && it.localRevision > it.pushedLocalRevision }, failure, running)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, PendingUploads())
 
     init {
         viewModelScope.launch {
@@ -377,22 +383,20 @@ class WorkoutViewModel(
         current.get()?.let { sessions.saveSessionNotes(it, notes.trim().ifEmpty { null }) }
     }
     /**
-     * Atomically finish and request upload (task 095), then push. The finish is always saved; if
-     * another upload is already running, that one or a later retry pushes this workout.
+     * Atomically finish and request upload (task 095), then start the push outside the action lock
+     * so Done is never held up (task 097). The finish is always saved; if another upload is already
+     * running, that one or a later retry pushes this workout. The status line explains a failure.
      */
-    fun finish() = action {
-        finishAndPush(current.get(), now, sessions::finishAndRequestUpload) {
-            // The workout is saved and queued; the status line explains a failed push, so no error banner.
-            if (uploading.compareAndSet(false, true)) try { sync.refreshAndPush() }
-                catch (e: CancellationException) { throw e }
-                catch (e: Exception) { Log.w("RepknotWorkout", "Push after finish failed; queued for retry", e) }
-                finally { uploading.value = false }
-        }
-    }
+    fun finish() = action { finishAndPush(current.get(), now, sessions::finishAndRequestUpload) { uploads.start() } }
     /** Marks the finished workout for upload and pushes it; later syncs retry if this fails. */
-    fun upload() {
-        if (!uploading.compareAndSet(false, true)) return
-        action(onEnd = { uploading.value = false }) { current.get()?.let { if (sessions.requestUpload(it) > 0) sync.refreshAndPush() } }
+    fun upload() = action {
+        current.get()?.let { if (sessions.requestUpload(it) > 0) uploads.start(::explainTappedFailure) }
+    }
+    /** Pushes every workout waiting to upload (Home's row). */
+    fun retryUploads() = uploads.start(::explainTappedFailure)
+    /** A tapped upload that fails offline gets the banner; other failures are on the status line. */
+    private fun explainTappedFailure(failure: UploadFailure) {
+        if (failure == UploadFailure.OFFLINE) mutableError.value = R.string.error_sync_action
     }
     /** Back to in progress if the workout was never uploaded. */
     fun resume() = action { current.get()?.let { sessions.resume(it) } }

@@ -57,6 +57,10 @@
     <string name="hide_exercises">Hide remaining exercises</string>
     <string name="all_exercises_done">All exercises done</string>
     <string name="finish_upload_pending">Saved on phone · uploads when online</string>
+    <string name="upload_not_uploaded">Not uploaded · %1$s</string>
+    <string name="upload_failure_account">check sign-in in Settings</string>
+    <string name="upload_failure_rejected">the server refused it</string>
+    <string name="upload_failure_other">upload error</string>
     <string name="retry">Retry</string>
     <string name="instead_of">instead of %1$s</string>
     <string name="prescribed_exercise">prescribed exercise</string>
@@ -226,6 +230,18 @@
     <string name="home_resume">Resume</string>
     <string name="home_review_upload">Review &amp; upload</string>
     <string name="home_open">Open</string>
+    <plurals name="home_uploads_waiting">
+        <item quantity="one">%1$d workout waiting to upload</item>
+        <item quantity="other">%1$d workouts waiting to upload</item>
+    </plurals>
+    <plurals name="home_uploads_failed">
+        <item quantity="one">%1$d workout not uploaded · %2$s</item>
+        <item quantity="other">%1$d workouts not uploaded · %2$s</item>
+    </plurals>
+    <plurals name="home_uploads_running">
+        <item quantity="one">Uploading %1$d workout…</item>
+        <item quantity="other">Uploading %1$d workouts…</item>
+    </plurals>
     <plurals name="home_declines">
         <item quantity="one">%1$d exercise needs a look</item>
         <item quantity="other">%1$d exercises need a look</item>

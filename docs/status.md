@@ -16,7 +16,7 @@ Mention it in one line and ask whether to start; its defaults are already decide
 - Coaching pilot: [081 — Live continuity](tasks/081-live-continuity.md) keeps its ordinary-use pilot checks.
 - Harness: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–4 done;
   next: step 5, module-rule check).
-- Ready: [097 — Push after Finish: free Done and show real failures](tasks/097-finish-push-feedback.md)
+- In progress: [097 — Push after Finish: free Done and show real failures](tasks/097-finish-push-feedback.md)
   (change-review finding on 095; before phone builds resume).
 - Paused by the owner: [027 — Workout timing](tasks/027-workout-timing.md) (the rest alert does not
   buzz the watch; the next probes are in its handoff).

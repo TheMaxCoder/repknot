@@ -130,9 +130,14 @@ Progress → Body with Add check-in. Rescheduled on firing, app start, boot, app
 clock changes. Rest alerts clear only their own (tagged) notifications.
 Finish means finish (task 095, 2026-12-18, supersedes task 028's Upload tap): confirming
 Finish runs `SessionDao.finishAndRequestUpload` (one write: finished, finish time kept,
-upload requested) and then pushes; offline, the existing retries push it later. A finished
+upload requested) and then starts the push outside the workout's action lock, so Done never
+waits for the network (task 097); offline, the existing retries push it later. A finished
 workout is read-only (no set input, set edits or note edits) and has no in-app correction.
-Upload state sits under the title; the bottom offers only Done. Legacy finished workouts
+Upload state sits under the title; the bottom offers only Done. A failed upload is
+classified by `uploadFailure` (data): offline keeps "uploads when online"; a sign-in
+problem, a server refusal or another error says "Not uploaded" and why. Home keeps a row
+for finished workouts still waiting to upload (with that reason) until they upload; tapping
+it retries, or opens Settings for a sign-in problem. Legacy finished workouts
 without an upload request keep an Upload button. Show remaining exercises lists exercises
 with fewer logged sets than planned (unplanned ones until their first set).
 

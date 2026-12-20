@@ -51,6 +51,7 @@ import com.repknot.data.SessionExerciseRow
 import com.repknot.data.SessionRow
 import com.repknot.data.SetRow
 import com.repknot.data.SyncStep
+import com.repknot.data.UploadFailure
 import com.repknot.domain.LoadUnit
 import com.repknot.domain.Prefill
 import com.repknot.domain.SetDelta
@@ -60,6 +61,7 @@ import java.time.LocalDate
 fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit, signedOut: Boolean, openSettings: () -> Unit) {
     val state by vm.state.collectAsState()
     val error by vm.error.collectAsState()
+    val uploads by vm.pendingUploads.collectAsState()
     val session = state as? WorkoutUiState.Session
     val preview = state as? WorkoutUiState.Preview
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -127,6 +129,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
                 WorkoutUiState.Loading -> CircularProgressIndicator()
                 WorkoutUiState.NoProgram -> Text(stringResource(R.string.no_program))
                 is WorkoutUiState.Today -> HomeScreen(current, progress, coachNotes, openCoachNotes,
+                    uploads = uploads, openUploads = { openUploads(uploads, vm, openSettings) },
                     onPreview = vm::preview, onStart = vm::start, openProgress = openProgress, openCheckIn = openCheckIn)
                 is WorkoutUiState.Session -> SessionScreen(current, vm, coachNotes, { editing = true }) { now }
                 is WorkoutUiState.Preview -> PreviewScreen(current, vm, coachNotes) { editing = true }
@@ -635,13 +638,20 @@ private fun FinishSection(row: SessionRow, vm: WorkoutViewModel, requestFinish: 
 @Composable
 private fun UploadStatus(row: SessionRow, vm: WorkoutViewModel) {
     val step by vm.uploadStep.collectAsState()
+    val failure by vm.uploadFailure.collectAsState()
     if (row.status == "in_progress") return
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when {
             step != null -> UploadProgress(step!!)
             row.status == "finished" -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(if (row.uploadRequested) R.string.finish_upload_pending else R.string.saved_not_uploaded),
-                    modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                // Offline keeps the calm line; a refusal or a sign-in problem says it did not upload (task 097).
+                val reason = failure?.takeIf { row.uploadRequested }?.let { uploadFailureReason(it) }
+                Text(when {
+                    reason != null -> stringResource(R.string.upload_not_uploaded, reason)
+                    row.uploadRequested -> stringResource(R.string.finish_upload_pending)
+                    else -> stringResource(R.string.saved_not_uploaded)
+                }, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+                    color = if (reason != null) MaterialTheme.colorScheme.error else Color.Unspecified)
                 TextButton(onClick = vm::upload) { Text(stringResource(if (row.uploadRequested) R.string.retry else R.string.upload)) }
             }
             row.status == "pushed" -> Text(stringResource(R.string.sync_uploaded), color = MaterialTheme.colorScheme.primary)
@@ -664,6 +674,19 @@ private fun ButtonPair(first: (@Composable (Modifier) -> Unit)?, second: (@Compo
         first?.invoke(Modifier.weight(1f))
         second?.invoke(Modifier.weight(1f))
     }
+}
+
+/** Home's upload row: a sign-in problem opens Settings, anything else retries the upload. */
+fun openUploads(uploads: PendingUploads, vm: WorkoutViewModel, openSettings: () -> Unit) =
+    if (uploads.failure == UploadFailure.ACCOUNT) openSettings() else vm.retryUploads()
+
+/** A few words on why an upload failed; null when offline, which later syncs retry on their own. */
+@Composable
+internal fun uploadFailureReason(failure: UploadFailure): String? = when (failure) {
+    UploadFailure.OFFLINE -> null
+    UploadFailure.ACCOUNT -> stringResource(R.string.upload_failure_account)
+    UploadFailure.REJECTED -> stringResource(R.string.upload_failure_rejected)
+    UploadFailure.OTHER -> stringResource(R.string.upload_failure_other)
 }
 
 /** Live upload state: what the sync is doing now, with a bar that advances step by step. */

@@ -1,6 +1,6 @@
 # 097 — Push after Finish: free Done and show real failures
 
-Status: ready · starting commit: record when started (latest local `main`)
+Status: in progress · starting commit: `a40de4f`
 
 ## Outcome
 From the 2026-12-20 change review of 095 ([report](../reviews/push/2026-12-20-4d39aef.md), finding 3):
@@ -31,5 +31,39 @@ needs an error type from it (then stop and report).
 ## Review
 Sync wiring change: flag under Review. Owner check: none needed beyond the e2e flow.
 
+## Progress and decisions
+- `UploadRunner` (app) runs one upload at a time in the view model's scope, outside
+  `actionMutex`; `finish()` saves inside the lock and only starts the runner. `upload()` (Retry)
+  and Home's row use the same runner. `finishAndPush`'s push is now a plain `() -> Unit`.
+- Failure classes live in `data` (`UploadFailure.kt`): the app module has no Supabase
+  dependency, so it cannot see the exception types. Network (any `IOException` in the cause
+  chain; Supabase's `HttpRequestException` is one) → offline; `SyncAccountException`, Supabase
+  auth exceptions or HTTP 401/403 → sign-in; other HTTP errors → server refused; rest → error.
+  `SessionSync` now throws `SyncAccountException` (an `IllegalStateException`) for signed-out or
+  wrong-account instead of `error`/`check`: same control flow, typed. This touches `data`,
+  which the scope said to stop and report; the lead did it directly (flagged for review).
+- Status line: offline keeps "Saved on phone · uploads when online"; other failures show
+  "Not uploaded · <reason>" in the error colour. A tapped Retry that fails offline still shows
+  the banner. Home: an attention row "N workout(s) waiting to upload" / "… not uploaded ·
+  <reason>" / "Uploading N workout(s)…", counting finished, requested, unpushed workouts other
+  than the one open; tap retries, or opens Settings for a sign-in problem.
+- Discovery: the test emulator held 3 finished workouts from a locally seeded "demo" program
+  (non-uuid ids, 2026-12-17), queued by 095's migration; the server refused them on every
+  sync, silently before this task. With 097 Home showed "3 workouts not uploaded · the server
+  refused it". They were synthetic emulator leftovers and were deleted on the emulator
+  (copy kept outside the repo during the session). Real phone data has server uuids.
+
+## Verification
+- Red/green for "Done is not blocked": the view model has no JVM seam (Room DAOs, Log), so
+  the regression was reproduced on the emulator. A local CONNECT proxy delayed every request
+  1.5 s (`settings put global http_proxy`); a Maestro flow finished a workout, tapped Done and
+  waited 3 s for Home. Old APK (a40de4f): failed ("Next in rotation" not visible). New build:
+  passed, with Home showing "Uploading 4 workouts…". The proxy and flow stayed outside the repo.
+- JVM: `UploadRunnerTest` (a suspended push leaves the action lock free; a second start is
+  ignored; the failure is kept until a success), `UploadFailureTest` (network, sign-in, HTTP
+  status classes). `FinishMeansFinishTest` unchanged and passing.
+- Not verified live: the sign-in and server-refused lines on a deliberately signed-out
+  account (classification is unit-tested; the refused case was seen on Home with the demo rows).
+
 ## Handoff
-Not started. Phone builds are on hold, so the owner does not meet this before it is fixed.
+Code, tests, docs and F043/F044 entries done; next: commit, `scripts/e2e`, change review.

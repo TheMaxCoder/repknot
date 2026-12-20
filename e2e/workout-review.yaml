@@ -4,9 +4,15 @@ appId: com.repknot.app
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
 - tapOn: "Log set"
+# Before Finish the logged set can be edited (F039 needs the before and after).
+- assertVisible: "Set 1 actions"
+- assertVisible: "Edit"
 - tapOn: "Finish workout"
 - tapOn: "Finish"
 - assertVisible: "Workout review"
+# The logged set stays listed, read-only.
+- assertVisible: '1\. .* × .*'
+- assertNotVisible: "Edit"
 - assertVisible: "Last 7 days.*"
 - assertNotVisible: "Log set"
 - assertNotVisible: "Reps"

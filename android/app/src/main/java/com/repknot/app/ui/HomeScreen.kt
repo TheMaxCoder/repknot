@@ -15,6 +15,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.repknot.app.CoachNotesUiState
 import com.repknot.app.LocalWorkoutReviewButton
+import com.repknot.app.PendingUploads
+import com.repknot.app.uploadFailureReason
 import com.repknot.app.ProgressUiState
 import com.repknot.app.R
 import com.repknot.app.WorkoutUiState
@@ -25,7 +27,17 @@ import java.time.LocalDateTime
 import kotlinx.coroutines.delay
 
 @Composable
-fun AttentionRows(progress: ProgressUiState, openProgress: () -> Unit, openCheckIn: () -> Unit) {
+fun AttentionRows(progress: ProgressUiState, uploads: PendingUploads, openUploads: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit) {
+    if (uploads.count > 0) {
+        // Stays until every finished workout has uploaded (task 097); tapping retries or opens sign-in.
+        val reason = uploads.failure?.let { uploadFailureReason(it) }
+        val title = when {
+            uploads.running -> pluralStringResource(R.plurals.home_uploads_running, uploads.count, uploads.count)
+            reason != null -> pluralStringResource(R.plurals.home_uploads_failed, uploads.count, uploads.count, reason)
+            else -> pluralStringResource(R.plurals.home_uploads_waiting, uploads.count, uploads.count)
+        }
+        AttentionRow(title, R.drawable.ic_nav_history, openUploads)
+    }
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) { while (true) { now = LocalDateTime.now(); delay(60_000) } }
     if (!progress.loading && checkInDue(now, progress.checkIns.mapNotNull { runCatching { LocalDate.parse(it.checkedOn) }.getOrNull() }))
@@ -51,6 +63,7 @@ private fun AttentionRow(title: String, icon: Int, onClick: () -> Unit) {
 @Composable
 fun HomeScreen(today: WorkoutUiState.Today, progress: ProgressUiState,
                coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit,
+               uploads: PendingUploads, openUploads: () -> Unit,
                onPreview: (String) -> Unit, onStart: (String) -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     val workout = today.suggested
@@ -79,7 +92,7 @@ fun HomeScreen(today: WorkoutUiState.Today, progress: ProgressUiState,
     }
     CoachNotesCard(coachNotes, exercises.map { it.exerciseId }.toSet(), openCoachNotes)
     LocalWorkoutReviewButton()
-    AttentionRows(progress, openProgress, openCheckIn)
+    AttentionRows(progress, uploads, openUploads, openProgress, openCheckIn)
     if (choosing) {
         ModalBottomSheet(onDismissRequest = { choosing = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp)) {

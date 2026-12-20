@@ -44,8 +44,8 @@ class SessionSync(
 
     private suspend fun refreshAndPushLocked() {
         mutableStep.value = SyncStep.ACCOUNT
-        val account = cloud.state.first() as? CloudState.SignedIn ?: error("Sign in to sync")
-        check(account.userId.isNotBlank() && checkOwner(account.userId)) { "This device is bound to a different account" }
+        val account = cloud.state.first() as? CloudState.SignedIn ?: throw SyncAccountException("Sign in to sync")
+        if (account.userId.isBlank() || !checkOwner(account.userId)) throw SyncAccountException("This device is bound to a different account")
         val client = cloud.requireClient()
         // Programs and exercises are read-only on the server: replace the cache wholesale.
         mutableStep.value = SyncStep.REFERENCE

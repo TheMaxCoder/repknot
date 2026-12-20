@@ -24,6 +24,7 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
     val coachNotesState by coachNotes.state.collectAsState()
     val progressState by progress.state.collectAsState()
     val historyState by history.state.collectAsState()
+    val pendingUploads by workout.pendingUploads.collectAsState()
     val workoutState by workout.state.collectAsState()
     val holder = rememberSaveableStateHolder()
     val saver = remember { mapSaver(
@@ -128,7 +129,8 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                             }
                             CoachNotesCard(coachNotesState, coachExerciseIds, openCoachNotes)
                             LocalWorkoutReviewButton()
-                            AttentionRows(progressState, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn)
+                            AttentionRows(progressState, pendingUploads, { openUploads(pendingUploads, workout) { nav = nav.push("settings") } },
+                                { nav = nav.select(RootTab.PROGRESS) }, openCheckIn)
                         }
                     } else holder.SaveableStateProvider("workout") {
                         WorkoutScreen(workout, progressState, coachNotesState, openCoachNotes, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut) { nav = nav.push("settings") }

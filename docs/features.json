@@ -619,5 +619,35 @@
     "verified_at": "aa800ce9baeefb9d6079ea61e34042e502d051a6",
     "verified_by": "docs/reviews/push/2026-12-20-aa800ce.md",
     "owner_check": "pending"
+  },
+  {
+    "id": "F043",
+    "area": "workout",
+    "description": "Done closes a finished workout at once while its upload is still running",
+    "steps": [
+      "Finish a workout on a slow connection",
+      "Tap Done while the upload status still shows its steps",
+      "Home opens at once and the upload finishes in the background"
+    ],
+    "check": "test:app:com.repknot.app.UploadRunnerTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F044",
+    "area": "workout",
+    "description": "An upload that fails for a reason other than being offline says why, and Home lists finished workouts not yet uploaded until they upload",
+    "steps": [
+      "Finish a workout while offline: the line under the title stays Saved on phone · uploads when online, and Home shows a waiting-to-upload row",
+      "Finish one the server refuses or while signed out: the line says Not uploaded and why, and Home's row says the same",
+      "Once it uploads, Home's row disappears"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
