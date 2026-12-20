@@ -86,6 +86,11 @@ class RestOverrideTest {
             assertEquals(180, restTargetS("lift", 180, settings.restOverrides.value))
             assertEquals(120, restTargetS("lift", 120, settings.restOverrides.value))
             assertEquals(120, restTargetS("lift", 120, AppSettings(context).restOverrides.value))
+            // On a day without a plan, 2:00 is only the app default: a tap to it is a choice
+            // that holds on planned days too (second change review of 099).
+            settings.setRestOverride("lift", 150, 180)
+            vm.toggleRestTarget("lift", null)
+            assertEquals(120, restTargetS("lift", 150, settings.restOverrides.value))
         } finally {
             vm.viewModelScope.coroutineContext.job.cancelAndJoin()
             db.close()
@@ -119,6 +124,8 @@ class RestOverrideTest {
             publish(2, 180)
             assertEquals(120, restTargetS("lift", 180, settings.restOverrides.value))
             publish(3, 150)
+            // Retiring runs after the program row arrives, not before the state above.
+            withTimeout(3000) { settings.restOverrides.first { it.isEmpty() } }
             publish(4, 180)
             assertEquals(180, restTargetS("lift", 180, AppSettings(context).restOverrides.value))
         } finally {
