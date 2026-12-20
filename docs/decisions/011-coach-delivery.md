@@ -1,6 +1,6 @@
 # ADR 011 — Prepared coaching results through authenticated sync
 
-Accepted 2026-12-12 · [056](../tasks/056-coach-delivery.md)
+Accepted 2026-12-12 · task 056
 
 ## Context
 

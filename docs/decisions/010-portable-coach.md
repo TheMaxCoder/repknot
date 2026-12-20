@@ -1,6 +1,6 @@
 # ADR 010 — Portable coaching with an offline workout client
 
-Accepted 2026-12-12 for [task 051](../tasks/051-portable-coach.md). Design only.
+Accepted 2026-12-12 for task 051. Design only.
 
 ## Context
 

@@ -1,7 +1,7 @@
 # ADR 016 — Scheduled workout check instead of a resident listener
 
 Accepted 2026-12-14 (owner decision). Supersedes the Health listener part of
-[014](014-workout-signal.md); task [089](../tasks/089-coach-gate-and-timer.md).
+[014](014-workout-signal.md); task task 089.
 
 ## Context
 

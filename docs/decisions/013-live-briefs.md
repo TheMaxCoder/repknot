@@ -1,6 +1,6 @@
 # ADR 013 — Live Health briefs
 
-Accepted 2026-12-12. [079](../tasks/079-live-briefs.md).
+Accepted 2026-12-12. task 079.
 
 The owner authorized automatic coaching on the existing account. Extend
 [012](012-health-workspace.md) for this pilot. A dedicated Health job may

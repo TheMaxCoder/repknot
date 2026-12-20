@@ -1,6 +1,6 @@
 # ADR 015 — Shared coaching conclusions
 
-Accepted 2026-12-13 for [087](../tasks/087-shared-coach-memory.md). Extends [012](012-health-workspace.md) and [013](013-live-briefs.md).
+Accepted 2026-12-13 for task 087. Extends [012](012-health-workspace.md) and [013](013-live-briefs.md).
 
 ## Context
 

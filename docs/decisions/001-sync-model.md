@@ -62,7 +62,7 @@ at a time on the phone. We need:
 ### 4. Push
 
 - Finishing a session shows an overview. Confirming starts a push straight away.
-  *Superseded 2026-11-02 by [task 028](../tasks/028-explicit-upload.md): finishing keeps the
+  *Superseded 2026-11-02 by task 028: finishing keeps the
   workout on the phone; only its Upload tap marks it for push, and retries then apply as below.
   Check-ins upload on save (2026-11-18). Superseded again 2026-12-18 by [task 095](../tasks/095-finish-means-finish.md):
   confirming Finish requests the upload in the same write. Current behavior: [architecture](../architecture.md).*

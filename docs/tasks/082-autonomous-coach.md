@@ -2,10 +2,10 @@
 
 Status: in progress · Start `2b4a407` · 2026-12-13
 
-**Current plan.** Supersedes [051](051-portable-coach.md) for priorities, not its
+**Current plan.** Supersedes task 051 for priorities, not its
 engineering evidence or safety constraints. Resume the [ordinary pilot checks](081-live-continuity.md#pilot-exit-checks)
 under this plan, not the earlier 051 exit sequence.
-Use the [implementation roadmap](../coach-roadmap.md) to pick the next slice.
+Use the [implementation order](#implementation-order) to pick the next slice.
 This file owns outcomes and progress; the roadmap orders work; Health owns the
 coaching rules and all personal conclusions. No chat transcript is needed.
 
@@ -62,37 +62,70 @@ one before investigating the next. Prioritize a real decision over another demo.
 
 ## Evidence so far
 
-- [083](083-coach-judgment.md) — M1/M5 read-only assessment implemented in
+- task 083 — M1/M5 read-only assessment implemented in
   Health `94c3a4b`, tested on invented contrasts and one accepted private
   assessment. Not the live brief policy. No phase change or scheduled decision.
-- [084](084-trial-opportunities.md) — M2 review trigger integrated in Health
+- task 084 — M2 review trigger integrated in Health
   `d282372`. A change in set count can prompt review without implying equal
   work. Ordinary follow-through and owner usefulness remain open.
 
-- [085](085-phase-review.md) — M1/M3/M5 principles integrated into the existing
+- task 085 — M1/M3/M5 principles integrated into the existing
   preliminary assessment in Health `4a66b7d`. Contrasting phase cases and a
   private shadow review passed. No separate model call on the live path. The
   critique sees the assessment; this does not guarantee the phone shows it.
-- [086](086-numerical-claim-audit.md) — M7 synthetic audit reproduced acceptance
+- task 086 — M7 synthetic audit reproduced acceptance
   of a false rep change despite critique approval. The narrow guard is tested
   on Health `086-rep-claim-audit`, not active in the running checkout. Other
   numerical claims remain open.
-- [087](087-shared-coach-memory.md) — M1/M2/M7 interactive and upload instructions
+- task 087 — M1/M2/M7 interactive and upload instructions
   separated, current conclusions shared in Health `d10e327` per [ADR 015](../decisions/015-coaching-conversation-memory.md).
   Fresh synthetic conversations and a no-write advisory review passed. Ordinary
   recall, correct use of the advice and owner benefit remain unverified.
-- [088](088-workout-evidence.md) — M2/M7 descriptive workout history and downstream
+- task 088 — M2/M7 descriptive workout history and downstream
   comparisons in Health `2d9af1c`. See the task for the separate timer rollout gate.
-- [089](089-coach-gate-and-timer.md) — first ordinary upload after `2d9af1c` traced
+- task 089 — first ordinary upload after `2d9af1c` traced
   2026-12-14: signal and review worked, the draft missed owner-made differences, the
   critique deferred twice and the phone kept a stale brief. Fixed with a code-built fact
   sheet, five-question gate, repair round, neutral fallback, pinned model and a
   scheduled check ([ADR 016](../decisions/016-scheduled-workout-check.md)); the same
   upload was then reviewed and published. **Integrated**; ordinary use pending.
 
+## Implementation order
+
+This section owns the order; the outcomes above own scope and status. Follow its
+current child, not the highest task number. Each row is a stopping point to
+check that the owner has less work, not a mandate to build a new subsystem.
+
+| Order | Slice and integration | Decision before moving on |
+|---|---|---|
+| 1 | task 083: baseline the existing blind Health assessment, then test the operating principles on contrasting inputs and scoped evidence. Include phase readiness now (M1/M5). | Can it justify both restraint and a useful experiment without being told which answer to give? No writes to the phone. |
+| 2 | M2: replay an existing rest decision through Health's follow-up book, including missing adherence, later comparable opportunities, interruptions, deadline and correction. | Can it distinguish an opportunity from a valid trial and explain continue, revert, inconclusive or close without the owner remembering? |
+| 3 | M3/M5: verify the highest-impact open question, compare against the current plan, and prepare a conditional transition review. | Require source passages, uncertainty, independent review when strategic and explicit confirmation before changing phase. Missing intake is not a reason to invent a target. |
+| 4 | M7 throughout: follow [081 pilot checks](081-live-continuity.md#pilot-exit-checks) on ordinary use. | Inspect timing, duplicate delivery, deferrals, stale notes, missed follow-ups, effort and owner usefulness. Never manufacture a live upload. Continue independent synthetic checks while waiting. |
+| 5 | M4: choose one justified reversible session action. Prove it in a dry run, then in Preview and the logger with full fallback. | If advice already suffices, avoid new transport. If not, identify the exact gap, agree bounds and delivery authority before deployment. Keep permanent edits separate. |
+| 6 | M6/M7: expand only after observing the prior decision. Compare alternatives across a meaningful window with the current phase held in view. | Require evidence of value, not just more activity. Stop, revert or refine if it adds work without benefit. |
+
+### Carry forward from 051
+
+- Reuse Progress, Finish, editable time budgets, local timers, offline logging,
+  the verified export, private listener, advisory briefs and decision book.
+  Do not rebuild the workspace, history reader or scheduling infrastructure.
+- The old M1 numerical and M2 judgment checks feed new M1/M3/M7. Old M3
+  continuity feeds M2/M7. Old M4 delivery and M5 offline safety gate new M4.
+  Old M6 ordinary use feeds M7. [081](081-live-continuity.md) remains
+  open for its pilot, not as the product roadmap.
+- Retire the debug Home comparison in a separate UI slice; retain the underlying
+  comparisons and compact Finish evidence. Keep Progress for longer trends.
+  Do not change a pushed feature entry or weaken journeys to hide a removal.
+- Park the isolated receiver, alternate-provider deployment, voice expansion,
+  and inbox transfer. Quick input stays private and local. Consent, retention,
+  deletion and replies remain prerequisites. Pilot phone voice quality is unknown.
+- Keep normal app review, privacy checks and push authorization separate from
+  coaching quality. Use synthetic fixtures for tracked tests and phone screenshots.
+
 ## Resume here
 
-The first upload after `2d9af1c` is accounted for in [089](089-coach-gate-and-timer.md).
+The first upload after `2d9af1c` is accounted for in task 089.
 Wait for the next ordinary upload after that repair. No extra workout, forced
 publication, new feature or routine questionnaire. The owner trains and uploads
 as usual. Do not use an unconfigured release-check build for this pilot.

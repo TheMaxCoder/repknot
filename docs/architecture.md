@@ -25,15 +25,15 @@ the normal footer holds the rest timer and Finish action. Session headers omit d
 navigation; selection/preview retain their navigation.
 
 Preview prepares optional 20, 30 and 45 minute estimates from a local snapshot
-([058](tasks/058-time-budget.md)). Preparation runs off the main thread and can
-only attach choices to the unchanged draft. [061](tasks/061-preview-bounds.md)
+(task 058). Preparation runs off the main thread and can
+only attach choices to the unchanged draft. task 061
 checks each estimate independently before selection. Minutes must fit the
 supported budget, counts must fit the original rows and the opener retains
 at least two sets when available. Full restores the original rows.
 Each time option only removes rows or reduces planned set counts. Manual edits
 retire all choices. Start persists the visible prescription through the existing
 session path. The preview owns its program version and workout key through
-all edits ([059](tasks/059-offline-reconnect.md)). Changing the active version
+all edits (task 059). Changing the active version
 closes the preview and prompts the user to reopen it. A delayed preview Start
 cannot fall back to starting the full workout. Started sessions keep their
 saved prescription across reference refreshes.
@@ -68,9 +68,9 @@ cached version with the active program's key, matched by workout key.
 [Verified coaching reads](tasks/081-live-continuity.md) check paged workout rows against
 independent inventories before generating the Health view. Private automation
 uses a transient directory per read. Health retains follow-up decisions alongside
-briefs and compares evidence at review time. A [return to prescribed sets](tasks/084-trial-opportunities.md)
+briefs and compares evidence at review time. A return to prescribed sets (task 084)
 after extra sets can prompt review separately from equal-work comparisons.
-The [blind assessment](tasks/085-phase-review.md) applies Health's operating
+The blind assessment (task 085) applies Health's operating
 principles before seeing the draft. Its advice feeds the critique, not the
 publisher. Changed principles invalidate an in-flight assessment, but do not
 trigger another review on their own. No new Android storage or authority.
@@ -116,7 +116,7 @@ exercise on the device; it vibrates once at the target while the app is in the f
 A tap replaces earlier overrides for that exercise. When the logger observes an active
 program that prescribes the exercise but no longer uses the saved rest value, it retires
 that override permanently. An unchanged prescription keeps the setting.
-[Task 088](tasks/088-workout-evidence.md) records the effective target and included extra seconds
+Task 088 records the effective target and included extra seconds
 on the initiating set. Default changes, extension and undo affect only the unique current set;
 ordinary set edits keep its settings. The fields travel with explicit workout upload, never
 with a Quick input message. Missing values stay unknown. Neither a target nor the time
@@ -204,7 +204,7 @@ revision-based conflict detection. No general sync framework.
 
 ## Offline completion feedback
 
-[Task 057](tasks/057-offline-feedback.md) shows a collapsible local review
+Task 057 shows a collapsible local review
 under the workout header after Finish, including before upload. The ViewModel
 observes session changes while the review is displayed and reads the archive
 transactionally off the main thread. The training date anchors the comparison.
@@ -231,7 +231,7 @@ before identifiers are removed. It does not mirror Health's files to the phone
 or turn the replay database into personal memory. Existing brief publication
 is separate from read-only prepared findings.
 
-[Task 068](tasks/068-refresh-views.md) isolates the shared compact mapper in
+Task 068 isolates the shared compact mapper in
 `scripts/coach-sessions.ts`. The offline `scripts/coach-eval/refresh.ts` replay
 checks a synthetic batch against independent before/after session inventories
 and nested counts, then passes an allowlisted view to the laptop evidence tests.
@@ -241,9 +241,9 @@ set log times and optional timer settings without changing compact session finge
 Health compares the latest workout with its previous non-light occurrence in the same
 program family, separately from strict performance and follow-up matching.
 
-[069](tasks/069-refresh-handoff.md) simulates a locked refresh in temporary
+task 069 simulates a locked refresh in temporary
 storage. A generation marker and transient hashes protect the assessment
-reader, not ordinary readers of the live export. [070](tasks/070-shadow-assessment.md)
+reader, not ordinary readers of the live export. task 070
 replays an assessment with host-selected guidance and numbered observations.
 The host accepts silence or one selection, rechecks context and revisions,
 and creates the v1 frame itself. Neither simulation invokes a real provider.
@@ -251,29 +251,29 @@ Run both with `python3 -B -m unittest discover -s scripts/coach-eval` (requires 
 
 ## Offline coaching evaluation
 
-[Task 052](tasks/052-weekly-replay.md) adds a pure domain replay in
+Task 052 adds a pure domain replay in
 `WeeklyReview.kt`. It compares the latest eligible exposure from the last seven
 calendar days with the prior and earliest comparable entries in a 28-day window.
 The result carries source exposures and exclusion reasons. It uses the Progress
 comparison rules with additional eligibility checks. Task 057 consumes it locally. See [ADR 010](decisions/010-portable-coach.md).
 
-[Task 053](tasks/053-coach-evaluation.md) adds a test-only JVM projection
+Task 053 adds a test-only JVM projection
 (`:domain:coachCases`) and standalone evaluation under `scripts/coach-eval/`.
 The latter checks fixed synthetic evidence and closed choices before comparing
 independent assessments. Only an explicit trial invokes local adapters. There
 is no connection to the app's runtime, live export or publication commands.
 
-[Task 054](tasks/054-coach-continuity.md) exercises a disposable SQLite
+Task 054 exercises a disposable SQLite
 workspace with versioned source references. Corrections invalidate dependent
 content atomically. The fresh-session handoff uses current JSON records only.
 This is a synthetic evaluation, with no production memory store selected.
 
-[Task 055](tasks/055-coach-events.md) replays workouts, weekly reviews and
+Task 055 replays workouts, weekly reviews and
 follow-ups in that workspace with an injected clock. Input invalidation removes
 dependent jobs. Lease attempts reject stale completions. A weekly marker models
 deduplication only. No background worker or notification is installed.
 
-[Task 056](tasks/056-coach-delivery.md) adds a read-only receiver in data.
+Task 056 adds a read-only receiver in data.
 A versioned compact JSON proposal can select one exercise finding reproduced
 by the local weekly review. It cannot supply text, approve changes or execute
 actions. See [ADR 011](decisions/011-coach-delivery.md) for the planned sync
@@ -282,18 +282,18 @@ review facts. A separate digest over the training day and sorted server IDs
 and revisions binds the whole comparison window. Pending completions can
 inform local feedback but suppress remote results.
 
-[Task 072](tasks/072-coach-receiver.md) tests a single-process `CoachReceiver`.
+Task 072 tests a single-process `CoachReceiver`.
 It reloads slots under one lock and replaces a synced file atomically before
 returning an acknowledgment. Only explicit registration opens a request.
 Callers must supply fresh access, reconcile changes, revoke all on sign-out or
 disable, and restart offline expiry at launch, registration and clock changes.
 A storage failure must block display until reconciliation succeeds. The injected
-[073 fetch](tasks/073-coach-reconnect.md) runs outside the lock, checks the
+073 fetch runs outside the lock, checks the
 inbox row against the registered request and rechecks access after suspension.
 Only an explicit matching withdrawal revokes a result on the remote side. No runtime
 wiring, backend deployment or Room changes yet.
 
-[Task 066](tasks/066-laptop-evidence.md) independently derives the eligible
+Task 066 independently derives the eligible
 v1 findings in `scripts/coach-eval/evidence.py`. The offline replay takes one
 owner's complete uploaded window, training day and request. It verifies the
 revision digest before returning exercise, unit, signal and ordered session IDs.
@@ -301,21 +301,21 @@ The synthetic fixture is shared with Android, not a live reader. The caller
 must establish ownership and snapshot completeness; a digest authenticates
 neither. Keep this projection aligned with `weeklyReview` and `compare`.
 
-[071](tasks/071-isolated-coach-db.md) runs the actual migrations and workout
+task 071 runs the actual migrations and workout
 RPCs in disposable local PostgreSQL. Synthetic subjects exercise row policies,
 independent inventories and the 068–070 projections. A test-only mailbox
 stores immutable requests, exact result text and separate terminal withdrawals.
-The receiver and database tests share a frame. [075](tasks/075-local-auth-api.md)
+The receiver and database tests share a frame. task 075
 uses Supabase Auth's own user schema and subject function instead of the SQL
 shim. PostgREST checks signed access tokens inside a disposable loopback network.
 The Python client compares HTTP responses with the receiver fixtures, replacing
-only the generated owner ID. [076](tasks/076-android-local-transport.md) lets
+only the generated owner ID. task 076 lets
 an isolated Android data test APK reach those services through temporary host
 loopback listeners. Only this APK allows cleartext to the emulator host alias.
 It reconstructs local evidence from synthetic upload responses before accepting
 a finding. No production migration or live account.
 
-[077](tasks/077-coach-lab.md) wires that path only into the `coachLab` build
+task 077 wires that path only into the `coachLab` build
 with its own application ID and private storage. The synthetic emulator signs
 up through a loopback gateway. Its ordinary `SessionSync` binds the account
 and populates Room. A separate observer checks that binding and the local
@@ -325,7 +325,7 @@ protocol. Home renders local evidence only, and can dismiss it or sign out.
 The app does not push a session to get advice. Ordinary debug and release
 builds have empty lab hooks and no lab network policy or prepared-result card.
 
-[078](tasks/078-phone-review.md) adds a separate on-demand local comparison
+task 078 adds a separate on-demand local comparison
 on Home in debuggable builds. It requires the signed-in user to match the
 existing device binding. The dialog observes Room invalidations only while open
 and started. It uses a transactional local snapshot and the existing weekly
@@ -333,16 +333,16 @@ comparison ending on the latest nonfuture completed training day, including
 offline finishes. It suppresses disputed history, shows the comparison sets and
 does not store or send the review. There is no hosted mailbox or model call.
 
-[Task 060](tasks/060-exercise-cue.md) shows one local rep comparison before
+Task 060 shows one local rep comparison before
 the first logged set. It compares the two latest matching sessions only when
-load, unit and set counts agree. [Task 064](tasks/064-cue-evidence.md) keeps
+load, unit and set counts agree. Task 064 keeps
 disputed sessions and exercises with omitted sets in history but blocks the
 comparison if either selected exposure is affected. It never substitutes an
 older match. Active exercise notes take precedence.
 Dismissal stays in the exercise card’s saved UI state. No session write,
 target adjustment or provider call is involved.
 
-[Task 062](tasks/062-quick-input.md) adds Quick input to the active workout
+Task 062 adds Quick input to the active workout
 menu. Explicit category selection routes text. Exercise questions retain the
 session and exercise references and can be revisited by exercise. App ideas
 use a separate device-wide inbox with no workout metadata. Both stay in app
@@ -351,7 +351,7 @@ workouts they survive sign-out on this single-owner installation. Deleting
 a draft workout does not delete inbox items. Text never executes a command
 or opens an issue. There is no automatic forwarding.
 
-[Task 063](tasks/063-current-rest.md) lets the user add 30 seconds once
+Task 063 lets the user add 30 seconds once
 to the selected exercise's current rest or undo before the original deadline.
 The action requires an unambiguous latest set and a matching target. The
 device retains the applied identity across restart and revalidates against
@@ -359,7 +359,7 @@ the session. The timer and alerts use the same derived target. A new set or
 base target invalidates the extension. The normal target toggle still works
 from the saved default. No pending action is stored.
 
-[Task 065](tasks/065-voice-input.md) adds optional dictation to both Quick
+Task 065 adds optional dictation to both Quick
 input categories. On Android 12+ use only the platform on-device recognizer
 when available. Request microphone access explicitly; granting it does not
 start listening. Each press has a disposable recognizer. Only its final result

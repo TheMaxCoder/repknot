@@ -9,7 +9,7 @@ workout is locked for logging and uploads by itself; the finished screen loses S
 Copy, Upload, Resume and Discard and keeps one Done. Separately, the exercise list
 toggle shows the exercises still to do.
 
-This supersedes [task 028](028-explicit-upload.md)'s explicit Upload tap, which was meant
+This supersedes task 028's explicit Upload tap, which was meant
 for the period while the owner was testing on the phone. Automatic retry on app open and
 network return (ADR 001) is unchanged.
 

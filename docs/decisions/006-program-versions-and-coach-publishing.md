@@ -1,6 +1,6 @@
 # ADR 006 — Program versions keep the rotation; the coach publishes them
 
-Status: accepted · 2026-11-14 · task [038](../tasks/038-coach-publishes-program.md)
+Status: accepted · 2026-11-14 · task task 038
 
 ## Context
 

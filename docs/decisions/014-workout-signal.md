@@ -1,6 +1,6 @@
 # ADR 014 — Private workout change signal
 
-Accepted 2026-12-12. [080](../tasks/080-event-coach.md) supersedes the
+Accepted 2026-12-12. task 080 supersedes the
 timer and no-hosted-schema assumption in [013](013-live-briefs.md).
 
 Repeated exports do unnecessary work between uploads. A fixed wake window
