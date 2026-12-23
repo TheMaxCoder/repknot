@@ -1,6 +1,6 @@
 # Decisions: sync and data
 
-Status: current · Updated: 2026-12-20
+Status: current · Updated: 2026-12-24
 
 What holds now for where data lives, how the phone syncs, and the shape of the data, with
 the reasons. How it is built: [architecture](../architecture.md). Change a decision here in
@@ -68,6 +68,14 @@ online-only history screens (dropped once the full history was imported).
 - Conflict: the phone keeps its copy and asks **Keep mine** (re-push on the server's
   revision) or **Take theirs**. A server-side deletion offers recreate or delete. Nothing is
   merged automatically.
+- A conflict stays reachable after Done and restart: Home has a row for conflicted workouts
+  not open in the logger, and History shows the same two choices as the logger. A choice
+  applies only while the row is still in conflict; Keep mine also requests the upload.
+- A history refresh leaves a finished workout with an upload request pending, even when the
+  server already has its ID: the reply to the first upload may have been lost, and only
+  `push_session` can tell a replay from a competing edit (task 102). Limits: if the session
+  notes changed after the lost reply, the phone asks; if the server copy was deleted before
+  the retry, the never-acknowledged workout is uploaded again.
 
 **Why.** A server number does not exist offline, and content or date keys break on
 corrections and same-day sessions; revisions are the cheapest way to detect another writer.
@@ -88,6 +96,10 @@ content as the key (overwrites, duplicates).
 - Until acknowledged, the push retries on app open and when the network returns; the screen
   shows "Saved on phone · uploads when online". Workouts finished before task 095 without an
   upload request keep an Upload button.
+- Why workouts did not upload belongs to the shared sync, not to the screen that started it,
+  so app-open, sign-in and network-return retries update and clear it too (task 103): the first
+  workout push failure; if the sync stopped before the workouts, what stopped it (never
+  "refused", since nothing was sent); unchanged by a cancelled sync or a check-in failure alone.
 - Check-ins upload on save (every pending row, upserted by its phone ID). Deleting a check-in,
   pending or synced, removes the row and queues its ID in one Room write; refresh filters
   queued IDs and only a confirmed server delete retires them.
@@ -105,9 +117,8 @@ refresh or an offline restart from bringing a deleted check-in back.
 between them loses the request). For a refused workout: resolving it as a conflict (more to
 build and to decide for a case that should almost never happen).
 
-**Consequences.** No in-app correction after Finish. A failed push is shown only by the top
-status line (task 097 adds a visible state for non-network failures and frees Done during
-the push).
+**Consequences.** No in-app correction after Finish. Offline shows the calm waiting line;
+other failures say why in the logger and on Home's row.
 
 **Revisit when** the owner wants to correct sets after Finish, or another device logs workouts,
 or an endpoint error (not the workout's data) actually marks a workout refused: every non-auth

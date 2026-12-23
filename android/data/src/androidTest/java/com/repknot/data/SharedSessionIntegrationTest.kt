@@ -7,7 +7,10 @@ import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -86,6 +89,23 @@ class SharedSessionIntegrationTest {
                 val remote = client.from("workout_sessions").select { filter { eq("id", id) } }.decodeList<ServerSession>()
                 assertEquals(1, remote.size)
             }
+            // The server saved the first upload and its reply was lost: the retry acknowledges that
+            // copy, unless another writer changed it in between (task 102).
+            for (edited in listOf(false, true)) {
+                val id = UUID.randomUUID().toString(); val setId = UUID.randomUUID().toString(); ids += id
+                log(id, setId, 22.5)
+                db.sessions().finishAndRequestUpload(id, 1_000)
+                val sent = db.sessions().snapshot(id)!!
+                client.postgrest.rpc("push_session", codec.encodeToJsonElement(buildJsonObject {
+                    put("payload", codec.encodeToJsonElement(sent.pushPayload()))
+                    put("local_revision", sent.row.localRevision)
+                    put("base_revision", JsonNull)
+                }).jsonObject)
+                if (edited) client.from("workout_sessions").update({ set("notes", "server note") }) { filter { eq("id", id) } }
+                SessionSync(cloud, db.sessions(), db.reference()).refreshAndPush()
+                assertEquals(if (edited) "conflict" else "pushed", db.sessions().get(id)!!.status)
+                assertEquals(22.5, db.sessions().getSet(setId)!!.load!!, 0.0)
+            }
             // A server deletion must not stop unrelated pending uploads, even when
             // a different session's payload is rejected by the server.
             val deletedId = UUID.randomUUID().toString(); val deletedSet = UUID.randomUUID().toString(); ids += deletedId
@@ -110,7 +130,8 @@ class SharedSessionIntegrationTest {
             assertEquals("pushed", db.sessions().get(goodId)!!.status)
             // Keep mine recreates using the same ID; a second deletion can then be
             // accepted, removing both local session and its sets.
-            runCatching { sync.keepMine(deletedId) }
+            assertTrue(sync.keepMine(deletedId))
+            runCatching { sync.refreshAndPush() }
             assertEquals("pushed", db.sessions().get(deletedId)!!.status)
             client.from("workout_sessions").delete { filter { eq("id", deletedId) } }
             log(deletedId, deletedSet, 14.0)

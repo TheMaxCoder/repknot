@@ -146,9 +146,9 @@ class WorkoutViewModel(
     /** Non-null while an upload this screen started runs: the sync step, or [SyncStep.ACCOUNT] while waiting to start. */
     val uploadStep: StateFlow<SyncStep?> = combine(uploads.running, sync.step) { running, step -> if (running) step ?: SyncStep.ACCOUNT else null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    /** Why the last upload failed; null after one succeeds or before any ran. */
-    val uploadFailure: StateFlow<UploadFailure?> = uploads.failure
-    val pendingUploads: StateFlow<PendingUploads> = combine(sessions.observeAllSessions(), currentId, uploads.failure, uploads.running, sync.refused, ::pendingUploads).stateIn(viewModelScope, SharingStarted.Eagerly, PendingUploads())
+    /** Why workouts did not upload on the last sync, whether this screen started it or not. */
+    val uploadFailure: StateFlow<UploadFailure?> = sync.failure
+    val pendingUploads: StateFlow<PendingUploads> = combine(sessions.observeAllSessions(), currentId, sync.failure, uploads.running, sync.refused, ::pendingUploads).stateIn(viewModelScope, SharingStarted.Eagerly, PendingUploads())
 
     init {
         viewModelScope.launch {
@@ -401,8 +401,10 @@ class WorkoutViewModel(
     }
     /** Back to in progress if the workout was never uploaded. */
     fun resume() = action { current.get()?.let { sessions.resume(it) } }
-    fun keepMine() = action { current.get()?.let { sync.keepMine(it) } }
-    fun takeTheirs() = action { current.get()?.let { sync.takeTheirs(it) } }
+    /** Saves the choice under the action lock; the upload runs outside it, so logging another workout is not held up. */
+    fun keepMine(id: String) = action { if (sync.keepMine(id)) uploads.start(::explainTappedFailure) }
+    /** [onRemoved] runs if the choice deleted the workout. */
+    fun takeTheirs(id: String, onRemoved: () -> Unit = {}) = action { if (sync.takeTheirs(id) && sessions.get(id) == null) onRemoved() }
     fun share(deliver: (String) -> Unit) = action {
         current.get()?.let { sessions.shareSnapshot(it) }?.let { deliver(formatSession(it)) }
     }

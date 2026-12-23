@@ -130,6 +130,7 @@ private fun BroadDipLabel() {
 
 @Composable
 fun WorkoutHistoryScreen(state: HistoryUiState, id: String, refused: Boolean = false, discardRefused: () -> Unit = {},
+                         keepMine: () -> Unit = {}, takeTheirs: () -> Unit = {},
                          openExercise: (String) -> Unit) {
     ArchiveLayout { ArchiveState(state) {
         val snapshot = state.sessions.firstOrNull { it.row.id == id }
@@ -137,6 +138,7 @@ fun WorkoutHistoryScreen(state: HistoryUiState, id: String, refused: Boolean = f
             val s = historyDisplay(snapshot)
             Text(historyTitle(s), style = MaterialTheme.typography.headlineMedium)
             Text(listOfNotNull(s.row.performedOn, historyStatus(s), if (s.row.light) "Light day" else null, duration(s)).joinToString(" · "))
+            if (s.row.status == "conflict" || s.row.status == "conflict_deleted") ConflictChoice(s.row.status, keepMine, takeTheirs)
             if (refused) RefusedWorkout(snapshot.sets.size, discardRefused)
             CopyWorkoutButton(snapshot)
             if (s.row.id in state.dipSessionIds) BroadDipLabel()

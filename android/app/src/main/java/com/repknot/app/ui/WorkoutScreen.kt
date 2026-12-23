@@ -58,7 +58,7 @@ import com.repknot.domain.SetDelta
 import java.time.LocalDate
 
 @Composable
-fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit, signedOut: Boolean, openUploads: () -> Unit, openSettings: () -> Unit) {
+fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit, signedOut: Boolean, openUploads: () -> Unit, openWorkout: (String) -> Unit, openSettings: () -> Unit) {
     val state by vm.state.collectAsState()
     val error by vm.error.collectAsState()
     val uploads by vm.pendingUploads.collectAsState()
@@ -129,7 +129,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
                 WorkoutUiState.Loading -> CircularProgressIndicator()
                 WorkoutUiState.NoProgram -> Text(stringResource(R.string.no_program))
                 is WorkoutUiState.Today -> HomeScreen(current, progress, coachNotes, openCoachNotes,
-                    uploads = uploads, openUploads = openUploads,
+                    uploads = uploads, openUploads = openUploads, openWorkout = openWorkout,
                     onPreview = vm::preview, onStart = vm::start, openProgress = openProgress, openCheckIn = openCheckIn)
                 is WorkoutUiState.Session -> SessionScreen(current, vm, coachNotes, { editing = true }) { now }
                 is WorkoutUiState.Preview -> PreviewScreen(current, vm, coachNotes) { editing = true }
@@ -654,14 +654,21 @@ private fun UploadStatus(row: SessionRow, vm: WorkoutViewModel) {
                 TextButton(onClick = vm::upload) { Text(stringResource(if (row.uploadRequested) R.string.retry else R.string.upload)) }
             }
             row.status == "pushed" -> Text(stringResource(R.string.sync_uploaded), color = MaterialTheme.colorScheme.primary)
-            row.status == "conflict" || row.status == "conflict_deleted" -> {
-                Text(stringResource(if (row.status == "conflict") R.string.sync_conflict else R.string.sync_deleted_conflict))
-                ButtonPair(
-                    { Button(onClick = vm::keepMine, modifier = it) { Text(stringResource(R.string.keep_mine)) } },
-                    { OutlinedButton(onClick = vm::takeTheirs, modifier = it) { Text(stringResource(R.string.take_theirs)) } },
-                )
-            }
+            row.status == "conflict" || row.status == "conflict_deleted" ->
+                ConflictChoice(row.status, { vm.keepMine(row.id) }, { vm.takeTheirs(row.id) })
         }
+    }
+}
+
+/** Why the workout conflicts and the owner's two ways out; shared by the logger and History. */
+@Composable
+internal fun ConflictChoice(status: String, keepMine: () -> Unit, takeTheirs: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(if (status == "conflict") R.string.sync_conflict else R.string.sync_deleted_conflict))
+        ButtonPair(
+            { Button(onClick = keepMine, modifier = it) { Text(stringResource(R.string.keep_mine)) } },
+            { OutlinedButton(onClick = takeTheirs, modifier = it) { Text(stringResource(R.string.take_theirs)) } },
+        )
     }
 }
 

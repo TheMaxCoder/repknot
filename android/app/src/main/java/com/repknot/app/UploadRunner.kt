@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Runs one upload at a time in [scope], outside the workout's action lock, so Done never waits
- * for the network (task 097). Keeps why the last upload failed until one succeeds.
+ * for the network (task 097). Why workouts did not upload is [com.repknot.data.SessionSync.failure].
  */
 internal class UploadRunner(
     private val scope: CoroutineScope,
@@ -22,8 +22,6 @@ internal class UploadRunner(
 ) {
     private val mutableRunning = MutableStateFlow(false)
     val running: StateFlow<Boolean> = mutableRunning.asStateFlow()
-    private val mutableFailure = MutableStateFlow<UploadFailure?>(null)
-    val failure: StateFlow<UploadFailure?> = mutableFailure.asStateFlow()
     private val again = AtomicBoolean(false)
 
     /**
@@ -35,12 +33,9 @@ internal class UploadRunner(
         if (!mutableRunning.compareAndSet(false, true)) return
         scope.launch {
             while (true) {
-                try {
-                    while (again.getAndSet(false)) push()
-                    mutableFailure.value = null
-                }
+                try { while (again.getAndSet(false)) push() }
                 catch (e: CancellationException) { throw e }
-                catch (e: Exception) { log(e); uploadFailure(e).let { mutableFailure.value = it; onFailure(it) } }
+                catch (e: Exception) { log(e); onFailure(uploadFailure(e)) }
                 finally { mutableRunning.value = false }
                 // A start that landed after the last check and before the release above found
                 // the runner busy; take it over here unless a new runner already did.
@@ -55,7 +50,9 @@ internal class UploadRunner(
  * [refusedId] is one the server refused, which Home's row opens so the owner can discard it (task 100).
  */
 data class PendingUploads(val count: Int = 0, val failure: UploadFailure? = null, val running: Boolean = false,
-                          val refusedId: String? = null)
+                          val refusedId: String? = null,
+                          /** Workouts awaiting Keep mine / Take theirs, other than the open one; [conflictId] is the first. */
+                          val conflicts: Int = 0, val conflictId: String? = null)
 
 /** Home's waiting-to-upload row counts this workout: finished, Upload requested, changes not yet on the server, not open. */
 internal fun waitingToUpload(row: SessionRow, openId: String?): Boolean =
@@ -63,5 +60,7 @@ internal fun waitingToUpload(row: SessionRow, openId: String?): Boolean =
 
 internal fun pendingUploads(rows: List<SessionRow>, openId: String?, failure: UploadFailure?, running: Boolean, refused: Set<String>): PendingUploads {
     val waiting = rows.filter { waitingToUpload(it, openId) }
-    return PendingUploads(waiting.size, failure, running, waiting.firstOrNull { it.id in refused }?.id)
+    val conflicts = rows.filter { it.id != openId && (it.status == "conflict" || it.status == "conflict_deleted") }
+    return PendingUploads(waiting.size, failure, running, waiting.firstOrNull { it.id in refused }?.id,
+        conflicts.size, conflicts.firstOrNull()?.id)
 }

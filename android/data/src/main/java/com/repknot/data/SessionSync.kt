@@ -45,11 +45,26 @@ class SessionSync(
      */
     val refused: StateFlow<Set<String>> = mutableRefused.asStateFlow()
 
+    private val mutableFailure = MutableStateFlow<UploadFailure?>(null)
+    /**
+     * Why workouts did not upload on the last attempt, whoever started it (task 103); null once an
+     * attempt pushes every one. A cancelled sync, or one where only check-ins or coach notes
+     * failed, says nothing about workouts.
+     */
+    val failure: StateFlow<UploadFailure?> = mutableFailure.asStateFlow()
+
     suspend fun refreshAndPush() = mutex.withLock {
-        try { refreshAndPushLocked() } finally { mutableStep.value = null }
+        var reachedWorkouts = false
+        try { refreshAndPushLocked { reachedWorkouts = true } }
+        catch (e: CancellationException) { throw e }
+        catch (e: Exception) {
+            if (!reachedWorkouts) mutableFailure.value = lastFailure(false, uploadFailure(e))
+            throw e
+        }
+        finally { mutableStep.value = null }
     }
 
-    private suspend fun refreshAndPushLocked() {
+    private suspend fun refreshAndPushLocked(reachedWorkouts: () -> Unit) {
         mutableStep.value = SyncStep.ACCOUNT
         val account = cloud.state.first() as? CloudState.SignedIn ?: throw SyncAccountException("Sign in to sync")
         if (account.userId.isBlank() || !checkOwner(account.userId)) throw SyncAccountException("This device is bound to a different account")
@@ -79,14 +94,19 @@ class SessionSync(
             client.from("checkins").upsert(row.toServer()) { onConflict = "id"; ignoreDuplicates = true }
         }?.let { if (firstFailure == null) firstFailure = it }
         mutableStep.value = SyncStep.WORKOUTS
-        for (row in dao.pending()) {
+        val pending = dao.pending()
+        reachedWorkouts()
+        var pushFailure: UploadFailure? = null
+        for (row in pending) {
             try { push(row); mutableRefused.value = refusedAfter(mutableRefused.value, row.id, null) }
             catch (e: CancellationException) { throw e }
             catch (e: Exception) {
                 mutableRefused.value = refusedAfter(mutableRefused.value, row.id, uploadFailure(e))
+                if (pushFailure == null) pushFailure = uploadFailure(e)
                 if (firstFailure == null) firstFailure = e
             }
         }
+        mutableFailure.value = lastFailure(true, pushFailure)
         firstFailure?.let { throw it }
     }
 
@@ -131,24 +151,20 @@ class SessionSync(
         true
     }
 
-    suspend fun keepMine(id: String) {
-        val row = dao.get(id) ?: return
-        if (row.status == "conflict_deleted") dao.recreateDeleted(id)
-        else {
-            val remote = codec.decodeFromString<ServerSession>(requireNotNull(row.serverSnapshot))
-            dao.keepMine(id, remote.revision, remote.clientRevision ?: 0)
-        }
-        refreshAndPush()
-    }
-    suspend fun takeTheirs(id: String) {
-        val row = dao.get(id) ?: return
-        if (row.status == "conflict_deleted") dao.takeDeleted(id)
-        else {
-            val remote = codec.decodeFromString<ServerSession>(requireNotNull(row.serverSnapshot))
-            dao.adopt(remote, row.localRevision)
-        }
-    }
+    /**
+     * Saves the owner's conflict choice without waiting for a running sync; the caller starts the
+     * upload. False if the workout was no longer in conflict.
+     */
+    suspend fun keepMine(id: String): Boolean = dao.resolveKeepMine(id)
+    suspend fun takeTheirs(id: String): Boolean = dao.resolveTakeTheirs(id)
 }
+
+/**
+ * The failure to show after a sync: the first workout push's if the workouts were reached,
+ * otherwise what stopped it, which is never "refused" because no workout was sent.
+ */
+internal fun lastFailure(reachedWorkouts: Boolean, failure: UploadFailure?): UploadFailure? =
+    if (!reachedWorkouts && failure == UploadFailure.REJECTED) UploadFailure.OTHER else failure
 
 /** One push's effect on the refused set: a refusal adds the workout; success removes it; other failures leave it. */
 internal fun refusedAfter(refused: Set<String>, id: String, failure: UploadFailure?): Set<String> = when (failure) {

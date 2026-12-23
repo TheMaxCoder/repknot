@@ -104,7 +104,9 @@ Imported (Airtable, `source = import`) workouts display without their session/ex
 notes and without the date prefix in titles; the records are unchanged. Screens have no
 visible Back buttons: system Back pops each tab's stack (owner preference).
 Session detail links and exercise links use stable IDs. Browsing never changes upload
-intent or opens arbitrary historical records for editing. Copy workout writes the displayed
+intent or opens arbitrary historical records for editing; the exception is a workout in sync
+conflict, whose detail offers Keep mine and Take theirs, reached from Home's own row once the
+workout is no longer open in the logger (task 102). Copy workout writes the displayed
 workout as plain text to the device clipboard, without updating sync state or including
 hidden import notes.
 
@@ -140,7 +142,8 @@ classified by `uploadFailure` (data): offline, timeouts and temporary server err
 429, 5xx) keep "uploads when online"; a sign-in
 problem, a server refusal or another error says "Not uploaded" and why. Home keeps a row
 for finished workouts still waiting to upload (with that reason) until they upload; tapping
-it retries. A start while an upload runs makes that upload run once more when it ends. Legacy finished workouts
+it retries. The reason comes from the shared sync, so automatic retries set and clear it too
+(task 103). A start while an upload runs makes that upload run once more when it ends. Legacy finished workouts
 without an upload request keep an Upload button. Show remaining exercises lists exercises
 with fewer logged sets than planned (unplanned ones until their first set).
 
