@@ -30,4 +30,13 @@ class PendingUploadsTest {
         assertNull(pendingUploads(rows, "open", UploadFailure.REJECTED, false, setOf("c", "open")).refusedId)
         assertEquals(PendingUploads(), pendingUploads(emptyList(), null, null, false, emptySet()))
     }
+
+    /** Task 102: after Done, a conflict is reachable only if Home hears of it. */
+    @Test fun aConflictedWorkoutThatIsNotOpenIsReported() {
+        for (status in listOf("conflict", "conflict_deleted")) {
+            val rows = listOf(row("old", status = status), row("open", status = "in_progress"))
+            assertEquals(status, "old", pendingUploads(rows, "open", null, false, emptySet()).conflictId)
+            assertNull("the logger shows its own", pendingUploads(rows, "old", null, false, emptySet()).conflictId)
+        }
+    }
 }

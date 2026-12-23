@@ -55,7 +55,7 @@ internal class UploadRunner(
  * [refusedId] is one the server refused, which Home's row opens so the owner can discard it (task 100).
  */
 data class PendingUploads(val count: Int = 0, val failure: UploadFailure? = null, val running: Boolean = false,
-                          val refusedId: String? = null)
+                          val refusedId: String? = null, val conflictId: String? = null)
 
 /** Home's waiting-to-upload row counts this workout: finished, Upload requested, changes not yet on the server, not open. */
 internal fun waitingToUpload(row: SessionRow, openId: String?): Boolean =
