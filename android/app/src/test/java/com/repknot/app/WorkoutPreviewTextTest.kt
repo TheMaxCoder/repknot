@@ -34,17 +34,49 @@ class WorkoutPreviewTextTest {
         assertEquals(null, sessionPlanLoad(null, "bodyweight", substituted = true))
     }
 
-    @Test fun lastPreservesAllValuesAndPositions() {
-        val previous = Prefill.Previous("s", listOf(set(1), set(2, reps = null, seconds = 30, rir = null), set(3, reps = 8.5, seconds = 20, rir = 0)))
-        assertEquals(listOf(PreviewValues("10, 30 s, 8.5 / 20 s", "1, –, 0", "25 kg")), previewLast(previous))
-        assertEquals(emptyList<PreviewValues>(), previewLast(Prefill.StartLoad(null, LoadUnit.KG)))
-        assertEquals(emptyList<PreviewValues>(), previewLast(Prefill.Previous("s", emptyList())))
+    private fun last(vararg sets: PastSet) = previewLast(Prefill.Previous("s", sets.toList()))
+    private fun lastLoad(vararg loads: Pair<Double?, LoadUnit>) =
+        PreviewValues(loads.joinToString(", ") { "10" }, loads.joinToString(", ") { "1" }, "") to
+            loads.mapIndexed { i, (load, unit) -> set(i + 1, load = load, unit = unit) }.toTypedArray()
+
+    private fun assertLastLoad(expected: String, vararg loads: Pair<Double?, LoadUnit>) {
+        val (row, sets) = lastLoad(*loads)
+        assertEquals(row.copy(load = expected), last(*sets))
     }
 
-    @Test fun mixedLoadsUseAlignedRows() {
-        val previous = Prefill.Previous("s", listOf(set(1), set(2, load = 25.0, unit = LoadUnit.LB, reps = null, rir = null), set(3, load = null, unit = LoadUnit.BODYWEIGHT)))
-        assertEquals(listOf(PreviewValues("10", "1", "25 kg"), PreviewValues("–", "–", "25 lb"), PreviewValues("10", "1", "bodyweight")), previewLast(previous))
-        assertEquals("–", previewLast(Prefill.Previous("s", listOf(set(1, load = null, unit = LoadUnit.PLATES)))).single().load)
+    @Test fun lastPreservesAllValuesAndPositions() {
+        assertEquals(PreviewValues("10, 30 s, 8.5 / 20 s", "1, –, 0", "25 kg"),
+            last(set(1), set(2, reps = null, seconds = 30, rir = null), set(3, reps = 8.5, seconds = 20, rir = 0)))
+    }
+
+    @Test fun lastIsAbsentWithoutSets() {
+        assertEquals(null, previewLast(Prefill.StartLoad(null, LoadUnit.KG)))
+        assertEquals(null, last())
+    }
+
+    @Test fun equalLoadsShowTheLoadOnce() {
+        assertLastLoad("25 kg", 25.0 to LoadUnit.KG, 25.0 to LoadUnit.KG)
+        assertLastLoad("12p", 12.0 to LoadUnit.PLATES, 12.0 to LoadUnit.PLATES)
+        assertLastLoad("bodyweight", null to LoadUnit.BODYWEIGHT, null to LoadUnit.BODYWEIGHT)
+        assertLastLoad("–", null to LoadUnit.KG, null to LoadUnit.KG)
+    }
+
+    @Test fun differentLoadsInOneUnitShareTheUnit() {
+        assertLastLoad("7, 7, 6p", 7.0 to LoadUnit.PLATES, 7.0 to LoadUnit.PLATES, 6.0 to LoadUnit.PLATES)
+        assertLastLoad("25, 25, 22.5 kg", 25.0 to LoadUnit.KG, 25.0 to LoadUnit.KG, 22.5 to LoadUnit.KG)
+        assertLastLoad("50, 45, 50 lb", 50.0 to LoadUnit.LB, 45.0 to LoadUnit.LB, 50.0 to LoadUnit.LB)
+    }
+
+    @Test fun mixedUnitsMissingLoadsAndBodyweightListEachLoad() {
+        assertLastLoad("25 kg, 25 lb, bodyweight", 25.0 to LoadUnit.KG, 25.0 to LoadUnit.LB, null to LoadUnit.BODYWEIGHT)
+        assertLastLoad("25 kg, –, 20 kg", 25.0 to LoadUnit.KG, null to LoadUnit.KG, 20.0 to LoadUnit.KG)
+        assertLastLoad("5 bodyweight, 10 bodyweight", 5.0 to LoadUnit.BODYWEIGHT, 10.0 to LoadUnit.BODYWEIGHT)
+        assertLastLoad("bodyweight, 5 bodyweight", null to LoadUnit.BODYWEIGHT, 5.0 to LoadUnit.BODYWEIGHT)
+    }
+
+    @Test fun mixedLoadsKeepEverySetInPosition() {
+        assertEquals(PreviewValues("8, –, 12", "0, –, 2", "20, 25, 20 kg"),
+            last(set(1, load = 20.0, reps = 8.0, rir = 0), set(2, reps = null, rir = null), set(3, load = 20.0, reps = 12.0, rir = 2)))
     }
 
     @Test fun datesAreCompactAndUnambiguous() {
