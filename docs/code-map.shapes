@@ -59,8 +59,8 @@ data/CoachDelivery.kt	class CoachAccess, class CoachAck, class CoachEvidence, cl
 data/CoachNotesStore.kt	class CoachNoteDao, class CoachNoteRow, class ServerCoachNote
 data/CoachReceiver.kt	class CoachInboxRow, class CoachReceiver
 data/CoachSnapshot.kt	class CoachSnapshot
+data/CompleteDownload.kt	
 data/ExerciseOrder.kt	
-data/HistoryDownload.kt	
 data/ReferenceStore.kt	class ExerciseRow, class ProgramExerciseRow, class ProgramRow, class ProgramWorkoutRow, class ReferenceRows, interface ReferenceDao
 data/ReferenceSync.kt	class ReferenceSnapshot, class ServerExercise, class ServerPrescription, class ServerProgram, class ServerProgramWorkout
 data/SessionMapping.kt	class PushExercise, class PushPayload, class ServerSession, class ServerSessionExercise, class ServerSet
