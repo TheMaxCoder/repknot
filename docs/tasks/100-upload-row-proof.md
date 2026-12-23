@@ -54,3 +54,15 @@ From finding 2 of the 2026-12-20 change review and
 
 Next action: fix review finding 2 (lock); then F043's
 view-model check (step 2) and better checks for F044/F046 (finding 4); then mark done.
+
+## Also left to prove (added 2026-12-24)
+
+The change review of tasks 102 and 103 gave no verdict on three new features, because the proof
+exists only as device tests or checks by hand:
+
+- F049: Home's conflict row opens the workout in History, and both choices work there.
+- F050: `UploadRecoveryTest` and the backend integration test prove it; the evidence runner counts
+  neither.
+- F051: Home and the logger show the reason after an automatic retry.
+
+A flow cannot cause a conflict or a refusal, so this needs the same kind of seeded screen test as F043.

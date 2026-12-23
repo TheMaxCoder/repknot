@@ -1,6 +1,6 @@
 # 102 — Recover workouts when an upload conflicts or loses its reply
 
-Status: in progress · starting commit `90146a1` · 2026-12-24
+Status: done · starting commit `90146a1` · 2026-12-24
 
 ## Outcome and scope
 
@@ -52,4 +52,7 @@ Verified: unit tests, `:data:connectedDebugAndroidTest`, and the history-opens-w
 
 ## Handoff
 
-Next: run `scripts/test-sync-integration` (main checkout) on the test commit and the fix, the full e2e suite after merging, and the change review. Phone check still pending.
+Merged as `4139513`. `scripts/test-sync-integration` fails on `2954015` with the false conflict and
+passes on the merge; `scripts/check`, the `:data` device tests and the full e2e suite (12 of 12 on
+`3b7b8b4`) pass; the [change review](../reviews/push/2026-12-24-3b7b8b4.md) found nothing. Countable
+proof for F049 and F050 is left in [task 100](100-upload-row-proof.md).

@@ -1,6 +1,6 @@
 # 103 — Show the outcome of automatic upload retries
 
-Status: in progress · starting commit `90146a1` · 2026-12-24
+Status: done · starting commit `90146a1` · 2026-12-24
 
 ## Outcome and scope
 
@@ -37,4 +37,5 @@ Built on branch `102-upload-recovery` after task 102 (2026-12-24); steps 1–3 d
 
 Verified: unit tests, `:data:connectedDebugAndroidTest`, and the flows listed in task 102.
 
-Next: full e2e suite after merging, then the change review.
+Merged and reviewed together with [task 102](102-workout-upload-recovery.md), which records the final
+checks. Countable proof for F051 is left in [task 100](100-upload-row-proof.md).

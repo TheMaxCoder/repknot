@@ -1,6 +1,6 @@
 # 104 — Keep the program cache when a download is incomplete
 
-Status: in progress · starting commit `90146a1` · 2026-12-24
+Status: done · starting commit `90146a1` · 2026-12-24
 
 ## Outcome and scope
 
@@ -27,7 +27,7 @@ Finding 4 of the [weekly review](../reviews/2026-12-24.md) was confirmed by read
 
 ## Progress and handoff (worker)
 
-Branch `104-reference-downloads`, from `66926a6`. Plan steps 1–4 are done; no Room schema or server change. Status stays in progress until the lead has merged and reviewed.
+Branch `104-reference-downloads`, from `66926a6`. Plan steps 1–4 are done; no Room schema or server change.
 
 - `d4687ac` regression test (`ReferenceDownloadTest`) and the page-reader seam. Red: 6 of 7 failed on the unpaged reads; the counted-empty case already passed.
 - `bcf0afc` fix. `HistoryDownload.kt` is now `CompleteDownload.kt`, shared with the reference reads. The test is unchanged. `SessionSync.kt` was not edited.
@@ -37,4 +37,4 @@ Verified on `bcf0afc`'s code: `scripts/check` passed; `ANDROID_SERIAL=emulator-5
 
 Not verified: `SharedSessionIntegrationTest` (both cases) and `CoachTransportTest.authenticatedDelivery` were skipped, not run; e2e (the lead runs it after merging).
 
-Next: lead merges with the 102/103 branch, runs the full e2e suite and the change review.
+Merged as `5d0e376`. The backend integration test, the full e2e suite and the change review then passed with tasks 102 and 103.
