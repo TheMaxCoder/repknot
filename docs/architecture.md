@@ -104,7 +104,9 @@ Imported (Airtable, `source = import`) workouts display without their session/ex
 notes and without the date prefix in titles; the records are unchanged. Screens have no
 visible Back buttons: system Back pops each tab's stack (owner preference).
 Session detail links and exercise links use stable IDs. Browsing never changes upload
-intent or opens arbitrary historical records for editing. Copy workout writes the displayed
+intent or opens arbitrary historical records for editing; the exception is a workout in sync
+conflict, whose detail offers Keep mine and Take theirs, reached from Home's own row once the
+workout is no longer open in the logger (task 102). Copy workout writes the displayed
 workout as plain text to the device clipboard, without updating sync state or including
 hidden import notes.
 

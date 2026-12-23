@@ -27,7 +27,11 @@ import java.time.LocalDateTime
 import kotlinx.coroutines.delay
 
 @Composable
-fun AttentionRows(progress: ProgressUiState, uploads: PendingUploads, openUploads: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit) {
+fun AttentionRows(progress: ProgressUiState, uploads: PendingUploads, openUploads: () -> Unit, openWorkout: (String) -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit) {
+    // A conflict waits for the owner wherever the workout is, so it has its own row (task 102).
+    uploads.conflictId?.let { id ->
+        AttentionRow(pluralStringResource(R.plurals.home_conflicts, uploads.conflicts, uploads.conflicts), R.drawable.ic_nav_history) { openWorkout(id) }
+    }
     if (uploads.count > 0) {
         // Stays until every finished workout has uploaded (task 097); tapping retries the upload.
         val reason = uploads.failure?.let { uploadFailureReason(it) }
@@ -63,7 +67,7 @@ private fun AttentionRow(title: String, icon: Int, onClick: () -> Unit) {
 @Composable
 fun HomeScreen(today: WorkoutUiState.Today, progress: ProgressUiState,
                coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit,
-               uploads: PendingUploads, openUploads: () -> Unit,
+               uploads: PendingUploads, openUploads: () -> Unit, openWorkout: (String) -> Unit,
                onPreview: (String) -> Unit, onStart: (String) -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     val workout = today.suggested
@@ -92,7 +96,7 @@ fun HomeScreen(today: WorkoutUiState.Today, progress: ProgressUiState,
     }
     CoachNotesCard(coachNotes, exercises.map { it.exerciseId }.toSet(), openCoachNotes)
     LocalWorkoutReviewButton()
-    AttentionRows(progress, uploads, openUploads, openProgress, openCheckIn)
+    AttentionRows(progress, uploads, openUploads, openWorkout, openProgress, openCheckIn)
     if (choosing) {
         ModalBottomSheet(onDismissRequest = { choosing = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp)) {

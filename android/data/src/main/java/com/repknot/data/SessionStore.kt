@@ -319,6 +319,36 @@ interface SessionDao {
     }
     @Query("UPDATE sessions SET status = 'finished', baseRevision = :revision, localRevision = MAX(localRevision, :clientRevision) + 1, serverSnapshot = NULL WHERE id = :id")
     suspend fun keepMine(id: String, revision: Long, clientRevision: Long)
+    /**
+     * The owner's **Keep mine**: the phone's copy goes on top of the server's revision, or recreates
+     * a deleted one, and is marked for upload. Does nothing unless the row is still in conflict (a
+     * double tap, or a sync that settled it first); returns whether it applied.
+     */
+    @Transaction
+    suspend fun resolveKeepMine(id: String): Boolean {
+        val row = get(id) ?: return false
+        when (row.status) {
+            "conflict" -> {
+                val remote = codec.decodeFromString<ServerSession>(requireNotNull(row.serverSnapshot))
+                keepMine(id, remote.revision, remote.clientRevision ?: 0)
+            }
+            "conflict_deleted" -> recreateDeleted(id)
+            else -> return false
+        }
+        requestUpload(id)
+        return true
+    }
+    /** The owner's **Take theirs**, under the same condition as [resolveKeepMine]. */
+    @Transaction
+    suspend fun resolveTakeTheirs(id: String): Boolean {
+        val row = get(id) ?: return false
+        when (row.status) {
+            "conflict" -> adopt(codec.decodeFromString<ServerSession>(requireNotNull(row.serverSnapshot)), row.localRevision)
+            "conflict_deleted" -> takeDeleted(id)
+            else -> return false
+        }
+        return true
+    }
     @Query("SELECT id FROM sessions WHERE status = 'pushed'")
     suspend fun cachedIds(): List<String>
     @Query("DELETE FROM sessions WHERE id = :id AND status = 'pushed'")
@@ -363,6 +393,9 @@ interface SessionDao {
             when {
                 local == null -> adopt(remote, remote.clientRevision ?: 0)
                 local.status == "pushed" -> adopt(remote, maxOf(local.localRevision, remote.clientRevision ?: 0))
+                // A requested upload that was never acknowledged may be this very copy, saved with its reply
+                // lost; only push_session can tell (it answers replay or conflict), so leave it pending.
+                local.status == "finished" && local.uploadRequested -> {}
                 local.status != "in_progress" && local.localRevision > local.pushedLocalRevision && local.baseRevision == null -> handleConflict(remote)
             }
         }

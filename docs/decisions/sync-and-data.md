@@ -1,6 +1,6 @@
 # Decisions: sync and data
 
-Status: current · Updated: 2026-12-20
+Status: current · Updated: 2026-12-24
 
 What holds now for where data lives, how the phone syncs, and the shape of the data, with
 the reasons. How it is built: [architecture](../architecture.md). Change a decision here in
@@ -68,6 +68,14 @@ online-only history screens (dropped once the full history was imported).
 - Conflict: the phone keeps its copy and asks **Keep mine** (re-push on the server's
   revision) or **Take theirs**. A server-side deletion offers recreate or delete. Nothing is
   merged automatically.
+- A conflict stays reachable after Done and restart: Home has a row for conflicted workouts
+  not open in the logger, and History shows the same two choices as the logger. A choice
+  applies only while the row is still in conflict; Keep mine also requests the upload.
+- A history refresh leaves a finished workout with an upload request pending, even when the
+  server already has its ID: the reply to the first upload may have been lost, and only
+  `push_session` can tell a replay from a competing edit (task 102). Limits: if the session
+  notes changed after the lost reply, the phone asks; if the server copy was deleted before
+  the retry, the never-acknowledged workout is uploaded again.
 
 **Why.** A server number does not exist offline, and content or date keys break on
 corrections and same-day sessions; revisions are the cheapest way to detect another writer.

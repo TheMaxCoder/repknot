@@ -130,7 +130,8 @@ class SharedSessionIntegrationTest {
             assertEquals("pushed", db.sessions().get(goodId)!!.status)
             // Keep mine recreates using the same ID; a second deletion can then be
             // accepted, removing both local session and its sets.
-            runCatching { sync.keepMine(deletedId) }
+            assertTrue(sync.keepMine(deletedId))
+            runCatching { sync.refreshAndPush() }
             assertEquals("pushed", db.sessions().get(deletedId)!!.status)
             client.from("workout_sessions").delete { filter { eq("id", deletedId) } }
             log(deletedId, deletedSet, 14.0)

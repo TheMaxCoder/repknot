@@ -21,7 +21,7 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 
 ## Workout logger
 - `app/WorkoutViewModel.kt` — logger state and actions: preview, sets, finish, upload
-- `app/ui/WorkoutScreen.kt` — logger and preview screen
+- `app/ui/WorkoutScreen.kt` — logger and preview screen; the conflict choice History shares
 - `app/ui/WorkoutEditor.kt` — full-list editor: reorder, add, replace, remove
 - `data/ExerciseOrder.kt` — the editor's moves, inserts, removals and substitutions in storage
 - `app/CurrentSession.kt` — id of the workout in progress
@@ -84,5 +84,5 @@ starts the upload and never waits for it.
 
 ## Local storage
 - `data/WorkoutDatabase.kt` — Room database and migrations; from v4 on, migrate, never reset
-- `data/SessionStore.kt` — sessions, exercises, sets, sync revisions
+- `data/SessionStore.kt` — sessions, exercises, sets, sync revisions, conflict choices
 - `data/CheckInStore.kt` — check-ins: cache, pending, queued deletions

@@ -131,23 +131,12 @@ class SessionSync(
         true
     }
 
-    suspend fun keepMine(id: String) {
-        val row = dao.get(id) ?: return
-        if (row.status == "conflict_deleted") dao.recreateDeleted(id)
-        else {
-            val remote = codec.decodeFromString<ServerSession>(requireNotNull(row.serverSnapshot))
-            dao.keepMine(id, remote.revision, remote.clientRevision ?: 0)
-        }
-        refreshAndPush()
-    }
-    suspend fun takeTheirs(id: String) {
-        val row = dao.get(id) ?: return
-        if (row.status == "conflict_deleted") dao.takeDeleted(id)
-        else {
-            val remote = codec.decodeFromString<ServerSession>(requireNotNull(row.serverSnapshot))
-            dao.adopt(remote, row.localRevision)
-        }
-    }
+    /**
+     * Saves the owner's conflict choice without waiting for a running sync; the caller starts the
+     * upload. False if the workout was no longer in conflict.
+     */
+    suspend fun keepMine(id: String): Boolean = dao.resolveKeepMine(id)
+    suspend fun takeTheirs(id: String): Boolean = dao.resolveTakeTheirs(id)
 }
 
 /** One push's effect on the refused set: a refusal adds the workout; success removes it; other failures leave it. */

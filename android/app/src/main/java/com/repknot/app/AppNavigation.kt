@@ -59,6 +59,7 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
     }
     // A workout the server refused opens, so the owner can discard it; otherwise the row retries (task 100).
     val openUploads = { pendingUploads.refusedId?.let { nav = nav.push("workout:$it") } ?: workout.retryUploads() }
+    val openWorkout = { id: String -> nav = nav.push("workout:$id") }
     val showingLogger = session != null && focus.focused
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val route = nav.details.lastOrNull()
@@ -95,7 +96,7 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
             }
             Box(Modifier.weight(1f)) {
                 if (showingLogger) holder.SaveableStateProvider("workout") {
-                    WorkoutScreen(workout, progressState, coachNotesState, openCoachNotes, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut, openUploads) { nav = nav.push("settings") }
+                    WorkoutScreen(workout, progressState, coachNotesState, openCoachNotes, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut, openUploads, openWorkout) { nav = nav.push("settings") }
                 } else if (route == "settings") holder.SaveableStateProvider("settings-${nav.selected}") { settings() }
                 else if (route == "coach-notes") holder.SaveableStateProvider("coach-notes") {
                     CoachNotesScreen(coachNotesState, coachWorkoutName, coachExerciseIds, coachNotes::markSeen, coachNotes::toggleDone)
@@ -105,7 +106,8 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                     ExerciseHistoryScreen(historyState, progressState, route.removePrefix("exercise:")) { nav = nav.push("workout:$it") }
                 } else if (route?.startsWith("workout:") == true) holder.SaveableStateProvider("${nav.selected}-${nav.details.lastIndex}-$route") {
                     val id = route.removePrefix("workout:")
-                    WorkoutHistoryScreen(historyState, id, id in refusedUploads, { workout.discardRefused(id) { nav = nav.back() ?: nav } }) { nav = nav.push("exercise:$it") }
+                    WorkoutHistoryScreen(historyState, id, id in refusedUploads, { workout.discardRefused(id) { nav = nav.back() ?: nav } },
+                        { workout.keepMine(id) }, { workout.takeTheirs(id) { nav = nav.back() ?: nav } }) { nav = nav.push("exercise:$it") }
                 } else when (nav.selected) {
                     RootTab.HOME -> if (session != null) {
                         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -133,11 +135,11 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                             }
                             CoachNotesCard(coachNotesState, coachExerciseIds, openCoachNotes)
                             LocalWorkoutReviewButton()
-                            AttentionRows(progressState, pendingUploads, openUploads,
+                            AttentionRows(progressState, pendingUploads, openUploads, openWorkout,
                                 { nav = nav.select(RootTab.PROGRESS) }, openCheckIn)
                         }
                     } else holder.SaveableStateProvider("workout") {
-                        WorkoutScreen(workout, progressState, coachNotesState, openCoachNotes, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut, openUploads) { nav = nav.push("settings") }
+                        WorkoutScreen(workout, progressState, coachNotesState, openCoachNotes, { nav = nav.select(RootTab.PROGRESS) }, openCheckIn, signedOut, openUploads, openWorkout) { nav = nav.push("settings") }
                     }
                     RootTab.HISTORY -> holder.SaveableStateProvider("history") {
                         HistoryScreen(historyState, { nav = nav.push("workout:$it") }, { nav = nav.push("exercise:$it") })

@@ -401,8 +401,10 @@ class WorkoutViewModel(
     }
     /** Back to in progress if the workout was never uploaded. */
     fun resume() = action { current.get()?.let { sessions.resume(it) } }
-    fun keepMine() = action { current.get()?.let { sync.keepMine(it) } }
-    fun takeTheirs() = action { current.get()?.let { sync.takeTheirs(it) } }
+    /** Saves the choice under the action lock; the upload runs outside it, so logging another workout is not held up. */
+    fun keepMine(id: String) = action { if (sync.keepMine(id)) uploads.start(::explainTappedFailure) }
+    /** [onRemoved] runs if the choice deleted the workout. */
+    fun takeTheirs(id: String, onRemoved: () -> Unit = {}) = action { if (sync.takeTheirs(id) && sessions.get(id) == null) onRemoved() }
     fun share(deliver: (String) -> Unit) = action {
         current.get()?.let { sessions.shareSnapshot(it) }?.let { deliver(formatSession(it)) }
     }
