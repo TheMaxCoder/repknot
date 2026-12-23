@@ -45,6 +45,8 @@ class SessionSync(
      */
     val refused: StateFlow<Set<String>> = mutableRefused.asStateFlow()
 
+    val failure: StateFlow<UploadFailure?> = MutableStateFlow(null)
+
     suspend fun refreshAndPush() = mutex.withLock {
         try { refreshAndPushLocked() } finally { mutableStep.value = null }
     }

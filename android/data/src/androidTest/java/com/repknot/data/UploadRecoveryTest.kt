@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.UUID
@@ -58,5 +59,17 @@ class UploadRecoveryTest {
         assertEquals("conflict", row.status)
         assertNotNull(row.serverSnapshot)
         assertEquals(32.5, db.sessions().getSet(setId)!!.load!!, 0.0)
+    }
+
+    /** Task 103: app open and reconnect call the sync directly; its outcome must still be readable. */
+    @Test fun aSyncNoScreenStartedPublishesARefusalAndClearsItOnSuccess() = runBlocking {
+        finishOneWorkout()
+        val sync = SessionSync(backend.signedIn(), db.sessions(), db.reference())
+        backend.refuse = true
+        assertTrue(runCatching { sync.refreshAndPush() }.isFailure)
+        assertEquals(UploadFailure.REJECTED, sync.failure.value)
+        backend.refuse = false
+        sync.refreshAndPush()
+        assertNull(sync.failure.value)
     }
 }
