@@ -51,7 +51,7 @@ starts the upload and never waits for it.
 
 ## History
 - `app/HistoryViewModel.kt`, `app/HistoryMapping.kt`, `app/ui/HistoryScreen.kt` — workout and exercise lists, labels, copy, discarding a refused upload
-- `data/HistoryDownload.kt` — paged history download; recheck multi-page snapshots before retiring local entries
+- `data/CompleteDownload.kt` — paged, count-checked downloads (history, check-ins, exercises, programs); recheck multi-page snapshots before replacing local rows
 
 ## Progress and body
 - `app/ProgressViewModel.kt`, `app/ProgressText.kt`, `app/ui/ProgressScreen.kt` — Progress and Body screens, adding and deleting check-ins
