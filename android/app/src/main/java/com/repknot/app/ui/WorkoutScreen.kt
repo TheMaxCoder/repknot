@@ -192,10 +192,8 @@ private fun PreviewScreen(preview: WorkoutUiState.Preview, vm: WorkoutViewModel,
                     val plan = previewPlan(exercise.prescription).let { if (row != null && row.plannedSets == null) it.copy(reps = "–", rir = "–") else it }
                     PreviewTableRow(stringResource(R.string.preview_plan),
                         if (row?.substitutedFor != null) plan.copy(load = "–") else plan, "", stacked = stacked)
-                    if (last.isEmpty()) Text(stringResource(R.string.no_previous_session), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else last.forEachIndexed { i, values ->
-                        PreviewTableRow(stringResource(R.string.preview_last), values, if (i == 0) date else "", stacked = stacked)
-                    }
+                    if (last == null) Text(stringResource(R.string.no_previous_session), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else PreviewTableRow(stringResource(R.string.preview_last), last, date, stacked = stacked)
                 }
             }
         }
@@ -267,7 +265,8 @@ private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel,
                 session.exercises.getOrNull(index + 1)?.let { selected = it.row.id; showAll = false }
             }) { Text(stringResource(R.string.next_exercise)) }
         }
-        session.exercises.getOrNull(index + 1)?.let { next ->
+        // The remaining list already shows what comes next.
+        if (!showAll) session.exercises.getOrNull(index + 1)?.let { next ->
             Column(Modifier.fillMaxWidth().clickable(role = Role.Button,
                 onClickLabel = stringResource(R.string.open_exercise, next.row.exerciseName),
                 onClick = { selected = next.row.id; showAll = false }).padding(vertical = 8.dp),
@@ -449,8 +448,8 @@ private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: W
                     if (!stacked) PreviewTableRow("", PreviewValues(stringResource(R.string.preview_sets_reps), stringResource(R.string.label_rir), stringResource(R.string.label_load)), "", header = true)
                     PreviewTableRow(stringResource(R.string.preview_plan), plan, "", stacked = stacked)
                     val last = previewLast(exercise.previous)
-                    if (last.isEmpty()) Text(stringResource(R.string.no_previous_session), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else last.forEachIndexed { i, values -> PreviewTableRow(stringResource(R.string.preview_last), values, if (i == 0) previewDate(exercise.previousOn, LocalDate.now()) else "", stacked = stacked) }
+                    if (last == null) Text(stringResource(R.string.no_previous_session), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else PreviewTableRow(stringResource(R.string.preview_last), last, previewDate(exercise.previousOn, LocalDate.now()), stacked = stacked)
                 }
             }
             HorizontalDivider()

@@ -48,15 +48,26 @@ private fun previewAmount(set: PastSet): String = listOfNotNull(
     set.reps?.let(::previewNumber), set.durationS?.let { "$it s" }
 ).joinToString(" / ").ifEmpty { DASH }
 
-fun previewLast(previous: Prefill): List<PreviewValues> {
+/** Last time's sets as one row: position n in every column is set n. Null when there are none. */
+fun previewLast(previous: Prefill): PreviewValues? {
     val sets = (previous as? Prefill.Previous)?.sets.orEmpty()
-    if (sets.isEmpty()) return emptyList()
-    val sameLoad = sets.all { it.load == sets.first().load && it.unit == sets.first().unit }
-    return if (sameLoad) listOf(PreviewValues(
+    if (sets.isEmpty()) return null
+    return PreviewValues(
         sets.joinToString(", ", transform = ::previewAmount),
         sets.joinToString(", ") { it.rir?.toString() ?: DASH },
-        previewLoad(sets.first().load, sets.first().unit)))
-    else sets.map { PreviewValues(previewAmount(it), it.rir?.toString() ?: DASH, previewLoad(it.load, it.unit)) }
+        previewLoads(sets))
+}
+
+/** One load when all sets share it; the unit once when only the numbers differ. */
+private fun previewLoads(sets: List<PastSet>): String {
+    val first = sets.first()
+    if (sets.all { it.load == first.load && it.unit == first.unit }) return previewLoad(first.load, first.unit)
+    val loads = sets.mapNotNull { it.load }
+    if (first.unit != LoadUnit.BODYWEIGHT && loads.size == sets.size && sets.all { it.unit == first.unit }) {
+        // The last number carries the unit.
+        return (loads.dropLast(1).map(::previewNumber) + previewLoad(loads.last(), first.unit)).joinToString(", ")
+    }
+    return sets.joinToString(", ") { previewLoad(it.load, it.unit) }
 }
 
 fun previewDate(date: LocalDate?, today: LocalDate): String {
