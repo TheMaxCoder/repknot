@@ -38,8 +38,18 @@ newer phone revision without a base and reports a conflict. The owner can now re
 
 ## Discoveries and verification
 
-Findings 1–2 of the [weekly review](../reviews/2026-12-24.md) were confirmed by reading `SessionSync`, `SessionStore`, `WorkoutViewModel` and `AppNavigation`. The pending query only selects finished rows, whereas history refresh can mark a pending first upload conflicted before that query runs. Done clears the ID used by both resolution actions. The server receipt check already distinguishes a replay from a competing edit. No runtime reproduction yet.
+Findings 1–2 of the [weekly review](../reviews/2026-12-24.md) were confirmed by reading `SessionSync`, `SessionStore`, `WorkoutViewModel` and `AppNavigation`, then reproduced by the regressions.
+
+Built on branch `102-upload-recovery` (2026-12-24); plan steps 1–4 done.
+
+- Regressions `2954015`, red on unfixed code: `PendingUploadsTest.aConflictedWorkoutThatIsNotOpenIsReported`, and in `UploadRecoveryTest` the pending-after-refresh and lost-reply cases. Fix `9597b76`.
+- The integration test skips without the synthetic account, so `FakeBackend` (in the `:data` device tests) stands in for sign-in, history and `push_session`, keeping its replay and conflict order.
+- `SessionSync.keepMine` and `takeTheirs` now only write the choice (one Room transaction, no sync lock) and report whether it applied. Keep mine also marks the workout for upload, so a never-requested legacy conflict uploads too.
+- Second accepted limit: if the reply was lost and the server copy was then deleted, the retry uploads it again, because the phone has no base revision that would tell. The same happened before this change.
+- No existing e2e flow can create a conflict: it needs a second writer on the server, which a flow cannot drive. Checked by hand on the emulator with synthetic rows seeded into the app's database: Home row, History and logger controls for both kinds, Keep mine and Take theirs, and a second workout in progress.
+
+Verified: unit tests, `:data:connectedDebugAndroidTest`, and the history-opens-workout, logged-set-survives-kill, start-and-discard-workout, workout-review, current-rest and remaining-exercises flows.
 
 ## Handoff
 
-Start with the synthetic regressions. Review sync and revision ordering against [sync and data §3–4](../decisions/sync-and-data.md). Run `scripts/check`, any affected Room checks and the touched emulator journeys before review.
+Next: run `scripts/test-sync-integration` (main checkout) on the test commit and the fix, the full e2e suite after merging, and the change review. Phone check still pending.

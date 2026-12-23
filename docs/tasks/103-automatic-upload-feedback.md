@@ -27,4 +27,14 @@ Do this after task 102 in the same branch; both change `SessionSync`, the view m
 
 ## Discovery, verification and handoff
 
-Finding 3 of the [weekly review](../reviews/2026-12-24.md) was confirmed by reading `RepknotApplication`, `SessionSync`, `UploadRunner` and Home's row. Automatic sync updates the refused workout IDs while the displayed reason comes from the screen's runner. No runtime reproduction yet. Start with the synthetic regression, then run `scripts/check` and the affected emulator journeys.
+Finding 3 of the [weekly review](../reviews/2026-12-24.md) was confirmed by reading `RepknotApplication`, `SessionSync`, `UploadRunner` and Home's row, then reproduced.
+
+Built on branch `102-upload-recovery` after task 102 (2026-12-24); steps 1–3 done.
+
+- Regression `833fbe5`, red on unfixed code (`UploadRecoveryTest`, automatic refusal then success). Fix `1471525`; the rules are `lastFailure`, tested in `UploadOutcomeTest`.
+- Verified on the emulator: a synthetic workout the server rejects showed its reason on Home after app open, with no screen upload, and could be discarded from History. The logger's status line reads the same flow but was not seen with a failure.
+- Unchanged: discarding a refused workout does not clear the reason until the next sync.
+
+Verified: unit tests, `:data:connectedDebugAndroidTest`, and the flows listed in task 102.
+
+Next: full e2e suite after merging, then the change review.
