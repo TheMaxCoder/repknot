@@ -24,8 +24,7 @@ scripts/check-code-map --confirm app/Logger.kt
 pass 'confirmed map; folder entry covers the theme; tests and script paths ignored'
 
 printf 'package com.repknot.app\nclass Receiver\n' > android/app/src/debug/java/com/repknot/app/Receiver.kt
-git add -A
-fails 'new file in another source set' 'app/debug/Receiver.kt: not in the code map'
+fails 'new file in another source set, not staged yet' 'app/debug/Receiver.kt: not in the code map'
 echo '- `app/debug/Receiver.kt` — debug hook' >> docs/code-map.md
 scripts/check-code-map --confirm app/debug/Receiver.kt
 pass 'new file named and confirmed'
@@ -37,8 +36,8 @@ fails 'new public type' 'declarations changed (added: class Entry; removed: none
 scripts/check-code-map --confirm app/Logger.kt
 pass 'reshaped file confirmed'
 
-git rm -qf android/app/src/debug/java/com/repknot/app/Receiver.kt
-fails 'deleted file still named' 'names app/debug/Receiver.kt, which is not a tracked source'
+rm android/app/src/debug/java/com/repknot/app/Receiver.kt
+fails 'deleted file still named, removal not staged' 'names app/debug/Receiver.kt, which is not a tracked source'
 sed -i '/Receiver/d' docs/code-map.md
 pass 'stale line removed'
 

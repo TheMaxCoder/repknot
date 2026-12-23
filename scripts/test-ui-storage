@@ -11,7 +11,8 @@ git init -q
 app=android/app/src/main/java/com/repknot/app
 tests=android/app/src/test/java/com/repknot/app/ui
 mkdir -p "$app/ui" "$tests"
-run() { git add -A; scripts/check-ui-storage > out 2>&1 && status=0 || status=$?; }
+# Nothing is staged: a new screen must fail before it is committed, not after.
+run() { scripts/check-ui-storage > out 2>&1 && status=0 || status=$?; }
 pass() { run; [ "$status" = 0 ] || { echo "$1: expected a pass, got:" >&2; cat out >&2; exit 1; }; }
 fails() { run; [ "$status" = 1 ] && grep -qF "$2" out || { echo "$1: expected a failure saying '$2', got:" >&2; cat out >&2; exit 1; }; }
 screen() { printf "$1" > "$app/ui/Screen.kt"; }
