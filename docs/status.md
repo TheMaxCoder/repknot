@@ -14,6 +14,9 @@ owner both results (they decide whether it joins the harness guide), then delete
 Expires: 2027-01-31.
 
 ## Open work
+- App: [102 — Recover workouts after upload conflicts and lost replies](tasks/102-workout-upload-recovery.md) (first weekly-review follow-up).
+- App: [103 — Show the outcome of automatic upload retries](tasks/103-automatic-upload-feedback.md) (ready).
+- App: [104 — Keep the program cache when a download is incomplete](tasks/104-complete-reference-downloads.md) (ready).
 - App: [099 — A changed rest target applies on every day and stays](tasks/099-rest-target-every-day.md) (F045 passed review; owner's phone check pending).
 - App: [100 — Prove the waiting-to-upload row; a way out for a refused workout](tasks/100-upload-row-proof.md) (B built; F043 check left).
 - App: 101 — Two logger fixes (built; F048 check left).
