@@ -215,10 +215,10 @@ private fun PreviewTableRow(label: String, values: PreviewValues, date: String, 
             Text("${stringResource(R.string.label_load)}: ${values.load}", style = style, color = color)
         }
     } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label, Modifier.weight(0.75f), style = style, color = color)
-        Text(values.reps, Modifier.weight(1.8f), style = style, color = color)
-        Text(values.rir, Modifier.weight(1.1f), style = style, color = color)
-        Text(values.load, Modifier.weight(1.25f), style = style, color = color)
+        Text(label, Modifier.weight(0.7f), style = style, color = color)
+        Text(values.reps, Modifier.weight(1.65f), style = style, color = color)
+        Text(values.rir, Modifier.weight(0.9f), style = style, color = color)
+        Text(values.load, Modifier.weight(1.65f), style = style, color = color)
         Text(date, Modifier.weight(1.1f), style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
