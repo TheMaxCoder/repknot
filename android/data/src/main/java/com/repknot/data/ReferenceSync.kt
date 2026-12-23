@@ -47,8 +47,16 @@ data class ReferenceSnapshot(val exercises: List<ServerExercise>, val programs: 
 
 suspend fun fetchReference(cloud: CloudAccount): ReferenceSnapshot {
     val client = cloud.requireClient()
-    val exercises = client.from("exercises").select().data
-    val programs = client.from("programs")
-        .select(Columns.raw("*,program_workouts(*,program_exercises(*))")).data
+    return fetchReference { table, columns, _ ->
+        client.from(table).select(Columns.raw(columns)).data to null
+    }
+}
+
+/** [fetch] reads one page of a table from an offset, returning its body and the total row count. */
+internal suspend fun fetchReference(
+    fetch: suspend (table: String, columns: String, offset: Long) -> Pair<String, Long?>,
+): ReferenceSnapshot {
+    val exercises = fetch("exercises", "*", 0).first
+    val programs = fetch("programs", "*,program_workouts(*,program_exercises(*))", 0).first
     return ReferenceSnapshot(referenceCodec.decodeFromString(exercises), referenceCodec.decodeFromString(programs))
 }
