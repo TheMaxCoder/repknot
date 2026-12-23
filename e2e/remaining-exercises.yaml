@@ -1,0 +1,15 @@
+# Up next hides while the remaining exercises are listed, and returns when the list closes.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- scrollUntilVisible:
+    element: "UP NEXT"
+    direction: DOWN
+- assertVisible: "UP NEXT"
+- tapOn: "Show remaining exercises"
+- assertVisible: "Hide remaining exercises"
+- assertNotVisible: "UP NEXT"
+- tapOn: "Hide remaining exercises"
+- assertVisible: "UP NEXT"
+- runFlow: common/discard-workout.yaml

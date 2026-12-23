@@ -59,4 +59,30 @@ e2e/start-and-discard-workout.yaml`; after the last commit the full `scripts/e2e
 
 ## Progress
 
+- [x] Failing JVM tests and `e2e/remaining-exercises.yaml` (`852f5db`).
+- [x] Up next hidden while the list is open; one "Last" row (`ae26233`).
+- [x] Column weights widened for Load (`0e04afc`).
+- [x] Checked on the emulator with a mixed-load last session; full e2e suite.
+
+## Decisions and discoveries
+
+- The new tests use `assertEquals` on the whole result, so they compile against the old list
+  return and fail there. `mixedLoadsUseAlignedRows` is replaced, as the acceptance says.
+- Different bodyweight loads list each set ("5 bodyweight, 10 bodyweight"), per the rules.
+- At the old weights "25, 25, 22.5 kg" wrapped. Label, Reps, RIR, Load, Date are now 0.7,
+  1.65, 0.9, 1.65, 1.1 (were 0.75, 1.8, 1.1, 1.25, 1.1).
+
+## Verification
+
+- Red, unfixed code: `WorkoutPreviewTextTest` 9 run, 6 failed (list returned instead of one
+  row or null); the new flow failed at `"UP NEXT" is not visible`.
+- `scripts/check` passed with the final code.
+- Full `scripts/e2e` on `0e04afc`, clean: 12 of 12 passed.
+- Emulator, synthetic account: preview and exercise card show three mixed loads on one line in
+  both plates and kg.
+- Not verified: font scales above default, the stacked narrow layout on screen, a real device.
+
 ## Handoff
+
+Branch `101-logger-fixes`, awaiting the lead's review, `docs/features.json` entries and change
+review. The synthetic account has one more finished Pull workout from the screen check.
