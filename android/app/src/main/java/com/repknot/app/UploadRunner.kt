@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Runs one upload at a time in [scope], outside the workout's action lock, so Done never waits
- * for the network (task 097). Keeps why the last upload failed until one succeeds.
+ * for the network (task 097). Why workouts did not upload is [com.repknot.data.SessionSync.failure].
  */
 internal class UploadRunner(
     private val scope: CoroutineScope,
@@ -22,8 +22,6 @@ internal class UploadRunner(
 ) {
     private val mutableRunning = MutableStateFlow(false)
     val running: StateFlow<Boolean> = mutableRunning.asStateFlow()
-    private val mutableFailure = MutableStateFlow<UploadFailure?>(null)
-    val failure: StateFlow<UploadFailure?> = mutableFailure.asStateFlow()
     private val again = AtomicBoolean(false)
 
     /**
@@ -35,12 +33,9 @@ internal class UploadRunner(
         if (!mutableRunning.compareAndSet(false, true)) return
         scope.launch {
             while (true) {
-                try {
-                    while (again.getAndSet(false)) push()
-                    mutableFailure.value = null
-                }
+                try { while (again.getAndSet(false)) push() }
                 catch (e: CancellationException) { throw e }
-                catch (e: Exception) { log(e); uploadFailure(e).let { mutableFailure.value = it; onFailure(it) } }
+                catch (e: Exception) { log(e); onFailure(uploadFailure(e)) }
                 finally { mutableRunning.value = false }
                 // A start that landed after the last check and before the release above found
                 // the runner busy; take it over here unless a new runner already did.

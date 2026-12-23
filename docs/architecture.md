@@ -142,7 +142,8 @@ classified by `uploadFailure` (data): offline, timeouts and temporary server err
 429, 5xx) keep "uploads when online"; a sign-in
 problem, a server refusal or another error says "Not uploaded" and why. Home keeps a row
 for finished workouts still waiting to upload (with that reason) until they upload; tapping
-it retries. A start while an upload runs makes that upload run once more when it ends. Legacy finished workouts
+it retries. The reason comes from the shared sync, so automatic retries set and clear it too
+(task 103). A start while an upload runs makes that upload run once more when it ends. Legacy finished workouts
 without an upload request keep an Upload button. Show remaining exercises lists exercises
 with fewer logged sets than planned (unplanned ones until their first set).
 

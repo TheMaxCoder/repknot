@@ -31,7 +31,6 @@ class UploadRunnerTest {
         server.complete(Unit)
         while (uploads.running.value) yield()
         assertEquals("but runs once more afterwards, for a workout finished meanwhile", 2, pushes)
-        assertNull(uploads.failure.value)
     }
 
     /** Change review of 099's batch: a start while a failed upload winds down was dropped. */
@@ -46,22 +45,19 @@ class UploadRunnerTest {
         repeat(20) { yield() }
         while (uploads.running.value) yield()
         assertEquals("the workout finished meanwhile is pushed", 2, pushes)
-        assertNull(uploads.failure.value)
     }
 
-    @Test fun keepsTheLastFailureUntilAnUploadSucceeds() = runBlocking {
+    @Test fun tellsEachCallerWhyItsUploadFailed() = runBlocking {
         var error: Exception? = IOException("offline")
         val seen = mutableListOf<UploadFailure>()
         val uploads = UploadRunner(this, push = { error?.let { throw it } })
         suspend fun run() { uploads.start { seen += it }; yield(); while (uploads.running.value) yield() }
         run()
-        assertEquals(UploadFailure.OFFLINE, uploads.failure.value)
         error = IllegalStateException("unexpected")
         run()
-        assertEquals(UploadFailure.OTHER, uploads.failure.value)
         assertEquals(listOf(UploadFailure.OFFLINE, UploadFailure.OTHER), seen)
         error = null
         run()
-        assertNull(uploads.failure.value)
+        assertEquals("a successful upload reports nothing", 2, seen.size)
     }
 }

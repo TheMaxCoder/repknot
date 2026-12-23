@@ -146,9 +146,9 @@ class WorkoutViewModel(
     /** Non-null while an upload this screen started runs: the sync step, or [SyncStep.ACCOUNT] while waiting to start. */
     val uploadStep: StateFlow<SyncStep?> = combine(uploads.running, sync.step) { running, step -> if (running) step ?: SyncStep.ACCOUNT else null }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
-    /** Why the last upload failed; null after one succeeds or before any ran. */
-    val uploadFailure: StateFlow<UploadFailure?> = uploads.failure
-    val pendingUploads: StateFlow<PendingUploads> = combine(sessions.observeAllSessions(), currentId, uploads.failure, uploads.running, sync.refused, ::pendingUploads).stateIn(viewModelScope, SharingStarted.Eagerly, PendingUploads())
+    /** Why workouts did not upload on the last sync, whether this screen started it or not. */
+    val uploadFailure: StateFlow<UploadFailure?> = sync.failure
+    val pendingUploads: StateFlow<PendingUploads> = combine(sessions.observeAllSessions(), currentId, sync.failure, uploads.running, sync.refused, ::pendingUploads).stateIn(viewModelScope, SharingStarted.Eagerly, PendingUploads())
 
     init {
         viewModelScope.launch {
