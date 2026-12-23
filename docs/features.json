@@ -679,5 +679,35 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F047",
+    "area": "workout",
+    "description": "While the remaining exercises are shown in the logger, the Up next block is hidden; hiding the list brings it back",
+    "steps": [
+      "Start a workout: Up next shows the following exercise",
+      "Tap Show remaining exercises: the list opens and Up next is gone",
+      "Tap Hide remaining exercises: Up next is back"
+    ],
+    "check": "e2e/remaining-exercises.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F048",
+    "area": "workout",
+    "description": "Last time's sets always take one row in the plan table, on the preview and in the logger, with each set's load in order when the loads differed",
+    "steps": [
+      "Finish a workout where one exercise used different loads across its sets",
+      "Open the preview of that workout: Last is one row, such as 9, 9, 9 with 7, 7, 6p",
+      "Start it: the exercise card shows the same single row"
+    ],
+    "check": "test:app:com.repknot.app.WorkoutPreviewTextTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

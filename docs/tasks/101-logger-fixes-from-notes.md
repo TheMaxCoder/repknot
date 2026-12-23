@@ -1,6 +1,6 @@
 # 101 — Two logger fixes
 
-Status: in progress · starting commit `838f379` · 2026-12-23
+Status: done · starting commit `838f379` · 2026-12-23
 
 Two small screen fixes the owner asked for. Adding exercises to the catalog is separate:
 [094](094-acting-reviewer.md) step 3.
@@ -84,5 +84,7 @@ e2e/start-and-discard-workout.yaml`; after the last commit the full `scripts/e2e
 
 ## Handoff
 
-Branch `101-logger-fixes`, awaiting the lead's review, `docs/features.json` entries and change
-review. The synthetic account has one more finished Pull workout from the screen check.
+Merged to `main`; the full suite's clean run covers it (no later `android/` or `e2e/` change).
+Lead checked the diff and the screenshots. Left: F047 and F048 verdicts from the change review,
+and the owner's look on the phone. The synthetic
+account has one more finished Pull workout from the screen check.
