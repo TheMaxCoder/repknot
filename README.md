@@ -23,9 +23,9 @@ web dashboard, a CLI, or a coding agent can work with the same records as the ph
   logged for me.
 - **Logging** is load, reps and RIR per set, with substitutions, notes, a light-day flag,
   and a rest timer driven by the program's rest targets.
-- **Offline first.** A workout stays on the phone until I tap Upload. It then goes to
-  Supabase whole, with retry and revision checks, so no client silently overwrites
-  another's edit.
+- **Offline first.** Confirming Finish saves the workout on the phone and queues it for
+  upload to Supabase when online. The workout uploads whole, with retries and revision
+  checks so no client silently overwrites another's edit.
 - **Progress** marks each exercise as improving, holding, or needing a look, flags
   sessions where half or more of the lifts (at least three) dropped at once, and pairs the waist/weight trend with
   strength during a cut.
