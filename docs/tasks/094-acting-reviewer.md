@@ -65,7 +65,7 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
    logic) and a session-exercise relabel command with revision bump so the phone syncs;
    reviewer decides; brief reports it with undo. Room/sync impact checked first.
 4. **Change limits in code** (Health): weekly proposal budget, safety exception,
-   waiting for evaluation.
+   waiting for evaluation. Done with the weekly review (2026-12-23): one proposal a week.
 5. **Quick input** after decision 1 (app slice with e2e flow).
 6. Later: exploring reviewer with read-only tools instead of the full bundle, measured
    with the run log against today's token counts.
@@ -102,9 +102,14 @@ this file). Step 3 also: synthetic account relabel and undo on the emulator.
 - Before this task, the same evening (Health `1cc3bcf`, `48628b8`, `1272c98`): cheaper
   model, per-call run log with tokens, carry list and a fixing editor so a review finishes
   in one round (about three calls).
+- Weekly review (2026-12-23, Health branch `weekly-coach`, not live until the owner agrees): one weekly brief from
+  code-found signals (goal trend, time since a lighter workout, lifts rising, falling, flat or off
+  plan), quiet updates after uploads, and advice that expires
+  ([coaching decisions](../decisions/coaching.md) 2 and 4). Unit tested, rehearsed without
+  publishing.
 - Side request: rest alert chime (channel `rest_alert_chime`, F037).
 
 ## Handoff
 
-Next action: step 3's exercise swap (catalog insert and relabel with undo data in the log);
-step 4 change limits. The `Coach: undo` note path waits until the owner needs it.
+Next action: after the owner's yes, merge Health `weekly-coach` and switch the timers (Health
+`automation/README.md`); then step 3's exercise swap (catalog insert and relabel with undo data in the log). The `Coach: undo` note path waits until the owner needs it.

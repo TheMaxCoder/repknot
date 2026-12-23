@@ -1,6 +1,6 @@
 # Decisions: coaching
 
-Status: current · Updated: 2026-12-20
+Status: current · Updated: 2026-12-23
 
 What holds now for how coaching reaches the app and what it may change, with the reasons.
 The coaching rules themselves live in the private Health workspace (`../health`), not here.
@@ -39,13 +39,20 @@ does not guarantee the next brief follows it.
 date and 1–8 items (`kind` progress, hold, technique, recovery or focus; ≤ 200 characters; an
 optional exercise). Constraints enforce the shape. Briefs are append-only; the newest is
 current. They are published only with `scripts/repknot publish-notes` signed in as the owner
-(RLS, no privileged key). After an upload, a dedicated Health job may publish a validated,
-complete brief automatically; the model only proposes text. Feedback and questions come from
+(RLS, no privileged key). A dedicated Health job may publish a validated brief automatically:
+one weekly brief of 1–3 items, due from each Sunday, and after an upload an update only when
+a workout note needs an answer or a lift earned its next load (owner decision 2026-12-23).
+Code refuses items that keep a load, repeat an earlier brief or cite no evidence; the model
+only proposes text. Feedback and questions come from
 ordinary uploaded workout notes; Quick input stays on the phone. The phone caches only the
 newest brief and shows it on Home and in the logger; opened and done marks are device-local.
 
 **Why.** The useful outcome of a review is a few reminders for the next sessions, wanted on
 the phone at a glance; a read-only cache needs no new sync or conflict handling.
+
+**Why weekly.** A brief after every workout has little new to say, tends to repeat the plan and
+cannot show patterns that take weeks. Rejected: a stronger model or a
+longer interval alone, since the same rules would write the same brief.
 
 **Rejected.** Free-form Markdown (no per-exercise relevance); one row per item (invites
 partial edits); phone-side completion synced back (a second writer); waiting for a structured
@@ -90,8 +97,7 @@ for an in-app undo, or approvals become the bottleneck.
 
 **Decision.** On the laptop, a one-shot check signs in, compares a metadata digest of uploaded
 workouts with its local watermark, and starts a review only on a change or while one is still
-open. A user calendar timer runs it after the usual training time, in the early evening and at
-night; a time missed while the laptop sleeps runs once on resume or boot. The database still
+open or the weekly review is due. A user calendar timer runs it a few times a day; a time missed while the laptop sleeps runs once on resume or boot. The database still
 sends an empty private broadcast per session change (migration `workout_signal`), now unused.
 
 **Why.** The owner trains about once a day and reads advice before the next workout, so
@@ -101,7 +107,8 @@ boot, and the owner asked for no permanent connection.
 **Rejected.** The resident listener; a resume or unlock hook (needs a resident watcher or root
 hook); polling every few minutes (repeated sign-ins).
 
-**Consequences.** An upload is reviewed within a few hours. Pause by disabling the timer.
+**Consequences.** An upload is reviewed within a few hours; most need no model call. A rejected
+answer leaves the phone's brief as it is. Pause by disabling the timer.
 Removing the unused broadcast needs a hosted migration.
 
 **Revisit when** advice is needed during a workout.
