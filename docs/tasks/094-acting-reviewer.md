@@ -102,14 +102,14 @@ this file). Step 3 also: synthetic account relabel and undo on the emulator.
 - Before this task, the same evening (Health `1cc3bcf`, `48628b8`, `1272c98`): cheaper
   model, per-call run log with tokens, carry list and a fixing editor so a review finishes
   in one round (about three calls).
-- Weekly review (2026-12-23, Health branch `weekly-coach`, not live until the owner agrees): one weekly brief from
+- Weekly review (2026-12-23, Health `aa2f505`, live on the owner's yes): one weekly brief from
   code-found signals (goal trend, time since a lighter workout, lifts rising, falling, flat or off
   plan), quiet updates after uploads, and advice that expires
   ([coaching decisions](../decisions/coaching.md) 2 and 4). Unit tested, rehearsed without
-  publishing.
+  publishing and independently reviewed; the daily deadline check is removed.
 - Side request: rest alert chime (channel `rest_alert_chime`, F037).
 
 ## Handoff
 
-Next action: after the owner's yes, merge Health `weekly-coach` and switch the timers (Health
-`automation/README.md`); then step 3's exercise swap (catalog insert and relabel with undo data in the log). The `Coach: undo` note path waits until the owner needs it.
+Next action: check the first live weekly brief (due 2026-12-24) and ask whether it helped; then step 3's
+exercise swap (catalog insert and relabel with undo data in the log). The `Coach: undo` note path waits until the owner needs it.

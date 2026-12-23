@@ -21,7 +21,8 @@ Expires: 2027-01-31.
   “continue”, resume its current child. For the next ordinary upload follow
   [082 Resume here](tasks/082-autonomous-coach.md#resume-here).
 - Current coaching slice: [094 — Reviewer that sorts notes and acts within limits](tasks/094-acting-reviewer.md)
-  (log and rest change done; next: exercise swap).
+  (weekly coach live since 2026-12-23; next: check its first
+  brief, then the exercise swap).
 - Coaching pilot: [081 — Live continuity](tasks/081-live-continuity.md) keeps its ordinary-use pilot checks.
 - Harness: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–5 done;
   next: step 6, shorter AGENTS.md).
