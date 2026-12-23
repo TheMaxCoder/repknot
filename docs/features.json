@@ -709,5 +709,51 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F049",
+    "area": "sync",
+    "description": "A sync conflict found after Done stays reachable: Home has a row for it, and the workout in History offers Keep mine and Take theirs, also after a restart and while another workout is being logged",
+    "steps": [
+      "Finish a workout and tap Done, then let another writer change or delete the server's copy before the phone's next upload",
+      "Home shows a workout that needs a decision; tapping it opens the workout in History",
+      "Keep mine uploads the phone's copy; Take theirs replaces it with the server's, or removes it if the server copy was deleted",
+      "A workout in progress is unchanged by either choice"
+    ],
+    "check": "test:app:com.repknot.app.PendingUploadsTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F050",
+    "area": "sync",
+    "description": "An upload the server saved but whose reply was lost is acknowledged by the next sync without asking, unless someone changed the server's copy in between",
+    "steps": [
+      "Finish a workout and lose the connection after the server saved it but before the reply arrives",
+      "The next sync marks it uploaded, with no choice to make and no duplicate",
+      "If the server's copy was edited in between, the phone keeps its sets and asks"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F051",
+    "area": "sync",
+    "description": "Home and the logger say why a workout did not upload when the app retried by itself, and clear it once a retry succeeds",
+    "steps": [
+      "Queue a finished workout the server refuses and reopen the app",
+      "Home shows the workout was not uploaded and why, without tapping retry",
+      "Once an automatic retry succeeds, the message is gone"
+    ],
+    "check": "test:data:com.repknot.data.UploadOutcomeTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
