@@ -1,6 +1,6 @@
 # 104 — Keep the program cache when a download is incomplete
 
-Status: ready · starting commit `e325c2f` · 2026-12-24
+Status: in progress · starting commit `90146a1` · 2026-12-24
 
 ## Outcome and scope
 
@@ -8,9 +8,18 @@ Refresh replaces exercises and programs only after the phone has received the co
 
 ## Plan and progress
 
-1. Add a synthetic regression that seeds the cache and simulates a capped response for top-level rows and nested children. Confirm the old cache is replaced on the unfixed code and commit the failing regression first.
-2. Reuse the complete-read checks from workout history where they fit. Page in a stable order, validate nested counts and replace in the existing Room transaction only after the checks pass.
-3. Verify that a complete refresh can still add and remove reference rows and that a capped response leaves the prior active program usable.
+1. **Regression first.** Seed the cache, then feed a capped response through the same code the
+   sync uses: once with missing top-level rows, once with missing workouts inside a program,
+   once with missing prescriptions inside a workout. The old cache and active program must
+   survive. A complete refresh must still add and remove rows. If the fetch needs a seam for
+   the test (page functions passed in, as `refreshHistory` does), add only that in the test commit.
+2. **Fix.** Read exercises and programs through `page` and `completeRows` in `HistoryDownload.kt`,
+   and ask the server for child counts the way `SESSION_COLUMNS` does. Check them with the same
+   child check history uses. Make its error wording and file name neutral if it now serves both.
+   Replace the cache in the existing transaction, only after both reads pass.
+3. An account with no programs or exercises is valid: a counted zero is complete.
+4. Run one sync against the synthetic account to prove the count columns are accepted by the
+   real server, not only by the fixture. Update sync and data §2 only if its wording is off.
 
 ## Discovery, verification and handoff
 
