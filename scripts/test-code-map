@@ -37,7 +37,7 @@ scripts/check-code-map --confirm app/Logger.kt
 pass 'reshaped file confirmed'
 
 rm android/app/src/debug/java/com/repknot/app/Receiver.kt
-fails 'deleted file still named, removal not staged' 'names app/debug/Receiver.kt, which is not a tracked source'
+fails 'deleted file still named, removal not staged' 'names app/debug/Receiver.kt, which is not a source file'
 sed -i '/Receiver/d' docs/code-map.md
 pass 'stale line removed'
 

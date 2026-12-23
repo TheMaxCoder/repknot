@@ -76,8 +76,8 @@ publisher. Changed principles invalidate an in-flight assessment, but do not
 trigger another review on their own. No new Android storage or authority.
 
 Live Health briefs use this same notes path ([coaching decisions](decisions/coaching.md) 2, 4):
-a scheduled laptop check compares upload metadata with its watermark and reviews only on a
-change; the database's empty per-session broadcast is no longer used. Health rechecks the
+a scheduled laptop check compares upload metadata with its watermark and reviews on a
+change or when the weekly review is due; the database's empty per-session broadcast is no longer used. Health rechecks the
 export before publication. Quick input remains device-local.
 
 Coach notes ([coaching decisions](decisions/coaching.md) 2): coach tools publish

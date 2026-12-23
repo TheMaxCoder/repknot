@@ -34,9 +34,10 @@ def violations(text):
 def main():
     root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
     os.chdir(root)
-    tracked = subprocess.run(["git", "ls-files", "-z", "android/app/src"], capture_output=True, text=True, check=True).stdout.split("\0")
+    listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "android/app/src"],
+                            capture_output=True, text=True, check=True).stdout.split("\0")
     failed = False
-    for path in filter(is_ui, tracked):
+    for path in filter(is_ui, sorted(set(listed))):
         if not os.path.exists(path):
             continue
         with open(path, encoding="utf-8") as f:

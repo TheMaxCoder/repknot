@@ -5,7 +5,7 @@ docs/code-map.md says where the app's code lives. Paths in it are short: android
 (java|kotlin)/com/repknot/<module>/ui/Foo.kt is written `app/ui/Foo.kt`; another source set keeps its
 name: `app/standard/CoachLab.kt`. A folder entry ends in "/" (`app/ui/theme/`) and covers every file below.
 
-  - every tracked non-test Kotlin source is named in the map or lies under a folder entry
+  - every non-test Kotlin source is named in the map or lies under a folder entry
   - every path the map names exists
   - a named file whose top-level non-private types (classes, interfaces, objects, type aliases)
     differ from the shape recorded in docs/code-map.shapes fails until its line is reread and
@@ -42,12 +42,13 @@ def fail(where, problem, fix):
 
 
 def sources():
-    """Short map path -> repository path for every tracked non-test Kotlin source."""
-    tracked = subprocess.run(["git", "ls-files", "android"], capture_output=True, text=True, check=True).stdout.split()
+    """Short map path -> repository path for every non-test Kotlin source, staged or not."""
+    listed = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "android"],
+                            capture_output=True, text=True, check=True).stdout.split()
     out = {}
-    for path in tracked:
+    for path in sorted(set(listed)):
         m = SOURCE.match(path)
-        if not m or m.group(2) in TEST_SETS:
+        if not m or m.group(2) in TEST_SETS or not os.path.exists(path):
             continue
         module, source_set, rest = m.groups()
         short = f"{module}/{rest}" if source_set == "main" else f"{module}/{source_set}/{rest}"
@@ -119,7 +120,7 @@ def main(argv):
     for entry in sorted(entries):
         exists = any(s.startswith(entry) for s in src) if entry in folders else entry in src
         if not exists:
-            fail(MAP, f"names {entry}, which is not a tracked source", "remove or correct the line (file moved, renamed or deleted?)")
+            fail(MAP, f"names {entry}, which is not a source file", "remove or correct the line (file moved, renamed or deleted?)")
     for short in sorted(src):
         if short in files or any(short.startswith(f) for f in folders):
             continue
