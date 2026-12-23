@@ -5,6 +5,12 @@ shows, add a guide (instructions, scaffolding) or a sensor (a check), as code wh
 then confirm it fires. Three lines per entry; newest first. Worker-specific misses stay in
 `docs/delegation/README.md` (miss log).
 
+- 2026-12-23 · boundaries · Gap: "no DAO calls in UI" was only prose; `LocalWorkoutReview.kt` read
+  the database directly for ten app commits before it was moved out.
+  Added: `scripts/check-ui-storage` in `scripts/check` (sensor), for files under `app/ui/` only.
+  Fires: a DAO import added to a screen in a scratch clone failed `scripts/check` with file, line
+  and fix. Replayed on the last 80 app commits, it fails only those ten.
+
 - 2026-12-20 · decisions · Gap: 16 ADRs amended each other (coaching in 9 files), and three
   stated rules the code no longer followed. Added: 4 topic files of current decisions, changed
   in place (guide) + check-docs rules: Status/Updated, "Revisit when", 250-line cap (sensor);

@@ -32,8 +32,8 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
    the evidence and asks for "Feature verdicts". Only the reviewer flips `passes`.
 4. [x] `scripts/check-docs` inside `scripts/check` (task statuses, links, passing features have a
    check file and an approving report); then slim `docs/status.md` back to a routing page.
-5. [ ] Module-rule check with FIX messages (detekt ForbiddenImport or Konsist): e.g. UI must not
-   import Room DAOs. New dependency: flag under Review.
+5. [x] Module-rule check with FIX messages: `scripts/check-ui-storage` in `scripts/check` keeps DAOs,
+   the database and Room out of `app/ui/`. A script, so no detekt or Konsist dependency.
 6. [ ] Widen the steering log beyond the worker miss log; trim AGENTS.md toward ~100 lines.
 7. [ ] Scorecard from git, the miss log and review reports (first-attempt pass rate, review rounds).
 
@@ -59,8 +59,15 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
   the first push are not caught; `FEATURES_BASE=<rev>` overrides the base for tests.
 - Each step now ends with a fresh-agent check: an agent with no chat history answers, from the
   repo alone, how to use what the step added.
+- Step 5 covers screen files only. Four ViewModels take DAOs directly although the architecture
+  notes say repositories separate UI from storage; whether to change that is a separate decision.
+- `scripts/check` also records `seconds` per run. No slowdown warning until there are comparable runs.
 
 ## Verification
+- Step 5 (2026-12-23): `scripts/test-ui-storage` ok; `scripts/check --offline` passed; a DAO import
+  in a scratch clone's `HistoryScreen.kt` failed the check; replay in the steering log.
+  A fresh read-only agent answered from the repo what the rule covers, which command shows it and
+  where run times are.
 - Step 1 (2026-11-30): reuse path → READY, Home showed the synthetic account; cold boot via the
   script → booted in 27 s; `--stop` twice (stops, then "not running"); missing AVD and
   `--no-install` without the app → FAILED with a FIX line; unknown flag → usage, exit 2.
@@ -79,5 +86,6 @@ code ignored, done-and-pushed link, orphan); `TIDY_BASE=HEAD scripts/review-due`
 reminder; a fresh read-only agent answered from the repo when files leave, how to read one back,
 and what status.md holds. The check does not catch a status line naming a finished step inside an
 open task (the step-3 finding); that needs judgment, not a rule.
-Next action: step 5 (module-rule check). Confirm step 1's steering entry fires: a fresh session uses
+Step 5 done 2026-12-23 (`scripts/check-ui-storage`).
+Next action: step 6 (steering log scope, shorter AGENTS.md). Confirm step 1's steering entry fires: a fresh session uses
 `scripts/init` unprompted for a UI check.

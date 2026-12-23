@@ -155,6 +155,8 @@ displayed in preview or session UI; previous values and per-set comparisons rema
 Dependencies: `app → domain`, `app → data → domain`. Domain is pure Kotlin/JVM.
 App owns Compose, ViewModels, navigation, and wiring. Data will own Room, Supabase,
 and sync. Repositories separate UI from storage; no direct DAO/network calls in UI.
+`scripts/check-ui-storage` enforces the storage half for screen files (`app/ui/`); ViewModels
+currently take DAOs directly and are not covered.
 Domain holds pure rules (`todaysWorkout`, `prefill`, set value validation). Data owns Room
 (`WorkoutDatabase`, exported schema in `android/data/schemas/`): sessions → session
 exercises → sets, plus a read-only cache of exercises and programs replaced wholesale on

@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-20. A routing page: open work and what to do next. Details live in each
+Updated: 2026-12-23. A routing page: open work and what to do next. Details live in each
 task; finished task files leave after they are pushed (`scripts/tidy`), and Git keeps them.
 
 ## Raise at the start of every session
@@ -22,8 +22,8 @@ Expires: 2027-01-31.
 - Current coaching slice: [094 — Reviewer that sorts notes and acts within limits](tasks/094-acting-reviewer.md)
   (log and rest change done; next: exercise swap).
 - Coaching pilot: [081 — Live continuity](tasks/081-live-continuity.md) keeps its ordinary-use pilot checks.
-- Harness: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–4 done;
-  next: step 5, module-rule check).
+- Harness: [049 — Close the blueprint gaps](tasks/049-harness-blueprint-gaps.md) (steps 1–5 done;
+  next: step 6, shorter AGENTS.md).
 - Paused by the owner: [027 — Workout timing](tasks/027-workout-timing.md) (the rest alert does not
   buzz the watch; the next probes are in its handoff).
 - Still to see on the owner's phone: an online upload after Finish on a real workout (task 095,

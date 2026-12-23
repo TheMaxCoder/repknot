@@ -1,0 +1,55 @@
+#!/usr/bin/env -S python3 -I
+"""UI storage check, run by scripts/check. Prints FAILED + FIX lines; exit 1 on any.
+
+Screens do not open the database (docs/architecture.md). In every tracked non-test Kotlin file
+under android/app/src/<source set>/(java|kotlin)/com/repknot/app/ui/, outside comments and strings:
+
+  - no DAO type (a name ending in Dao), WorkoutDatabase or androidx.room
+  - no .database property, the way to a DAO through RepknotApplication
+  - no wildcard import of com.repknot.data, which would hide one
+
+Row types such as SetRow are fine. ViewModels and wiring sit outside ui/ and are not covered.
+A DAO handed over under another name, with its type inferred, is not caught.
+"""
+import os, re, subprocess, sys
+
+UI = re.compile(r"^android/app/src/(\w+)/(?:java|kotlin)/com/repknot/app/ui/.+\.kt$")
+TEST_SETS = {"test", "androidTest"}
+# Strings first, so a // inside one does not start a comment.
+SKIP = re.compile(r'""".*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])+\'|//[^\n]*|/\*.*?\*/', re.S)
+STORAGE = re.compile(r"\b(?:[A-Z]\w*Dao|WorkoutDatabase|androidx\.room)\b|\.database\b|\bcom\.repknot\.data\.\*")
+
+
+def is_ui(path):
+    m = UI.match(path)
+    return bool(m) and m.group(1) not in TEST_SETS
+
+
+def violations(text):
+    """(line number, what was named) for each storage reference in the code."""
+    code = SKIP.sub(lambda m: "\n" * m.group().count("\n") or " ", text)
+    return [(n, m.group()) for n, line in enumerate(code.split("\n"), 1) for m in STORAGE.finditer(line)]
+
+
+def main():
+    root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
+    os.chdir(root)
+    tracked = subprocess.run(["git", "ls-files", "-z", "android/app/src"], capture_output=True, text=True, check=True).stdout.split("\0")
+    failed = False
+    for path in filter(is_ui, tracked):
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            found = violations(f.read())
+        for line, name in found:
+            failed = True
+            if name.endswith("*"):
+                fix = "import each row type by name"
+            else:
+                fix = "move the storage access into the screen's ViewModel; pass the screen state and callbacks"
+            print(f"FAILED {path}:{line}: a screen file uses {name}\n  FIX: {fix} (docs/architecture.md)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -159,7 +159,8 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 `docs/delegation/README.md`. If you are the worker, execute the task; don't re-delegate.
 
 ## Commands
-- `scripts/check` — feature-list, docs and code-map rules, debug build, Android lint, unit tests; result recorded.
+- `scripts/check` — feature-list, docs, code-map and UI-storage rules, debug build, Android lint, unit
+  tests; result and duration recorded.
 - `scripts/features [status|validate|evidence|apply <report>]` — the feature list and its evidence.
 - `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).

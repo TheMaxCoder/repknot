@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Feature-list rules (scripts/features validate), docs checks (scripts/check-docs), the evidence
 # recorder test (scripts/test-e2e-evidence), the code map (scripts/test-code-map, scripts/check-code-map),
+# no storage access in screens (scripts/test-ui-storage, scripts/check-ui-storage),
 # debug build, Android lint, unit tests.
 # Appends the result to .check-results/check.jsonl (ignored), tied to the commit:
-#   {"commit": "<sha>", "dirty": false, "ran_at": "...", "args": [], "result": "pass" | "fail"}
+#   {"commit": "<sha>", "dirty": false, "ran_at": "...", "args": [], "result": "pass" | "fail", "seconds": 95}
+# "seconds": the whole run; Gradle caching makes it vary, so compare similar runs. A rule that fails
+# before the build records nothing.
 # "dirty": uncommitted changes in android/; extra Gradle args other than --offline mark the run
 # partial, and scripts/features does not count it as evidence.
 set -uo pipefail
+SECONDS=0
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 "$repo_root/scripts/features" validate || exit 1
@@ -14,6 +18,8 @@ repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 "$repo_root/scripts/test-e2e-evidence" || { echo "check: FAILED scripts/test-e2e-evidence (evidence writer/reader)"; exit 1; }
 "$repo_root/scripts/test-code-map" || { echo "check: FAILED scripts/test-code-map (code map check)"; exit 1; }
 "$repo_root/scripts/check-code-map" || exit 1
+"$repo_root/scripts/test-ui-storage" || { echo "check: FAILED scripts/test-ui-storage (UI storage check)"; exit 1; }
+"$repo_root/scripts/check-ui-storage" || exit 1
 
 cd "$repo_root/android"
 status=0
@@ -24,6 +30,6 @@ mkdir -p .check-results
 dirty=false
 [ -z "$(git status --porcelain -- android)" ] || dirty=true
 result=pass; [ $status -eq 0 ] || result=fail
-python3 -I -c 'import json, sys; print(json.dumps({"commit": sys.argv[1], "dirty": sys.argv[2] == "true", "ran_at": sys.argv[3], "args": sys.argv[5:], "result": sys.argv[4]}))' \
-  "$(git rev-parse HEAD)" "$dirty" "$(date -Iseconds)" "$result" "$@" >> .check-results/check.jsonl
+python3 -I -c 'import json, sys; print(json.dumps({"commit": sys.argv[1], "dirty": sys.argv[2] == "true", "ran_at": sys.argv[3], "args": sys.argv[6:], "result": sys.argv[4], "seconds": int(sys.argv[5])}))' \
+  "$(git rev-parse HEAD)" "$dirty" "$(date -Iseconds)" "$result" "$SECONDS" "$@" >> .check-results/check.jsonl
 exit $status

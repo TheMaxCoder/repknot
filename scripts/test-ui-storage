@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Exercise scripts/check-ui-storage on a fixture repository.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/scripts"
+cp scripts/check-ui-storage "$tmp/scripts/"
+cd "$tmp"
+git init -q
+app=android/app/src/main/java/com/repknot/app
+tests=android/app/src/test/java/com/repknot/app/ui
+mkdir -p "$app/ui" "$tests"
+run() { git add -A; scripts/check-ui-storage > out 2>&1 && status=0 || status=$?; }
+pass() { run; [ "$status" = 0 ] || { echo "$1: expected a pass, got:" >&2; cat out >&2; exit 1; }; }
+fails() { run; [ "$status" = 1 ] && grep -qF "$2" out || { echo "$1: expected a failure saying '$2', got:" >&2; cat out >&2; exit 1; }; }
+screen() { printf "$1" > "$app/ui/Screen.kt"; }
+
+printf 'import com.repknot.data.*\nclass Model(val sessions: SessionDao)\n' > "$app/Model.kt"
+printf 'import com.repknot.data.SessionDao\n' > "$tests/ScreenTest.kt"
+screen 'import com.repknot.data.SetRow\n/** Mirrors\n * SessionDao.discard. */\nval link = "https://x/SessionDao" // SessionDao\n'
+pass 'row types, comments, strings, ViewModels and tests'
+
+screen 'val link = "https://x"; val sessions: SessionDao? = null\n'
+fails 'DAO after a string holding //' 'Screen.kt:1: a screen file uses SessionDao'
+screen '/* one\n two */\nimport com.repknot.data.SessionDao as Sessions\n'
+fails 'aliased import, line kept after a comment' 'Screen.kt:3: a screen file uses SessionDao'
+screen 'import com.repknot.data.WorkoutDatabase\n'
+fails 'database' 'uses WorkoutDatabase'
+screen 'import androidx.room.Room\n'
+fails 'Room' 'uses androidx.room'
+screen 'val rows = app.database.sessions()\n'
+fails 'database through the application' 'uses .database'
+screen 'import com.repknot.data.*\n'
+fails 'wildcard import' 'import each row type by name'
+echo 'test-ui-storage: ok'
