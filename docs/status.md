@@ -16,7 +16,7 @@ Expires: 2027-01-31.
 ## Open work
 - App: [099 — A changed rest target applies on every day and stays](tasks/099-rest-target-every-day.md) (F045 check in; awaiting review).
 - App: [100 — Prove the waiting-to-upload row; a way out for a refused workout](tasks/100-upload-row-proof.md) (B built; F043 check left).
-- App: [101 — Two logger fixes](tasks/101-logger-fixes-from-notes.md) (built and merged; F047 and F048 await review).
+- App: [101 — Two logger fixes](tasks/101-logger-fixes-from-notes.md) (built; F048 check left).
 - Coaching: [082 — Autonomous personal coach](tasks/082-autonomous-coach.md) is the plan; for
   “continue”, resume its current child. For the next ordinary upload follow
   [082 Resume here](tasks/082-autonomous-coach.md#resume-here).

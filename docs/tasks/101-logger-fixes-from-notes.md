@@ -85,6 +85,7 @@ e2e/start-and-discard-workout.yaml`; after the last commit the full `scripts/e2e
 ## Handoff
 
 Merged to `main`; the full suite's clean run covers it (no later `android/` or `e2e/` change).
-Lead checked the diff and the screenshots. Left: F047 and F048 verdicts from the change review,
-and the owner's look on the phone. The synthetic
+Lead checked the diff and the screenshots. F047 is
+proven. Left: F048 needs a flow that finishes a mixed-load workout and sees one "Last" row on the
+preview and in the logger; and the owner's look on the phone. The synthetic
 account has one more finished Pull workout from the screen check.

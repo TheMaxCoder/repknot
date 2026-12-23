@@ -690,9 +690,9 @@
       "Tap Hide remaining exercises: Up next is back"
     ],
     "check": "e2e/remaining-exercises.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "115956fa58c0a192ab87c25c45967e318962e6bd",
+    "verified_by": "docs/reviews/push/2026-12-24-115956f.md",
     "owner_check": "pending"
   },
   {
