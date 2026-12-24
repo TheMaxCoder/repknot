@@ -12,27 +12,34 @@ ad-hoc exercises. Substitutions use the replacement exercise default and do not 
 the original start load; editing a saved set preserves its recorded unit. Unit choice is not a
 per-set logging control. Bodyweight inputs omit load; no conversions are inferred.
 
-The active workout is one full screen (task 105, `LoggerScreen.kt`). On top: the exercise name,
-the set position and a Plan / Last / Today table (`LoggerTable.kt`) where position n is set n and
-Today holds saved sets only. In the middle: the rest clock over a wave that fills the screen as the
-rest passes its target, and until the first set one line with the coach note or exercise
-comparison. Below: reps, weight and RIR as swipeable controls (tap the number to type it), the Log
-button and a workout line with one segment per exercise. Only the middle and controls scroll, and
-only when they cannot fit. Weight steps through the loads recorded for that exercise and unit,
-with 0.5 kg (1 lb) outside them; plates step by 1 (`LoadStep.kt`).
-The exercise sheet (tap the name) holds the plan, coach notes, the earlier-sessions cue, per-set
-Edit and Delete, the rest target and this rest's extra 30 seconds, Undo last set or Swap exercise,
-the exercise note with dictation, and Session notes. The workout sheet (tap or, for the
-neighbouring exercise, swipe the line) lists every exercise and holds Edit workout, Session notes,
-Light day, Discard and Finish.
+The active workout is one full screen (task 106, `LoggerScreen.kt`). Top to bottom: a progress
+line with one segment per exercise and the elapsed minutes; the exercise name and set position; a
+plan line and one row per set with last time beside today (`LoggerTable.kt`), where row n is set n,
+today holds saved sets only and a load shows under a set when it differs from the plan line's;
+weight, reps and RIR as swipeable controls (tap a number to type it); and the Log button, which is
+the rest timer. The button fills towards the target behind a wave that calms down, turns warm past
+it and counts on; it is the only thing that redraws each second. A free strip below it keeps the
+system app-switch swipe usable. Only the table scrolls, and only when 48 dp rows cannot fit. Weight
+steps through the loads recorded for that exercise and unit, with 0.5 kg (1 lb) outside them;
+plates step by 1 (`LoadStep.kt`).
 
-After the last planned set the logger opens the next unfinished exercise, wrapping round; when
-none is left it shows all done with Finish (`ExerciseSelection.kt`; a recreated screen applies the
-same rule to the newest logged set). Undo is offered for 7 s and deletes that set and restores the
-values. The bottom button ignores a second tap for 400 ms, and Log until the set is on screen, because the
-button changes meaning in place. Unlogged values and unsaved exercise notes are kept per exercise
-across switching, the editor, rotation and Home; values do not follow a replacement. A force stop
-or removal from recents loses them.
+A sideways swipe on the name and table opens the neighbouring exercise. A tap on the progress line
+or a pull down on the table opens the exercise list in workout order, finished ones checked and
+dimmed in place, with Edit workout, Finish, Light day and Discard. The exercise sheet (tap the
+name) holds the plan, coach notes, the earlier-sessions cue, per-set Edit and Delete, the rest
+target and this rest's extra 30 seconds, Undo last set or Swap exercise, the exercise note with
+dictation, and Session notes. Only the controls row excludes the system back gesture.
+
+A set that completes its exercise holds the screen there: the controls show what comes next and the
+button says Go to it. The next exercise opens on a tap, or by itself when the rest reaches its
+target (extended or not) or has ended, once no sheet, dialog, list, typing or set edit is open.
+Moving by hand ends the hold. With nothing unfinished the button finishes the workout and nothing
+switches. The rule is in `ExerciseSelection.kt`; a logger without saved state derives the same
+position from the newest logged set and the running rest. Undo is offered for 7 s and deletes that
+set and restores the values. The button ignores taps for 400 ms after a tap and after any change of
+what it does, and Log until the set is on screen. Unlogged values and unsaved exercise notes are
+kept per exercise across switching, the editor, rotation and Home; values do not follow a
+replacement. A force stop or removal from recents loses them.
 
 The full-list editor moves, inserts, replaces and removes rows immediately; unlogged removals offer
 undo, and logged removals need confirmation. Moves retain row identity and associated sets. Timer
@@ -109,8 +116,7 @@ Opening it records the seen brief ID. Checkmarks retain device-local done state 
 completed notes below a divider. Unchecking restores the note to its priority group. Returning
 Home reflects the new cue.
 Task 035: completed notes are hidden in the logger and preview; the
-logger shows the first one as a line above the clock until the exercise's first set and all of them in
-the exercise sheet, and preview shows a one-line marker.
+logger shows them in the exercise sheet only (task 106), and preview shows a one-line marker.
 
 History is read-only and reactive to session/exercise/set changes, loading consistent
 Room snapshots through a ViewModel. It includes finished, pushed and conflicted records,
@@ -203,7 +209,7 @@ and the signed-in user's session; RLS restricts every table to its owner. Schema
   (task 095; [sync decisions](decisions/sync-and-data.md) 4). While it runs, the status under
   the title shows `SessionSync.step` (account, reference, history, check-ins, workouts) with a
   animated wavy step bar (tasks 041 and 043). The editor's rest strip uses the same custom
-indicator; it and the logger's wave respect system animation duration settings. History includes
+indicator; it and the timer button's wave respect system animation duration settings. History includes
   those local completed records. Refresh still downloads independently.
 - Check-ins: the phone caches the server's check-ins (replaced on refresh) and keeps
   phone-added ones `pending`; saving one requests a sync, which upserts every pending row by
@@ -367,7 +373,7 @@ load, unit and set counts agree. Task 064 keeps
 disputed sessions and exercises with omitted sets in history but blocks the
 comparison if either selected exposure is affected. It never substitutes an
 older match. Active exercise notes take precedence.
-Dismissal stays in the logger's saved UI state. No session write,
+The logger shows this cue in the exercise sheet (task 106). No session write,
 target adjustment or provider call is involved.
 
 Task 106 removed Quick input (tasks 062 and 065 added it). Feedback and questions go in workout

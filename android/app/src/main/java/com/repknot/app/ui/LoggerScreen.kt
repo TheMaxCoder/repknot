@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.Saver
@@ -213,16 +214,19 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
     }
 
     val error by vm.error.collectAsState()
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
+        // Too short for everything at once (landscape, split screen): the whole column scrolls.
+        val short = maxHeight < 600.dp
+        val pageScroll = rememberScrollState()
         Column(Modifier.fillMaxSize()
             .then(if (list.open) Modifier.clearAndSetSemantics {} else Modifier)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
-            .padding(horizontal = 18.dp)) {
-            // The line itself is drawn above the list, so it stays put while that slides out.
-            Spacer(Modifier.height(44.dp))
+            // Room for the progress line, which is drawn above the list so it stays put while that slides out.
+            .padding(start = 18.dp, top = 44.dp, end = 18.dp)
+            .then(if (short) Modifier.verticalScroll(pageScroll) else Modifier)) {
             val tableScroll = key(shown?.row?.id) { rememberScrollState() }
-            Column(Modifier.weight(1f).fillMaxWidth()
-                .loggerGestures(slide, list, canPull = { tableScroll.value == 0 }, has = { neighbour(it) != null },
+            Column((if (short) Modifier.height(280.dp) else Modifier.weight(1f)).fillMaxWidth()
+                .loggerGestures(slide, list, canPull = { tableScroll.value == 0 && pageScroll.value == 0 }, has = { neighbour(it) != null },
                     step = { step(it) }) { gesture = it }) {
             Column(Modifier.fillMaxSize().graphicsLayer {
                 translationX = slide.offset
