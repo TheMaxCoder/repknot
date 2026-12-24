@@ -29,6 +29,8 @@ appId: com.repknot.app
 - assertNotVisible: "${output.first}"
 - assertVisible: "Today: nothing logged"
 - assertVisible: "Log set 1"
+# The clock still belongs to the exercise just rested, so its target names that exercise.
+- assertVisible: "${output.first.split(', exercise')[0]} · Target \\d+:\\d+"
 - tapOn: "Show all exercises"
 - assertVisible: "${output.sets} of ${output.sets} sets"
 - back
