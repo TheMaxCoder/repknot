@@ -3,18 +3,20 @@ appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
-- tapOn: "Log set"
+- tapOn: "Log set \\d+"
+- tapOn: ".*, exercise details"
+- tapOn: "Set 1 actions"
 - tapOn: "Edit"
-- tapOn: "Reps"
-- eraseText
-- inputText: "876"
-- hideKeyboard
+- assertVisible: "Editing set 1"
+- runFlow:
+    file: common/type-reps.yaml
+    env:
+      REPS: "876"
 - assertVisible: "Update set"
-- tapOn: "Workout menu"
-- tapOn: "Quick input"
+- runFlow: common/open-quick-input.yaml
 - tapOn: "Add 30s to this rest"
 - tapOn: "Close"
 - assertVisible: "Update set"
-- assertVisible: "876"
+- assertVisible: "876 reps"
 - tapOn: "Cancel"
 - runFlow: common/discard-workout.yaml

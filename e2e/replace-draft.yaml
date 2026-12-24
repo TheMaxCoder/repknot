@@ -3,16 +3,14 @@ appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
-- tapOn: "Reps"
-- eraseText
-- inputText: "987"
-- hideKeyboard
-- tapOn: "Workout menu"
-- tapOn: "Edit workout"
+- runFlow:
+    file: common/type-reps.yaml
+    env:
+      REPS: "987"
+- runFlow: common/open-editor.yaml
 - tapOn: "Done"
-- assertVisible: "987"
-- tapOn: "Workout menu"
-- tapOn: "Edit workout"
+- assertVisible: "987 reps"
+- runFlow: common/open-editor.yaml
 - copyTextFrom: '1\. .*, 0 sets logged'
 - evalScript: ${output.before = maestro.copiedText}
 - tapOn: '1\. .*, 0 sets logged'
@@ -22,10 +20,10 @@ appId: com.repknot.app
 - tapOn: "Back squat|Bench press|Incline dumbbell press|Barbell curl|Face pull|Lat pulldown"
 - tapOn: "Done"
 # The first exercise really changed.
-- tapOn: "Workout menu"
-- tapOn: "Edit workout"
+- runFlow: common/open-editor.yaml
 - copyTextFrom: '1\. .*, 0 sets logged'
 - assertTrue: ${maestro.copiedText != output.before}
 - tapOn: "Done"
-- assertNotVisible: "987"
+- assertVisible: "[0-9.]+ reps?"
+- assertNotVisible: "987 reps"
 - runFlow: common/discard-workout.yaml

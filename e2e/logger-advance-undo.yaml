@@ -1,0 +1,35 @@
+# The last planned set opens the next exercise, a double tap logs one set, and Undo returns with
+# the same values.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- copyTextFrom: ".*, exercise details"
+- evalScript: ${output.first = maestro.copiedText}
+- copyTextFrom: "Set 1 of \\d+"
+- evalScript: ${output.sets = Number(maestro.copiedText.split(' ').pop())}
+- repeat:
+    times: ${output.sets - 1}
+    commands:
+      - tapOn: "Log set \\d+"
+- runFlow:
+    file: common/type-reps.yaml
+    env:
+      REPS: "77"
+- tapOn:
+    text: "Log set ${output.sets}"
+    repeat: 2
+    delay: 100
+- tapOn: "Undo"
+- assertVisible: "${output.first}"
+- assertVisible: "Set ${output.sets} of ${output.sets}"
+- assertVisible: "Log set ${output.sets}"
+- assertVisible: "77 reps"
+- tapOn: "Log set ${output.sets}"
+- assertNotVisible: "${output.first}"
+- assertVisible: "Today: nothing logged"
+- assertVisible: "Log set 1"
+- tapOn: "Show all exercises"
+- assertVisible: "${output.sets} of ${output.sets} sets"
+- back
+- runFlow: common/discard-workout.yaml

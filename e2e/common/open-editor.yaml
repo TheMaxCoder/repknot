@@ -1,0 +1,8 @@
+# From the logger: workout line → Edit workout.
+appId: com.repknot.app
+---
+- tapOn: "Show all exercises"
+- scrollUntilVisible:
+    element: "Edit workout"
+    direction: DOWN
+- tapOn: "Edit workout"

@@ -3,10 +3,18 @@ appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
-- tapOn: "Log set"
+- tapOn: "Log set 1"
 # Before Finish the logged set can be edited (F039 needs the before and after).
-- assertVisible: "Set 1 actions"
+- tapOn: ".*, exercise details"
+- tapOn: "Set 1 actions"
 - assertVisible: "Edit"
+- assertVisible: "Delete"
+- back
+- back
+- tapOn: "Show all exercises"
+- scrollUntilVisible:
+    element: "Finish workout"
+    direction: DOWN
 - tapOn: "Finish workout"
 - tapOn: "Finish"
 - assertVisible: "Workout review"
@@ -14,8 +22,10 @@ appId: com.repknot.app
 - assertVisible: '1\. .* × .*'
 - assertNotVisible: "Edit"
 - assertVisible: "Last 7 days.*"
-- assertNotVisible: "Log set"
+- assertNotVisible: "Log set.*"
+- assertNotVisible: "Show all exercises"
 - assertNotVisible: "Reps"
+- assertNotVisible: "[0-9.]+ reps?"
 - assertNotVisible: "Load · .*"
 # Each set's Edit and ⋯ (Delete) sit together; the ⋯ is labelled "Set N actions".
 - assertNotVisible: "Set 1 actions"

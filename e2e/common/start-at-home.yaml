@@ -6,7 +6,7 @@ appId: com.repknot.app
     stopApp: true
 - runFlow:
     when:
-      visible: "Finish workout"
+      visible: "Show all exercises"
     file: discard-workout.yaml
 # A finished workout left open by an interrupted run is queued for upload; close it (task 095).
 - runFlow:

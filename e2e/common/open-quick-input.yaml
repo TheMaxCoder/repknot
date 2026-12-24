@@ -1,0 +1,8 @@
+# From the logger: exercise name → Quick input.
+appId: com.repknot.app
+---
+- tapOn: ".*, exercise details"
+- scrollUntilVisible:
+    element: "Quick input"
+    direction: DOWN
+- tapOn: "Quick input"

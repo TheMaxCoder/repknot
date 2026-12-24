@@ -10,10 +10,10 @@ appId: com.repknot.app
     commands:
       - tapOn: "Dismiss exercise comparison"
       - assertNotVisible: "Last two sessions at .*"
-- tapOn: "Log set"
-- assertVisible: "Logged sets · 1 / \\d+"
+- tapOn: "Log set 1"
+- assertVisible: "Today: set 1, .*"
 - stopApp
 - launchApp
-- assertVisible: "Logged sets · 1 / \\d+"
-- assertVisible: "1\\. .* × \\d+.*"
+- assertVisible: "Today: set 1, .* reps, RIR 1.*"
+- assertVisible: "Log set 2"
 - runFlow: common/discard-workout.yaml

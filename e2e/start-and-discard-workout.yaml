@@ -3,6 +3,10 @@ appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
-- assertVisible: "Log set"
-- assertVisible: "Finish workout"
+- assertVisible: "Log set 1"
+- tapOn: "Show all exercises"
+- scrollUntilVisible:
+    element: "Finish workout"
+    direction: DOWN
+- back
 - runFlow: common/discard-workout.yaml

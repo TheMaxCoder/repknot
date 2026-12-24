@@ -1,15 +1,14 @@
-# Up next hides while the remaining exercises are listed, and returns when the list closes.
+# The workout sheet lists every exercise; tapping one opens it in the logger.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
-- scrollUntilVisible:
-    element: "UP NEXT"
-    direction: DOWN
-- assertVisible: "UP NEXT"
-- tapOn: "Show remaining exercises"
-- assertVisible: "Hide remaining exercises"
-- assertNotVisible: "UP NEXT"
-- tapOn: "Hide remaining exercises"
-- assertVisible: "UP NEXT"
+- tapOn: "Show all exercises"
+- assertVisible: "1\\. .*"
+- copyTextFrom: "2\\. .*"
+- evalScript: ${output.second = maestro.copiedText.slice(3)}
+- tapOn: "2\\. .*"
+- assertNotVisible: "Edit workout"
+- assertVisible: "${output.second}, exercise details"
+- assertVisible: "Set 1 of \\d+"
 - runFlow: common/discard-workout.yaml

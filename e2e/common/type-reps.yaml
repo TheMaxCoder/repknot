@@ -1,0 +1,8 @@
+# From the logger: tap the reps number and type ${REPS}.
+appId: com.repknot.app
+---
+- tapOn: "[0-9.]+ reps?"
+- eraseText
+- inputText: "${REPS}"
+- tapOn: "OK"
+- assertVisible: "${REPS} reps"

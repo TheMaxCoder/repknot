@@ -2,8 +2,7 @@ appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
-- tapOn: "Workout menu"
-- tapOn: "Quick input"
+- runFlow: common/open-quick-input.yaml
 - tapOn: "Message"
 - inputText: "Cancel this draft"
 - hideKeyboard
@@ -20,8 +19,7 @@ appId: com.repknot.app
       - assertVisible: "Cancel this draft"
       - assertNotVisible: "Delete: Cancel this draft"
 - tapOn: "Cancel"
-- tapOn: "Workout menu"
-- tapOn: "Quick input"
+- runFlow: common/open-quick-input.yaml
 - assertNotVisible: "Cancel this draft"
 - tapOn: "Message"
 - inputText: "Pause on this exercise"
@@ -30,8 +28,7 @@ appId: com.repknot.app
 - assertVisible: "Delete: Pause on this exercise"
 - stopApp
 - launchApp
-- tapOn: "Workout menu"
-- tapOn: "Quick input"
+- runFlow: common/open-quick-input.yaml
 - assertVisible: "Pause on this exercise"
 - tapOn: "Message"
 - inputText: "Question draft"
