@@ -690,9 +690,9 @@
       "Tap Hide remaining exercises: Up next is back"
     ],
     "check": "e2e/remaining-exercises.yaml",
-    "passes": true,
-    "verified_at": "115956fa58c0a192ab87c25c45967e318962e6bd",
-    "verified_by": "docs/reviews/push/2026-12-24-115956f.md",
+    "passes": false,
+    "verified_at": "8e8f3788e4792ffcab585b91e80bd7d392412b15",
+    "verified_by": "docs/reviews/push/2026-12-24-8e8f378.md",
     "owner_check": "pending"
   },
   {
@@ -854,9 +854,9 @@
       "Close the sheet and open it again: the typed text is still there"
     ],
     "check": "e2e/exercise-note-draft.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "8e8f3788e4792ffcab585b91e80bd7d392412b15",
+    "verified_by": "docs/reviews/push/2026-12-24-8e8f378.md",
     "owner_check": "pending"
   }
 ]

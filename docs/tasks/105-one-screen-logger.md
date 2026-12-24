@@ -188,7 +188,11 @@ Fresh review, reproduced on the emulator before fixing (red flows in `a9d0353`):
   relaunch after the last planned set and when all done, rest and overtime, 320 dp and font 1.5.
 - Not checked: haptics, TalkBack, animations switched off, the chime, a physical phone.
 
+## Verification (lead)
+- `8e8f378`: `scripts/check` and the full e2e suite, 16 of 16.
+- Final Sonnet review: [report and triage](../reviews/push/2026-12-24-8e8f378.md).
+- After its fixes: `scripts/check` again; the suite and a review of the fixes follow (Handoff).
+
 ## Handoff
-Next (lead): full `scripts/e2e` on the final commit, `scripts/check`, change review, feature
-entries. Look at: `WorkoutViewModel.logSet`/`report`/`undoLogged` (tap guard and Undo deleting a
-set), draft and edit state in `LoggerScreen.kt`, and the swipe gesture in `LoggerControls.kt`.
+Next: full `scripts/e2e` on the final commit, `scripts/change-review 8e8f378`, then ask the owner to push.
+Owner, once phone builds resume: swipe feel, reading it in the gym, chime, weight steps on dumbbells.
