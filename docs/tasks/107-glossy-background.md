@@ -1,6 +1,6 @@
 # 107 — Glossy dark background in the wallpaper's colours
 
-Status: in progress · Starting commit: the commit "Keep exercise names as written" (106) · Branch: `main`
+Status: done · Starting commit: the commit "Keep exercise names as written" (106) · Branch: `main`
 
 ## Outcome
 Every screen sits on one near-black background with a soft glow of the wallpaper-derived colours in the top
@@ -68,6 +68,8 @@ Out (do not modify): behaviour, text, layout and spacing; data and domain; `docs
   green, orange and violet system colours as well as the default.
 
 ## Handoff
+- Done on `8e9e69e`: `scripts/check` passed, `scripts/e2e` 16 of 16, last change review without findings.
+  Next: install on the owner's phone (it was not connected), then the owner's look in the gym; push on their word.
 - Change reviews: `docs/reviews/push/2026-12-24-470832e.md` and `2026-12-24-cf02864.md`; findings triaged there.
 - Not verified: the full e2e suite, Android below 14, a physical display (banding, strength), the
   snackbar, and the launch frame by eye.

@@ -1,6 +1,6 @@
 # 106 — Timer in the Log button, large comparison table
 
-Status: in progress · Starting commit: `b6e5e0a` · Branch: `main`
+Status: done · Starting commit: `b6e5e0a` · Branch: `main`
 
 ## Outcome
 The in-progress logger the owner chose on 2026-12-24 after a day with task 105: the Log button is the
@@ -173,6 +173,8 @@ automatic switch in the background, features.json, change review.
   (JVM tests only), the phone itself.
 
 ## Handoff
+- Done on `8e9e69e`: `scripts/check` passed, `scripts/e2e` 16 of 16, last change review without findings.
+  Next: install on the owner's phone (it was not connected), then the owner's look in the gym; push on their word.
 - Change reviews: `docs/reviews/push/2026-12-24-470832e.md` and `2026-12-24-cf02864.md`; findings triaged there.
 - Lead: update the `docs/features.json` checks and entries for Quick input, then rerun
   `scripts/check`.
