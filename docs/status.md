@@ -14,8 +14,8 @@ owner both results (they decide whether it joins the harness guide), then delete
 Expires: 2027-01-31.
 
 ## Open work
-- App: [106 — Timer in the Log button](tasks/106-logger-timer-button.md) (built and reviewed; the owner's gym check and push pending).
-- App: [107 — Glossy dark background](tasks/107-glossy-background.md) (built and reviewed; the owner's look on the phone and push pending).
+- App: [106 — Timer in the Log button](tasks/106-logger-timer-button.md) (built, reviewed and on the phone; the owner's gym check and push pending).
+- App: [107 — Glossy dark background](tasks/107-glossy-background.md) (built, reviewed and on the phone; the owner's look and push pending).
 - App: [105 — One-screen logger](tasks/105-one-screen-logger.md) (built, reviewed and on the phone; push and the owner's gym check pending).
 - App: [099 — A changed rest target applies on every day and stays](tasks/099-rest-target-every-day.md) (F045 passed review; owner's phone check pending).
 - App: [100 — Prove the waiting-to-upload row; a way out for a refused workout](tasks/100-upload-row-proof.md) (B built; screen proof left for F043 and F049–F051).
@@ -35,7 +35,7 @@ Expires: 2027-01-31.
   pushed 2026-12-20).
 
 ## Release and phone
-Phone builds and live rollout are on hold until the owner approves; they approved the 105 build (2026-12-24). The test emulator is
+Phone builds and live rollout are on hold until the owner approves; they approved the 105–107 builds (2026-12-24). The test emulator is
 signed in as test2 again (2026-12-20). Before asking to push: `scripts/check`, the full `scripts/e2e` unless
 `scripts/features status` says it still covers HEAD, then `scripts/change-review` on the unpushed commits ([review decisions](decisions/review-and-evidence.md) 1).
 

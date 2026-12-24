@@ -69,7 +69,7 @@ Out (do not modify): behaviour, text, layout and spacing; data and domain; `docs
 
 ## Handoff
 - Done on `8e9e69e`: `scripts/check` passed, `scripts/e2e` 16 of 16, last change review without findings.
-  Next: install on the owner's phone (it was not connected), then the owner's look in the gym; push on their word.
+  Installed on the owner's phone 2026-12-24. Next: the owner's look in the gym; push on their word.
 - Change reviews: `docs/reviews/push/2026-12-24-470832e.md` and `2026-12-24-cf02864.md`; findings triaged there.
 - Not verified: the full e2e suite, Android below 14, a physical display (banding, strength), the
   snackbar, and the launch frame by eye.
