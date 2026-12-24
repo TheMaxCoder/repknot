@@ -27,12 +27,14 @@ Keep it with the lead:
 1. Lead writes or updates `docs/tasks/NNN-*.md` for the delegated step: scope with an
    explicit "Out of scope", file pointers, acceptance, exact verification commands.
    Pin versions of any new dependency, and keep acceptance and plan consistent: each
-   rule is assigned to exactly one verifier (worker JVM test or lead device check).
+   rule is assigned to exactly one verifier (worker JVM test, e2e flow, `scripts/witness` or lead).
    "Out of scope" means do not modify; list paths that must not even be read separately.
    The worker never edits `docs/features.json`; new entries are the lead's (ADR 009).
    Each acceptance item names evidence that fails on the old code; a check that already
    passes before the change proves nothing about it.
    Text/format functions: cover every input combination or give an explicit catch-all.
+   Fill the task's `## Risks` table first ([verification](../harness/verification.md)); the worker runs its
+   step 1-2 checks, named flows and `scripts/witness <task file>`, and does not read screenshots itself.
 2. `scripts/delegate docs/tasks/NNN-*.md` (run one task per worktree if parallel).
    Progress streams one line per tool call/message to `.delegate-logs/latest.progress`;
    inside herdr it shows in a "worker" tab automatically, elsewhere run

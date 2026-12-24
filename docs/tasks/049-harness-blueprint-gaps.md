@@ -34,7 +34,9 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
    check file and an approving report); then slim `docs/status.md` back to a routing page.
 5. [x] Module-rule check with FIX messages: `scripts/check-ui-storage` in `scripts/check` keeps DAOs,
    the database and Room out of `app/ui/`. A script, so no detekt or Konsist dependency.
-6. [ ] Widen the steering log beyond the worker miss log; trim AGENTS.md toward ~100 lines.
+6. [ ] Steering log and AGENTS.md. Done 2026-12-24: [verification](../harness/verification.md) (which check
+   proves what, risk tables, who may change a rule), `Prevent:` lines, `scripts/witness`, the emulator lock.
+   Left: trim AGENTS.md toward ~100 lines (193 now).
 7. [ ] Scorecard from git, the miss log and review reports (first-attempt pass rate, review rounds).
 
 ## Decisions and discoveries
@@ -63,6 +65,12 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
   notes say repositories separate UI from storage; whether to change that is a separate decision.
 - `scripts/check` also records `seconds` per run. No slowdown warning until there are comparable runs.
 
+- Witness model (2026-12-24): Haiku 5.5 got 16 of 16 verdicts right on eight checks, half of them on a
+  build with planted bugs, for under a cent and under three minutes per run. GPT-6 Luna raised one false alarm on the
+  good build; its run on the broken build is still to be repeated. Haiku is the default.
+- The full-suite rule before a push is unchanged; relaxing it for small review fixes is the owner's call.
+- After about three tasks: are findings caught at lower steps than before? If not, drop the risk tables.
+
 ## Verification
 - Step 5 (2026-12-23): `scripts/test-ui-storage` ok; `scripts/check --offline` passed; a DAO import
   in a scratch clone's `HistoryScreen.kt` failed the check; replay in the steering log.
@@ -87,5 +95,5 @@ reminder; a fresh read-only agent answered from the repo when files leave, how t
 and what status.md holds. The check does not catch a status line naming a finished step inside an
 open task (the step-3 finding); that needs judgment, not a rule.
 Step 5 done 2026-12-23 (`scripts/check-ui-storage`).
-Next action: step 6 (steering log scope, shorter AGENTS.md). Confirm step 1's steering entry fires: a fresh session uses
+Next action: rest of step 6 (shorter AGENTS.md); try a device-free screen test on the logger after task 107. Confirm step 1's steering entry fires: a fresh session uses
 `scripts/init` unprompted for a UI check.

@@ -21,6 +21,7 @@ TIMEOUT = 3600
 MAX_DIFF = 200_000
 ROOT = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, check=True).stdout.strip()
 REPORTS = os.path.join(ROOT, "docs", "reviews", "push")
+STEERING = os.path.join(ROOT, "docs", "harness", "steering-log.md")
 
 SYSTEM = """You review a batch of commits before they are pushed. You did not write them and
 have no history with the project. The project is Repknot, a native Kotlin/Compose workout
@@ -39,7 +40,9 @@ Look only for problems this batch introduces or makes worse:
   loses context or contradicts what the task says the owner wanted;
 - correctness bugs: wrong conditions, unhandled states, crashes, lifecycle or threading races;
 - data, sync or upload behavior that can lose, duplicate or strand records;
-- new behavior with no test where a wrong answer would mislead the user.
+- new behavior with no test where a wrong answer would mislead the user;
+- a risk table ("## Risks" in the task file) that misses a serious risk of this change, or whose
+  check could pass while the thing it guards is broken (it fakes what it should prove).
 
 Skip style, naming, formatting, refactoring ideas and anything a linter would catch. Do not
 praise. Every finding needs a concrete scenario: the input or state, and what the user sees
@@ -57,6 +60,8 @@ One or two sentences.
 - Scenario: input/state → what the user saw before → what they see now
 - Suggestion: the smallest fix
 - Confidence: high | medium | low
+- Lowest step: the cheapest step of docs/harness/verification.md that could have caught it, and how
+- Seen before: the date and title of the matching steering-log entry or earlier finding, or "no"
 (If nothing is worth reporting, write "None." under Findings.)
 ## Feature verdicts
 - F001: flip-true — <why the evidence and the check prove the description>
@@ -110,6 +115,8 @@ def main(argv):
                                           capture_output=True, text=True)
                 if features.returncode == 0:
                     f.write("\n" + features.stdout)
+                if os.path.exists(STEERING):
+                    f.write("\n# Steering log (mistakes seen before)\n\n" + open(STEERING, encoding="utf-8").read())
                 if previous:
                     f.write(f"\n# Previous report ({os.path.basename(previous)})\n\n" + open(previous, encoding="utf-8").read())
             print(f"change-review: {commits} commit(s) {base[:7]}..{head[:7]}, reviewer {MODEL} ({THINKING})", file=sys.stderr)
@@ -141,6 +148,7 @@ def main(argv):
     with open(out, "w", encoding="utf-8") as f:
         f.write(f"# Change review {today}\n\nRange: `{base[:7]}..{head[:7]}` ({commits} commits) · Reviewer: {MODEL} ({THINKING})\n\n"
                 f"{answer}\n\n## Triage\n\nPending: the lead marks each finding fixed (commit), task (link) or dismissed (reason),\n"
+                f"adds a \"Prevent:\" line to it (the test or check that now catches it, or \"one-off\" and why),\n"
                 f"and applies the feature verdicts with `scripts/features apply {os.path.relpath(out, ROOT)}`.\n")
     print(f"change-review: wrote {os.path.relpath(out, ROOT)}")
     return 0

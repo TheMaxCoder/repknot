@@ -2,8 +2,23 @@
 
 The harness's feedback loop (task 049): when an agent repeats a mistake or a gap in the harness
 shows, add a guide (instructions, scaffolding) or a sensor (a check), as code where possible,
-then confirm it fires. Three lines per entry; newest first. Worker-specific misses stay in
-`docs/delegation/README.md` (miss log).
+then confirm it fires. Three lines per entry; newest first. [Verification](verification.md) says when to
+add one and which fix to prefer. `Gap:`, `Added:` and `Fires:` are required; write `Fires: not yet` until
+the check has been seen failing. A returning mistake names the old entry ("again: 2026-12-23").
+Worker-specific misses stay in `docs/delegation/README.md` (miss log).
+
+- 2026-12-24 · screens · Gap: leads and workers drove the emulator and read screenshots themselves, about
+  a quarter of a session's cost, and this log was named in no instruction, so few sessions knew it.
+  Added: `scripts/witness` (sensor: a cheap model, pass/fail/unsure with a screenshot), risk tables and
+  `Prevent:` lines enforced by check-docs (sensor), [verification](verification.md) and a one-time hint (guide).
+  Fires: on a throwaway build with four planted visual bugs it failed exactly those four and passed the
+  four good screens; the docs rules fail on fixtures. Not yet seen: a session using it unprompted.
+
+- 2026-12-24 · emulator · Gap: two sessions shared the emulator, and one installed its build under the
+  other's screen check, which then "passed" screens of the wrong build.
+  Added: a lock that `scripts/e2e` and `scripts/witness` hold and `scripts/init` waits for (sensor);
+  witness stops when the installed build changes.
+  Fires: `scripts/test-witness` replaces the build mid-run and gets no verdict from after it.
 
 - 2026-12-23 · boundaries · Gap: "no DAO calls in UI" was only prose; `LocalWorkoutReview.kt` read
   the database directly for ten app commits before it was moved out.
@@ -36,6 +51,6 @@ then confirm it fires. Three lines per entry; newest first. Worker-specific miss
 - 2026-11-30 · boot · Gap: the emulator recipe lived only in agent memory; each session rebuilt it
   by hand and sometimes left the software-rendered emulator running.
   Added: `scripts/init` (guide: boot/reuse, install, launch, READY or FAILED with a FIX line;
-  `--stop`) and AGENTS.md "Device checks" (when to boot).
+  `--stop`) and AGENTS.md "Checks" (when to boot).
   Fires: partly — a fresh agent asked how to verify a Compose change answered `scripts/e2e`
   (boots via `scripts/init`) and `--stop` afterwards; not yet seen in a real unprompted task.

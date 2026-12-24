@@ -38,7 +38,7 @@ find the files in [the code map](docs/code-map.md).
   only when none fits) when decided, independent of task size. Routine details need none.
 - Upgrade a small task to a plan if investigation warrants it. State the choice
   briefly and proceed; classification and planning do not require approval.
-- A task file contains: status, starting commit, outcome/acceptance, scope, plan/progress,
+- A task file contains: status, starting commit, outcome/acceptance, scope, risks, plan/progress,
   decisions/discoveries, verification, and handoff. Keep enough context to resume
   without chat history; link stable repo docs instead of copying them.
 - A decision file holds only what is in force: per decision, the decision, why, rejected
@@ -60,21 +60,17 @@ find the files in [the code map](docs/code-map.md).
 - For one-shot changes, update durable docs only when project state or decisions
   change; the final report and Git diff are enough for trivial edits.
 
-## Device checks
-Boot the emulator only when a change can break something on a device; say which case
-applied under `Verified:` / `Not verified:`.
-- Docs, scripts, `domain`, `data` logic with JVM tests: `scripts/check` only.
-- Room schema, migrations, DAOs: also `ANDROID_SERIAL=emulator-5554 ./gradlew
-  :data:connectedDebugAndroidTest` after `scripts/init`.
-- UI, navigation, notifications, manifest, permissions: while building, run only the flows for
-  the journeys you touched (`scripts/e2e e2e/<flow>.yaml …`) and check the touched screens on
-  the emulator; add or fix a flow when a journey changes.
-- After a failed run, `scripts/e2e --failed` reruns only the failures; evidence counts per
-  flow, so never repeat the passes.
-- Before a batch's change review, and again after fixing review findings, the full suite must
-  cover the final commit: `scripts/features status` says on its first line whether it does (a
-  clean full pass counts until a later commit changes `android/` or `e2e/`). If not, run
-  `scripts/e2e`, then `scripts/init --stop`.
+## Checks
+[Verification](docs/harness/verification.md) says which check proves what. Read it before writing a
+task file, before checking a UI, data or sync change, and when triaging a review.
+- Boot the emulator only when a change can break something on a device.
+- To look at screens, run `scripts/witness <task file | "check" …>` and open what it names. Drive the
+  emulator yourself only to debug step by step or to judge a new design.
+- A mistake that returns or reaches the owner's phone gets a stronger check and a
+  [steering-log](docs/harness/steering-log.md) entry.
+- Before a batch's change review, and again after fixing its findings, the full suite must cover the
+  final commit. `scripts/features status` says so on its first line; if not, run `scripts/e2e`, then
+  `scripts/init --stop`.
 
 ## Feature list
 `docs/features.json` says what the app does and whether a reviewer saw it proven
@@ -102,7 +98,7 @@ commit (not push) on `main`.
   The final report lists commits, verification, open concerns, and the next action.
 - Before asking the owner to push: run `scripts/check` on the final commit and make sure the full
   e2e suite covers it (above); their results are the feature evidence. Then run
-  `scripts/change-review` on the unpushed commits; triage every finding (fixed, task, dismissed with reason), run `scripts/features apply <report>`,
+  `scripts/change-review` on the unpushed commits; triage every finding (fixed, task, dismissed with reason; plus its `Prevent:` line), run `scripts/features apply <report>`,
   and commit the report with `docs/features.json`
   ([review and evidence decisions](docs/decisions/review-and-evidence.md)).
 - If you fixed findings, rerun `scripts/check`, cover the final commit with the full suite again
@@ -166,8 +162,8 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).
   A forgotten emulator stops itself 30 minutes after the last `scripts/init`.
 - `scripts/e2e [e2e/<flow>.yaml …]` — run the Maestro flows on the emulator (via `scripts/init`);
-  per-flow pass/fail with the commit goes to the ignored `.check-results/`; `--failed` reruns
-  the failures of the latest run.
+  results per flow and commit; `--failed` reruns the latest failures.
+- `scripts/witness <task file | "check" …>` — a cheap model checks screens on the emulator.
 - `cd android && ./gradlew :app:installDebug` — install on a connected device.
 - Database, CLI, data import and export, delegation, privacy and push gates, reviews:
   `docs/commands.md`.

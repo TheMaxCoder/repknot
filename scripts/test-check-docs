@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Exercise the risk, steering-log and review-triage rules of scripts/check-docs on a fixture.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp"/scripts "$tmp"/docs/{tasks,harness,reviews/push}
+cp scripts/check-docs "$tmp/scripts/"
+cd "$tmp"
+git init -q
+echo '[Task](tasks/107-new.md) [Old](tasks/106-old.md) harness/steering-log.md' > docs/status.md
+printf '# Old\n\nStatus: ready\n' > docs/tasks/106-old.md
+task() { printf "# New\n\nStatus: ${2:-ready}\n\n$1\n## Handoff\n| a | b |\n" > docs/tasks/107-new.md; }
+log() { printf -- "# Log\n\nWrite \`Gap:\` first.\n\n- 2026-12-24 · x · $1\n" > docs/harness/steering-log.md; }
+review() { printf "# R\n\n## Findings\n### 1. One\n### 2. Two\n\n## Triage\n\n$2\n" > "docs/reviews/push/$1-abc.md"; }
+run() { git add -A; scripts/check-docs > out 2>&1 && status=0 || status=$?; rm -f out.bak; }
+pass() { run; [ "$status" = 0 ] || { echo "$1: expected a pass, got:" >&2; cat out >&2; exit 1; }; }
+fails() { run; [ "$status" = 1 ] && grep -qF "$2" out || { echo "$1: expected a failure saying '$2', got:" >&2; cat out >&2; exit 1; }; }
+head='## Risks\n| What could go wrong | Harm | Step | Check |\n|---|---|---|---|\n'
+
+log 'Gap: a. Added: b.\n  Fires: not yet'
+review 2026-12-24 'before the rule'
+task "$head| Wrong | bad | 2, 4 | a \\\\| b |\n"
+pass 'a filled table, an older review, an older task without risks'
+task 'None: only wording.\n' && fails 'None outside the section' "no '## Risks' section"
+task '## Risks\nNone: only wording.\n' && pass 'no risks, with a reason'
+task "$head" && fails 'empty table' '0 risks'
+task "$head| Wrong | bad | 7 | x |\n" && fails 'unknown step' "step '7'"
+task "$head| Wrong | | 2 | x |\n" && fails 'empty cell' 'four filled cells'
+task '' && fails 'no section' "no '## Risks' section"
+task '' done && pass 'a done task'
+log 'Gap: a. Added: b.' && fails 'entry without Fires' 'no Fires:'
+log 'Gap: a. Added: b. Fires: yes'
+review 2026-12-26 'Pending: the lead' && pass 'untriaged review'
+review 2026-12-26 '1. Fixed. Prevent: a test\n2. Dismissed.' && fails 'a finding without Prevent' "2 finding(s) but 1 'Prevent:'"
+review 2026-12-26 '1. Fixed. Prevent: a test\n2. Dismissed. Prevent: one-off, a typo.' && pass 'triaged review'
+echo 'test-check-docs: ok'

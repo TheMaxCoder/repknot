@@ -7,6 +7,9 @@
     done task only until it is pushed (then scripts/tidy removes it)
   - every docs/decisions/*.md file states what is in force: a "Status:" and "Updated: YYYY-MM-DD"
     line, at most 250 lines, and a "Revisit when" in every "## " section except History
+  - every open task from RISKS_FROM on has a "## Risks" table of 1-6 rows (or "None: <why>")
+  - every steering-log entry says Gap, Added and Fires
+  - every triaged change review from PREVENT_FROM on has a "Prevent:" line per finding
   - every other docs/ Markdown file (outside tasks/ and reviews/) is named somewhere else,
     so nothing is orphaned
 CHECK_DOCS_BASE=<rev> overrides the remote base (default origin/main).
@@ -19,6 +22,9 @@ BASE = os.environ.get("CHECK_DOCS_BASE", "origin/main")
 STATUSES = ("ready", "in progress", "blocked", "done")
 LINK = re.compile(r"\[([^\]\n]+)\]\(([^)\s]+)\)")
 STATUS_MAX = 60
+RISKS_FROM = 107
+PREVENT_FROM = "2026-12-25"
+PAGE = "docs/harness/verification.md"
 failed = 0
 
 
@@ -72,6 +78,49 @@ status = {p: status_of(texts[p]) for p in tasks}
 for p, s in status.items():
     if s is None:
         fail(p, "no status", f"start a line with 'Status: ' and one of: {', '.join(STATUSES)}")
+
+
+
+def risk_problem(text):
+    """What is wrong with a task's risk table, or None. The format is described in PAGE."""
+    section = re.search(r"^## Risks\b.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        return "no '## Risks' section"
+    if re.search(r"^None: \S+", section.group(1), re.M):
+        return None
+    rows = [[c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+            for line in section.group(1).splitlines() if line.strip().startswith("|")][2:]
+    if not 1 <= len(rows) <= 6:
+        return f"{len(rows)} risks (1 to 6 wanted)"
+    for row in rows:
+        if len(row) != 4 or not all(row):
+            return f"the row '{row[0][:50]}' does not have four filled cells"
+        if not re.fullmatch(r"[1-6](, ?[1-6])*", row[2]):
+            return f"the row '{row[0][:50]}' has step '{row[2]}' (wanted 1-6, or a list like 2, 4)"
+    return None
+
+
+for p in tasks:
+    if int(os.path.basename(p)[:3]) >= RISKS_FROM and status[p] != "done":
+        problem = risk_problem(texts[p])
+        if problem:
+            fail(p, problem, f"list what could go wrong, the harm, the step that sees it and the check ({PAGE})")
+
+log = "docs/harness/steering-log.md"
+for entry in re.split(r"^- (?=\d{4}-\d\d-\d\d)", texts.get(log, ""), flags=re.M)[1:]:
+    missing = [word for word in ("Gap:", "Added:", "Fires:") if word not in entry]
+    if missing:
+        fail(f"{log} § {entry.splitlines()[0][:40]}", f"no {' or '.join(missing)}",
+             "say what went wrong, what was added and how you saw it fail ('Fires: not yet' until then)")
+
+for p in (p for p in md if re.match(r"docs/reviews/push/\d{4}", p)):
+    findings, _, triage = texts[p].partition("\n## Triage")
+    if os.path.basename(p)[:10] < PREVENT_FROM or triage.strip().startswith("Pending"):
+        continue
+    wanted, found = len(re.findall(r"^### \d+\.", findings, re.M)), triage.count("Prevent:")
+    if found < wanted:
+        fail(p, f"{wanted} finding(s) but {found} 'Prevent:' line(s) in the triage",
+             f"say per finding which test or check now catches it, or 'Prevent: one-off' and why ({PAGE})")
 
 page = "docs/status.md"
 if page in texts:

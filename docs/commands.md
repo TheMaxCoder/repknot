@@ -9,8 +9,10 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
 - `scripts/tidy [--yes|--count]` — remove finished task files and review reports already on
   `origin/main`, unlinking them. Read one later: `git log -1 --format=%h -- '<path>'`, then
   `git show <hash>^:<path>`.
-- `scripts/check-docs` — the docs rules alone (links, task statuses, status page, orphans); part
-  of `scripts/check`.
+- `scripts/check-docs` — the docs rules alone (links, task statuses and risks, status page, steering log,
+  review triage, orphans); part of `scripts/check`, tested by `scripts/test-check-docs`.
+- `scripts/witness` — see `--help`; `WITNESS_MODEL` picks another model, `scripts/test-witness` tests its
+  rules without a device (part of `scripts/check`).
 - `scripts/test-e2e-evidence` — the evidence writer and reader with a stub Maestro; part of `scripts/check`.
 - `scripts/check-ui-storage` — screen files (`app/ui/`) name no DAO, database or Room type; part of
   `scripts/check`, tested by `scripts/test-ui-storage`.

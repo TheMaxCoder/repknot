@@ -3,6 +3,7 @@
 #   - change review: commits not on the remote whose non-doc changes no change review covered
 #   - weekly review (ADR 007): newest docs/reviews/ report older than 7 days
 #   - finished docs already pushed that scripts/tidy would remove
+#   - steering-log entries whose new check has not been seen failing yet
 # Usage: scripts/review-due [remote]   (default origin)
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 0
@@ -45,6 +46,9 @@ fi
 
 tidy="$(scripts/tidy --count 2>/dev/null)"
 [ -n "$tidy" ] && echo "review-due: $tidy finished doc(s) are already pushed; run scripts/tidy and commit the removal"
+
+unproven="$(sed -n '/^- 20/,$p' docs/harness/steering-log.md 2>/dev/null | grep -c 'Fires: not yet')"
+[ "${unproven:-0}" -gt 0 ] && echo "review-due: $unproven steering-log item(s) say 'Fires: not yet'; see the check fail once, or make it stronger"
 
 # App ideas the Health reviewer parked from workout notes (task 094). Private: count only.
 inbox="${REPKNOT_HEALTH_DIR:-$(dirname "$PWD")/health}/inbox/app-ideas.jsonl"

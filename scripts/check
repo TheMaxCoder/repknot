@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Feature-list rules (scripts/features validate), docs checks (scripts/check-docs), the evidence
+# Feature-list rules (scripts/features validate), docs checks (scripts/test-check-docs, scripts/check-docs),
+# the screen checker's rules (scripts/test-witness), the evidence
 # recorder test (scripts/test-e2e-evidence), the code map (scripts/test-code-map, scripts/check-code-map),
 # no storage access in screens (scripts/test-ui-storage, scripts/check-ui-storage),
 # debug build, Android lint, unit tests.
@@ -14,7 +15,9 @@ SECONDS=0
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
 "$repo_root/scripts/features" validate || exit 1
+"$repo_root/scripts/test-check-docs" || { echo "check: FAILED scripts/test-check-docs (docs check)"; exit 1; }
 "$repo_root/scripts/check-docs" || exit 1
+"$repo_root/scripts/test-witness" || { echo "check: FAILED scripts/test-witness (screen checker rules)"; exit 1; }
 "$repo_root/scripts/test-e2e-evidence" || { echo "check: FAILED scripts/test-e2e-evidence (evidence writer/reader)"; exit 1; }
 "$repo_root/scripts/test-code-map" || { echo "check: FAILED scripts/test-code-map (code map check)"; exit 1; }
 "$repo_root/scripts/check-code-map" || exit 1

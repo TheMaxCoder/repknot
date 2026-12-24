@@ -31,7 +31,8 @@ start="$(git rev-parse HEAD)"
 prompt="You are the implementation worker for this repository. Read AGENTS.md, then
 execute the task in $task exactly as specified: stay inside its scope, follow its
 plan, run its verification commands, and commit each verified step per the AGENTS.md
-commit rules. Before stopping, update the task file's progress, verification, and
+commit rules. To check screens on the emulator, run scripts/witness on the task file and open
+only what it tells you to; do not tap through the app yourself. Before stopping, update the task file's progress, verification, and
 handoff sections. If the spec is ambiguous or a requirement looks wrong, do not guess:
 stop and write the question under Handoff. Finish with a short summary: what you did,
 commands run with results, and anything unresolved.${*:+

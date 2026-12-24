@@ -27,7 +27,18 @@ Out (do not modify): behaviour, text, layout and spacing; data and domain; `docs
 - Solid: bottom sheets, dialogs, menus, the exercise list, snackbars, a row being dragged, and any bar
   that content scrolls under. Tint them slightly with `primaryContainer`.
 - The launch background matches the base. Body text keeps 4.5:1 and large text 3:1 on every surface
-  at the glow's brightest point, for the fixed scheme: a JVM test computes it from the shared constants.
+  at the glow's brightest point: a JVM test computes it from the shared constants, for the fixed scheme and
+  for the reference's four colour sets as stand-ins for wallpaper colours (Android 12+ uses those, not
+  the fixed scheme).
+
+## Risks
+| What could go wrong | Harm | Step | Check |
+|---|---|---|---|
+| Text is too faint where the glow is brightest | sets misread in the gym | 2 | JVM contrast test: fixed scheme and four wallpaper colour sets |
+| A card, bar or dialog keeps its old solid colour, or a solid one turns see-through | cosmetic | 4 | Open Home, Progress, History and Settings, then start a workout and open its exercise list: cards look like tinted glass over one background, and the exercise list is solid |
+| One screen shows through another while switching tabs | looks broken | 4 | Switch Home, History, Progress and back, a screenshot right after each tap: only one screen's text is visible |
+| Text scrolls visibly under a bar | hard to read | 4 | Scroll History and Settings halfway: no list text shows through the top or bottom bar |
+| The look is cheap, or unreadable in bright light | the task fails its purpose | 6 | Owner, on the phone in the gym |
 
 ## Progress
 

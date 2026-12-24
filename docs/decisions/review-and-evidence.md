@@ -1,6 +1,6 @@
 # Decisions: review and evidence
 
-Status: current · Updated: 2026-12-20
+Status: current · Updated: 2026-12-24
 
 What holds now for how work is reviewed before and after it leaves, and how "it works" is
 recorded, with the reasons. Commands: [docs/commands.md](../commands.md). Change a decision
@@ -14,7 +14,9 @@ temporary checkout and reports at most 5 regressions, wrong-spec results or corr
 each with a before/after scenario, plus the feature verdicts (3). Default reviewer
 `openai-codex/gpt-6.1-sol` through pi; `CHANGE_REVIEW_MODEL=claude/<model>` runs the claude CLI
 with the same prompt and read-only tools. Reports go to `docs/reviews/push/`; the lead marks
-each finding fixed (commit), task (link) or dismissed (reason) and commits the report.
+each finding fixed (commit), task (link) or dismissed (reason), adds a `Prevent:` line (what catches it
+next time, at the [lowest step](../harness/verification.md) that can) and commits the report. The reviewer
+also gets the steering log, so it can say a mistake was seen before, and questions the task's risk table.
 `scripts/review-due` says when unpushed code is not covered by a chain of reports starting at
 the remote tip; it never blocks. Fixes for a report get one follow-up review of the fix commits
 only (`scripts/change-review <reviewed head>`); its findings are fixed in the batch only for data
@@ -34,7 +36,7 @@ push (rounds without end, each with a full device run).
 
 **Consequences.** Usually one or two reviewer runs per push plus triage; any later commit that
 changes code after a report needs another (smaller) review. Minor follow-up findings wait one
-push in a task. Device-only problems still depend on the lead's emulator checks.
+push in a task. Device-only problems still depend on the emulator checks (e2e flows and `scripts/witness`).
 
 **Revisit when** reports are mostly noise, or reviews keep missing regressions found later.
 
