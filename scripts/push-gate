@@ -33,4 +33,5 @@ while read -r _local_ref local_sha _remote_ref _remote_sha; do
 done
 # Advisory only (ADR 008): say if a change review or the weekly review is due; never blocks.
 "$root/scripts/review-due" "$remote" >&2 || true
+"$root/scripts/features" suite >&2 || true  # advisory too: does the full e2e suite cover HEAD?
 echo "push-gate: passed" >&2

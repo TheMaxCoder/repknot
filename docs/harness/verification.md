@@ -72,12 +72,13 @@ Leads and workers use it instead of driving the emulator and reading screenshots
 - It waits while another run uses the emulator. It never uploads or signs out unless given `--allow`.
 
 ### Small review fixes
-After fixing a change review's findings, running only the affected flows is enough for a push (owner
-decision, 2026-12-24) when every fix:
+When the full suite has already passed on the batch and a small fix comes after it, running only the affected
+flows is enough for a push (owner decision, 2026-12-24). A batch that never had its full run gets no exception.
+A fix is small when it:
 - changes how one screen looks or behaves, in that screen's own files, and
 - touches no saving, sync, database, navigation, theme, timer or other code that another screen uses.
 
-If in doubt, it is not small: run the full suite before the push. List the flows you ran under `Verified:` and the skipped
+If in doubt, it is not small: run `scripts/e2e --final` before the push. List the flows you ran under `Verified:` and the skipped
 suite under `Not verified:`. The full suite still runs before any install on the owner's phone.
 
 ## After a review: learn from each finding
