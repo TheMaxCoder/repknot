@@ -137,16 +137,6 @@ internal fun lastAge(date: LocalDate?, today: LocalDate): String? {
     }
 }
 
-/** First words of exercise names that are proper names or adjectives. */
-private val properWords = setOf("Arnold", "Bulgarian", "Copenhagen", "Cuban", "Jefferson", "Nordic", "Pallof", "Pendlay",
-    "Romanian", "Russian", "Smith", "Spanish", "Turkish", "Zercher", "Zottman")
-
-/** An exercise name inside a sentence: "Go to incline press", but "Go to RDL" and "Go to Romanian deadlift". */
-internal fun midSentence(name: String): String =
-    if (name.length > 1 && name[1].isLowerCase() && name.takeWhile { it.isLetter() } !in properWords)
-        name.replaceFirstChar { it.lowercase(Locale.ROOT) }
-    else name
-
 /** The load the plan asks for, with its unit; a substitute's slot load belongs to the replaced exercise. */
 private fun prescribedLoad(row: SessionExerciseRow): String? {
     if (row.substitutedFor != null) return null
@@ -193,7 +183,7 @@ internal fun exerciseListRows(exercises: List<ExerciseUi>, currentId: String?): 
             finished[index] -> exercise.sets.joinToString("  ") { set ->
                 set.reps?.let(::loggerNumber) ?: set.durationS?.let { "${it}s" } ?: EMPTY
             }
-            !current -> listPlanText(row)
+            !current && exercise.sets.isEmpty() -> listPlanText(row)
             planned > 0 -> "${sets(planned - exercise.sets.size)} left"
             else -> "${sets(exercise.sets.size)} logged"
         }

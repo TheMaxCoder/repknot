@@ -263,7 +263,7 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
             Box(Modifier.padding(vertical = 8.dp)) {
                 when {
                     goingOn != null -> UpNext(goingOn, upcoming(hold!!.exerciseId, completions).drop(1)
-                        .mapNotNull { id -> exercises.firstOrNull { it.row.id == id }?.row?.exerciseName?.let(::midSentence) })
+                        .mapNotNull { id -> exercises.firstOrNull { it.row.id == id }?.row?.exerciseName })
                     finishing || exercise == null -> AllSetsDone()
                     else -> ValueControls(exercise, values, unit, draft != null || editing != null, prefill, editing,
                         change = { change(it) }) { typing = it }
@@ -271,7 +271,7 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
             }
             RestButton(when {
                 editing != null -> stringResource(R.string.update_set)
-                goingOn != null -> stringResource(R.string.go_to, midSentence(goingOn.row.exerciseName))
+                goingOn != null -> stringResource(R.string.go_to, goingOn.row.exerciseName)
                 finishing || exercise == null -> stringResource(R.string.finish_workout)
                 else -> stringResource(R.string.log_set_number, exercise.sets.size + 1)
             }, timed = !finishing, session, now, overrides, onClick = { primary() })

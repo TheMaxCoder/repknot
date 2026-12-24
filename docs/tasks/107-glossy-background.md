@@ -1,6 +1,6 @@
 # 107 — Glossy dark background in the wallpaper's colours
 
-Status: ready · Starting commit: set when 106 is built · Branch: `main`
+Status: in progress · Starting commit: the commit "Keep exercise names as written" (106) · Branch: `main`
 
 ## Outcome
 Every screen sits on one near-black background with a soft glow of the wallpaper-derived colours in the top

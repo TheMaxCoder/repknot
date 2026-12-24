@@ -98,8 +98,8 @@ Button
 
 Holding a finished exercise
 - When a log reaches the exercise's planned sets (rule `afterLog`), stay and hold. Controls are
-  replaced by: `Up next`, name, `20 kg, 3 sets of 8–10`, `Then cable fly, triceps pushdown` (max 2
-  lines). Button: `Go to incline press`, still timing.
+  replaced by: `Up next`, name, `20 kg, 3 sets of 8–10`, `Then Cable fly, Triceps pushdown` (max 2
+  lines). Button: `Go to Incline press`, still timing.
 - The next exercise opens on tap, or when the rest reaches its (possibly extended) target or is no
   longer running, checked also on return to the app. Not while a sheet, dialog, the list or a set edit is
   open: then as soon as it closes.
@@ -141,10 +141,10 @@ automatic switch in the background, features.json, change review.
 - An extra set on a finished exercise holds again, as `afterLog` moves on from it too.
 - With nothing unfinished, choosing an exercise shows its controls for an extra set; the list
   then holds Finish.
-- Names that start with a proper name or adjective (`Romanian`, `Bulgarian`, a short list in
-  `midSentence`) keep their capital in `Go to` and `Then`.
-- A partly logged exercise that is not on screen shows its plan in the list (`3 sets, 80 kg`),
-  as the spec says for all but the current one.
+- Exercise names keep their own spelling in `Go to` and `Then` (lead review: guessing which first
+  words stay capital from a word list breaks on names it does not know).
+- A started exercise that is not on screen shows its sets left in the list, not its plan (lead
+  review: the spec's wording missed that case).
 - A set without a load beside a plan that has one says `no load`. A bodyweight exercise without
   a planned load shows `BW` in the plan line.
 - Under 600 dp of height (landscape, split screen) the whole column scrolls; the spec covered

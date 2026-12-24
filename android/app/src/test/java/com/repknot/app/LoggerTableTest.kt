@@ -118,12 +118,6 @@ class LoggerTableTest {
         assertEquals("Mar 1, 2025", lastAge(LocalDate.of(2025, 3, 1), today))
     }
 
-    @Test fun namesInsideASentence() {
-        assertEquals("incline press", midSentence("Incline press"))
-        assertEquals("RDL", midSentence("RDL"))
-        assertEquals("Romanian deadlift", midSentence("Romanian deadlift"))
-    }
-
     @Test fun upNextAndListSummaries() {
         assertEquals("20 kg, 3 sets of 6–10", upNextText(planned))
         assertEquals("3 sets, 20 kg", listPlanText(planned))
@@ -150,6 +144,11 @@ class LoggerTableTest {
         assertEquals("1. Press, done, 9  9", rows[0].spoken)
         assertEquals("2. Press, current, 2 sets left", rows[1].spoken)
         assertEquals("3. Press, 3 sets, 20 kg", rows[2].spoken)
+    }
+
+    @Test fun listShowsSetsLeftForAStartedExerciseThatIsNotOnScreen() {
+        val rows = exerciseListRows(listOf(listed("a", 3, 2), listed("b", 3, 0), listed("c", null, 0)), "b")
+        assertEquals(listOf("1 set left", "3 sets left", "20 kg"), rows.map { it.summary })
     }
 
     @Test fun noLineWhenFinishedOnesDoNotAllComeFirst() {
