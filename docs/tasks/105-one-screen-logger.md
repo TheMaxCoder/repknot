@@ -1,6 +1,6 @@
 # 105 — One-screen logger
 
-Status: in progress · Starting commit: `126b644` · Branch: `main` (not pushed, not on the phone)
+Status: done · Starting commit: `126b644` · Branch: `main` (not pushed; on the owner's phone since 2026-12-24)
 
 ## Outcome
 The in-progress workout is one full screen the owner can use without scrolling: comparison table on
@@ -191,8 +191,9 @@ Fresh review, reproduced on the emulator before fixing (red flows in `a9d0353`):
 ## Verification (lead)
 - `8e8f378`: `scripts/check` and the full e2e suite, 16 of 16.
 - Final Sonnet review: [report and triage](../reviews/push/2026-12-24-8e8f378.md).
-- After its fixes: `scripts/check` again; the suite and a review of the fixes follow (Handoff).
+- After its fixes: `scripts/check`, and on `01ed5b4` the full e2e suite, 16 of 16. A Sonnet review of
+  only the fixes found nothing ([report](../reviews/push/2026-12-24-01ed5b4.md)).
 
 ## Handoff
-Next: full `scripts/e2e` on the final commit, `scripts/change-review 8e8f378`, then ask the owner to push.
-Owner, once phone builds resume: swipe feel, reading it in the gym, chime, weight steps on dumbbells.
+Next: the owner decides on the push. Installed on the phone at the owner's request; not opened or driven there.
+Owner, on the phone: swipe feel, reading it in the gym, chime, weight steps on dumbbells.
