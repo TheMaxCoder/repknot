@@ -2,7 +2,10 @@
 # Run the Maestro end-to-end flows in e2e/ on the synthetic test emulator and record the
 # result per flow, tied to the commit it ran on.
 #
-# Usage: scripts/e2e [--no-install] [e2e/<flow>.yaml ...]   (default: every flow in e2e/)
+# Usage: scripts/e2e [--no-install] e2e/<flow>.yaml ...   the flows you touched, while building
+#        scripts/e2e --final    once per batch, after reviews and fixes, before an install on the owner's
+#                               phone or a push: every flow without a pass on this exact app code.
+#                               About a minute per flow: give it a time limit of 30 minutes or more.
 #        scripts/e2e --failed   rerun only the flows that failed in the latest recorded run
 #
 # Boots/reuses the emulator and installs the current build via scripts/init first.
@@ -23,16 +26,26 @@ fail() { echo "FAILED: $1" >&2; [ -n "${2:-}" ] && echo "  FIX: $2" >&2; exit 1;
 init_args=()
 flows=()
 failed=false
+final=false
 for arg in "$@"; do
   case "$arg" in
     --no-install) init_args+=(--no-install) ;;
     --failed) failed=true ;;
-    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --final) final=true ;;
+    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) fail "unknown option $arg" "see scripts/e2e --help" ;;
     *) [ -f "$root/$arg" ] || fail "no flow file $arg" "pass a path relative to the repo root, like e2e/<flow>.yaml"
        flows+=("$arg") ;;
   esac
 done
+
+if $final; then
+  ! $failed && [ ${#flows[@]} -eq 0 ] && [ ${#init_args[@]} -eq 0 ] || fail "--final takes nothing else" "run scripts/e2e --final"
+  [ -z "$(git -C "$root" status --porcelain -- android e2e)" ] \
+    || fail "android/ or e2e/ has uncommitted changes, so a full run would prove nothing" "commit them first"
+elif ! $failed && [ ${#flows[@]} -eq 0 ]; then
+  fail "name the flows you touched" "scripts/e2e e2e/<flow>.yaml …; the whole suite is scripts/e2e --final, once per batch after reviews and fixes"
+fi
 
 command -v maestro >/dev/null || fail "maestro not installed" "mise use -g maestro@cli-$MAESTRO_VERSION"
 have="$(maestro --version 2>/dev/null | tail -1)"
@@ -49,6 +62,15 @@ if $failed; then
   [ ${#flows[@]} -gt 0 ] || { echo "no failed flows in the latest run"; exit 0; }
   for f in "${flows[@]}"; do [ -f "$root/$f" ] || fail "flow $f no longer exists" "run the flows by name"; done
   echo "rerunning: ${flows[*]}"
+fi
+
+if $final; then
+  missing="$("$root/scripts/features" missing)"
+  [ -n "$missing" ] || exec "$root/scripts/features" suite
+  mapfile -t flows <<<"$missing"
+  # A reminder only: the review tracker can lag, and a gap in it must not stop a test run.
+  if [ -x "$root/scripts/review-due" ]; then (cd "$root" && scripts/review-due) | grep 'no change review has seen' || true; fi
+  echo "final run: ${#flows[@]} flow(s). Reviews triaged, screens looked at, fixes in? A later app change needs this again."
 fi
 
 serial="${REPKNOT_EMULATOR_SERIAL:-}"
@@ -70,7 +92,6 @@ flock -n 9 || { echo "waiting for the emulator: another run is using it"
   flock -w 1800 9 || fail "the emulator stayed busy for 30 minutes" "see who runs scripts/e2e or scripts/witness"; }
 REPKNOT_EMULATOR_HELD=1 "$root/scripts/init" "${init_args[@]}" 9>&-
 
-[ ${#flows[@]} -gt 0 ] || flows=(e2e)
 out="$root/.check-results"
 mkdir -p "$out"
 junit="$out/junit.xml"
@@ -99,5 +120,6 @@ echo
 tail -1 "$out/e2e.jsonl" | jq -r '.flows | to_entries[] | "\(.value | ascii_upcase)  \(.key)"'
 $dirty && echo "note: checkout changed or dirty; this run is not evidence for commit ${commit:0:7}"
 $installed || echo "note: --no-install is diagnostic only, not evidence for a commit"
+! $final || "$root/scripts/features" suite || true
 echo "results: .check-results/e2e.jsonl · stop the emulator when done: scripts/init --stop"
 exit $status

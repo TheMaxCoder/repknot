@@ -34,7 +34,8 @@ Keep it with the lead:
    passes before the change proves nothing about it.
    Text/format functions: cover every input combination or give an explicit catch-all.
    Fill the task's `## Risks` table first ([verification](../harness/verification.md)); the worker runs its
-   step 1-2 checks, named flows and `scripts/witness <task file>`, and does not read screenshots itself.
+   step 1-2 checks, named flows and `scripts/witness <task file>`, and does not read screenshots itself. Never ask it for the full
+   suite: that is the lead's, after the reviews and fixes.
 2. `scripts/delegate docs/tasks/NNN-*.md` (run one task per worktree if parallel).
    Progress streams one line per tool call/message to `.delegate-logs/latest.progress`;
    inside herdr it shows in a "worker" tab automatically, elsewhere run

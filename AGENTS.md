@@ -68,10 +68,9 @@ task file, before checking a UI, data or sync change, and when triaging a review
   emulator yourself only to debug step by step or to judge a new design.
 - A mistake that returns or reaches the owner's phone gets a stronger check and a
   [steering-log](docs/harness/steering-log.md) entry.
-- The full suite must cover the final commit before a batch's change review and before any install on
-  the owner's phone. `scripts/features status` says so on its first line; if not, run `scripts/e2e`, then
-  `scripts/init --stop`. After fixing review findings, [small fixes](docs/harness/verification.md#small-review-fixes)
-  need only the affected flows; anything else needs the full suite again.
+- The full suite runs once per batch, at the end: after the change review, the look at the screens and
+  every fix, before an install on the owner's phone or a push ([order](docs/harness/verification.md#the-full-suite)).
+  `scripts/e2e --final` runs what is missing; then `scripts/init --stop`. Until then, run only the flows you touched.
 
 ## Feature list
 `docs/features.json` says what the app does and whether a reviewer saw it proven
@@ -97,14 +96,14 @@ commit (not push) on `main`.
   deviations from a decision file or the task plan, and guesses about requirements.
 - Record the task's starting commit in its file so the reviewer can diff the range.
   The final report lists commits, verification, open concerns, and the next action.
-- Before asking the owner to push: run `scripts/check` on the final commit and make sure the full
-  e2e suite covers it (above); their results are the feature evidence. Then run
+- Before asking the owner to push: run `scripts/check`, the touched flows and the flow of every feature
+  that should be marked proven; their results are the feature evidence. Then run
   `scripts/change-review` on the unpushed commits; triage every finding (fixed, task, dismissed with reason; plus its `Prevent:` line), run `scripts/features apply <report>`,
   and commit the report with `docs/features.json`
   ([review and evidence decisions](docs/decisions/review-and-evidence.md)).
-- If you fixed findings, rerun `scripts/check`, cover the final commit with the full suite, or
-  the affected flows for small fixes (above), then review only the fixes (`scripts/change-review <reviewed head>`). From that follow-up review, fix in this batch only
-  data loss, a crash, a security problem or a fix that does not work; file the rest as a task.
+- If you fixed findings, rerun `scripts/check` and the affected flows, then review only the fixes
+  (`scripts/change-review <reviewed head>`). From that follow-up review, fix in this batch only
+  data loss, a crash, a security problem or a fix that does not work; file the rest as a task. Then the full suite (above).
 - Reviewers re-run checks rather than trusting reports, and verify claims against the diff.
 - For a reproducible bug fix, write the smallest regression test first. Run it against
   the unfixed code, confirm it fails for the expected reason, and commit the test
@@ -158,14 +157,15 @@ loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
 ## Commands
 - `scripts/check` — feature-list, docs, code-map and UI-storage rules, debug build, Android lint, unit
   tests; result and duration recorded.
-- `scripts/features [status|validate|evidence|apply <report>]` — the feature list and its evidence.
+- `scripts/features [status|suite|missing|validate|evidence|apply <report>]` — the feature list and its evidence.
 - `scripts/init` — boot or reuse the synthetic test emulator, install, launch, confirm alive
   (READY/FAILED with crash log); `--no-install`; `--stop` when checks are done (it burns CPU).
   A forgotten emulator stops itself 30 minutes after the last `scripts/init`.
-- `scripts/e2e [e2e/<flow>.yaml …]` — run the Maestro flows on the emulator (via `scripts/init`);
-  results per flow and commit; `--failed` reruns the latest failures.
+- `scripts/e2e e2e/<flow>.yaml …` — run those Maestro flows on the emulator (via `scripts/init`);
+  results per flow and commit; `--failed` reruns the latest failures; `--final` completes the full suite.
 - `scripts/witness <task file | "check" …>` — a cheap model checks screens on the emulator.
-- `cd android && ./gradlew :app:installDebug` — install on a connected device.
+- `scripts/install-phone` — install on the owner's phone; refuses code the full suite has not passed.
+  Never install there with Gradle directly.
 - Database, CLI, data import and export, delegation, privacy and push gates, reviews:
   `docs/commands.md`.
 

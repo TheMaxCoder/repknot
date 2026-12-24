@@ -30,16 +30,35 @@ expect() {
     actual=$(scripts/features status | awk '$1 == "F001" { print $4 }')
     [ "$actual" = "$1" ] || { echo "$2: expected $1, got $actual" >&2; exit 1; }
 }
-scripts/e2e --no-install >/dev/null
+flow=e2e/start-and-discard-workout.yaml
+refuses() { ! "$@" >/dev/null 2>&1 || { echo "should refuse: $*" >&2; exit 1; }; }
+refuses scripts/e2e
+refuses scripts/e2e --no-install
+refuses scripts/e2e --final --no-install
+refuses scripts/e2e --final $flow
+refuses scripts/features suite
+scripts/e2e --no-install $flow >/dev/null
 expect none 'unknown installed build'
 jq 'del(.installed)' .check-results/e2e.jsonl -c > legacy
 mv legacy .check-results/e2e.jsonl
 expect none 'older record without install information'
-scripts/e2e >/dev/null
+touch android-change; mkdir android; mv android-change android/
+refuses scripts/e2e --final
+rm -r android
+scripts/e2e --final >/dev/null
 expect pass 'fresh install'
-STUB_FAIL=1 scripts/e2e >/dev/null
+scripts/features suite >/dev/null || { echo 'a final run should cover the suite' >&2; exit 1; }
+rm bin/flows-run
+scripts/e2e --final | grep -q 'covered at HEAD' || { echo '--final on tested code should say it is covered' >&2; exit 1; }
+[ ! -e bin/flows-run ] || { echo '--final repeated flows that already pass' >&2; exit 1; }
+STUB_FAIL=1 scripts/e2e $flow >/dev/null
 expect fail 'failed flow'
 scripts/e2e --failed >/dev/null
-[ "$(cat bin/flows-run)" = e2e/start-and-discard-workout.yaml ] || { echo "--failed ran: $(cat bin/flows-run)" >&2; exit 1; }
+[ "$(cat bin/flows-run)" = $flow ] || { echo "--failed ran: $(cat bin/flows-run)" >&2; exit 1; }
 expect pass 'rerun of only the failed flow'
 scripts/e2e --failed | grep -q 'no failed flows' || { echo '--failed after a clean run should do nothing' >&2; exit 1; }
+# Another flow without a pass: --final runs that one only.
+touch e2e/second.yaml
+git add e2e && git -c user.name=Fixture -c user.email=fixture@example.com commit -qm second
+refuses scripts/features suite
+[ "$(scripts/features missing | wc -l)" = 2 ] || { echo 'an e2e/ change must make every pass stale' >&2; exit 1; }

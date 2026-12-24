@@ -109,7 +109,7 @@ to apply the migrations, then add exercises and a program with `scripts/repknot`
 (`seed-exercises`, `publish-program`). Device tests need a connected phone or emulator:
 `cd android && ./gradlew :data:connectedDebugAndroidTest`. `scripts/init` boots a local
 emulator (configured in `.env`, see `.env.example`), installs the debug build and confirms
-the app starts; `scripts/e2e` then runs the Maestro flows (needs the
+the app starts; `scripts/e2e --final` then runs the Maestro flows (needs the
 [Maestro CLI](https://maestro.mobile.dev) 2.13.0).
 
 Some vendor Android builds block a fresh install's network access. If sign-in fails with

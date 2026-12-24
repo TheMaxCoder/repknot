@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# scripts/install-phone must refuse untested code. Stubs adb, Gradle and the suite's answer: no device.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp"/{scripts,bin,android,e2e}
+cp scripts/install-phone "$tmp/scripts/"
+cd "$tmp"
+printf '#!/bin/sh\nexit "$(cat "%s/suite")"\n' "$tmp" > scripts/features
+printf '#!/bin/sh\necho "List of devices attached"; cat "%s/devices"\n' "$tmp" > bin/adb
+printf '#!/bin/sh\necho "$ANDROID_SERIAL $*" >> "%s/installs"\n[ ! -e "%s/edit" ] || touch late.kt\n' "$tmp" "$tmp" > android/gradlew
+chmod +x scripts/features bin/adb android/gradlew
+git init -q; git add android scripts
+git -c user.name=Fixture -c user.email=fixture@example.com commit -qm fixture
+export PATH="$tmp/bin:$PATH"
+fail() { echo "test-install-phone: $1" >&2; exit 1; }
+refuses() { if scripts/install-phone >out 2>&1; then fail "installed: $1"; fi; [ ! -e installs ] || fail "Gradle ran: $1"; }
+
+printf 'emulator-5554\tdevice\nPHONE1\tdevice\n' > devices
+echo 1 > suite; refuses "without a full pass"
+echo 0 > suite
+touch android/new.kt; refuses "with uncommitted app code"; rm android/new.kt
+printf 'emulator-5554\tdevice\n' > devices; refuses "with only an emulator"
+printf 'PHONE1\tdevice\nPHONE2\tdevice\n' > devices; refuses "with two phones"
+printf 'PHONE1\tunauthorized\n' > devices; refuses "on an unauthorized phone"
+
+printf 'emulator-5554\tdevice\nPHONE1\tdevice\n' > devices
+scripts/install-phone >out 2>&1 || fail "refused tested code: $(cat out)"
+[ "$(cat installs)" = "PHONE1 --quiet :app:installDebug" ] || fail "ran: $(cat installs)"
+if grep -q PHONE1 out; then fail "printed the phone's serial"; fi
+touch edit
+if scripts/install-phone >out 2>&1; then fail "said installed although the code changed meanwhile"; fi

@@ -7,6 +7,19 @@ add one and which fix to prefer. `Gap:`, `Added:` and `Fires:` are required; wri
 the check has been seen failing. A returning mistake names the old entry ("again: 2026-12-23").
 Worker-specific misses stay in `docs/delegation/README.md` (miss log).
 
+- 2026-12-24 · full suite · Gap: one batch ran the full suite three times (49 of 135 minutes); two runs were on
+  code that later fixes changed, one was started twice after a 10-minute limit killed it, and the written
+  order (suite, then review) had been skipped once without anything noticing.
+  Added: `scripts/e2e` refuses a run without flow names, `--final` runs only what lacks a pass, and
+  `scripts/install-phone` refuses untested code (sensors); the order in [verification](verification.md#the-full-suite) (guide).
+  Fires: `scripts/test-e2e-evidence` and `scripts/test-install-phone` fail when either refusal is removed.
+  Not yet seen: a whole batch with one full run.
+
+- 2026-12-24 · emulator (again: 2026-12-24) · Gap: `scripts/init` run alone only tested the lock, so its build
+  could still land in the middle of another session's flows (found by a change review).
+  Added: it holds the lock until READY (sensor).
+  Fires: `scripts/test-init-lock` failed on the old script.
+
 - 2026-12-24 · screens · Gap: leads and workers drove the emulator and read screenshots themselves, about
   a quarter of a session's cost, and this log was named in no instruction, so few sessions knew it.
   Added: `scripts/witness` (sensor: a cheap model, pass/fail/unsure with a screenshot), risk tables and

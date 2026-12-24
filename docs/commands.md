@@ -1,7 +1,7 @@
 # Commands
 
 The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scripts/e2e`,
-`installDebug`) are in `AGENTS.md`. The rest:
+`scripts/install-phone`) are in `AGENTS.md`. The rest:
 
 - `scripts/db push` / `scripts/db test` — apply migrations / run pgTAP tests on the linked
   dev project (refuses any other project). Tests must roll back; see existing test layout.
@@ -13,6 +13,8 @@ The everyday commands (`scripts/check`, `scripts/features`, `scripts/init`, `scr
   review triage, orphans); part of `scripts/check`, tested by `scripts/test-check-docs`.
 - `scripts/witness` — see `--help`; `WITNESS_MODEL` picks another model, `scripts/test-witness` tests its
   rules without a device (part of `scripts/check`).
+- `scripts/test-init-lock`, `scripts/test-install-phone` — the emulator stays held during an install; the phone
+  install refuses untested code. Stubbed, no device; part of `scripts/check`.
 - `scripts/test-e2e-evidence` — the evidence writer and reader with a stub Maestro; part of `scripts/check`.
 - `scripts/check-ui-storage` — screen files (`app/ui/`) name no DAO, database or Room type; part of
   `scripts/check`, tested by `scripts/test-ui-storage`.

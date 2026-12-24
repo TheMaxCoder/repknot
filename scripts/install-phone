@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Install the current app on the owner's phone, only when the full e2e suite passed on this exact
+# app code. The phone holds real workouts, so there is no way to skip the test run.
+#
+# Usage: scripts/install-phone
+#
+# Never touches an emulator, never uninstalls and never opens the app or reads its data.
+set -euo pipefail
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+fail() { echo "FAILED: $1" >&2; [ -n "${2:-}" ] && echo "  FIX: $2" >&2; exit 1; }
+[ $# -eq 0 ] || { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; [ "$1" = --help ] || [ "$1" = -h ]; exit; }
+cd "$root"
+
+clean() { [ -z "$(git status --porcelain -- android e2e)" ]; }
+clean || fail "android/ or e2e/ has uncommitted changes" "commit them, then run scripts/e2e --final"
+commit="$(git rev-parse HEAD)"
+scripts/features suite || fail "this app code has no full e2e pass" "scripts/e2e --final"
+
+command -v adb >/dev/null || fail "adb not found" "install SDK platform-tools"
+mapfile -t phones < <(adb devices | awk 'NR > 1 && $2 == "device" && $1 !~ /^emulator-/ { print $1 }')
+[ ${#phones[@]} -eq 1 ] || fail "${#phones[@]} phones connected, need exactly one" "connect the phone with USB debugging allowed"
+
+# The serial identifies the owner's phone, so it stays out of the output.
+out="$(cd android && ANDROID_SERIAL="${phones[0]}" ./gradlew --quiet :app:installDebug 2>&1)" \
+  || fail "installDebug failed: $(tail -15 <<<"${out//${phones[0]}/phone}")" \
+    "read the error; never uninstall the app, that deletes the workouts on the phone"
+clean && [ "$(git rev-parse HEAD)" = "$commit" ] \
+  || fail "the code changed while it was being installed" "commit, run scripts/e2e --final and install again"
+echo "Installed ${commit:0:7} on the phone"

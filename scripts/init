@@ -12,8 +12,8 @@
 # stopped rather than left unwatched. `systemctl --user list-timers repknot-emulator-idle`
 # shows when. REPKNOT_EMULATOR_IDLE_MIN overrides the 30 minutes, for testing.
 # Only ever talks to the emulator serial, never to a phone that may also be attached.
-# While scripts/e2e or scripts/witness holds the emulator, this waits instead of replacing the app
-# under them, and --stop refuses (they set REPKNOT_EMULATOR_HELD for their own call).
+# One run at a time: this waits while scripts/e2e, scripts/witness or another scripts/init holds the
+# emulator, holds it until READY, and --stop refuses (callers set REPKNOT_EMULATOR_HELD for their own call).
 # Local config (paths stay out of this public repo), from the environment, the checkout's .env,
 # then the machine file ~/.config/repknot/local.env (so a clone or worktree finds the same emulator):
 #   REPKNOT_AVD               AVD name (default Repknot_API36)
@@ -90,10 +90,14 @@ case "${1:-}" in
   *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
 
-# Another run is using the emulator: wait for it. The lock is only tested here, not kept.
-if [ -z "${REPKNOT_EMULATOR_HELD:-}" ] && ! flock -n "$lock" true; then
-  echo "Waiting for the emulator: scripts/e2e or scripts/witness is using it"
-  flock -w 1800 "$lock" true || fail "the emulator stayed busy for 30 minutes" "see who runs scripts/e2e or scripts/witness"
+# Hold the emulator until this script is done, or another run could start before our build lands under
+# it. flock keeps the lock itself (-o), so no Gradle or adb daemon started below can hold on to it.
+if [ -z "${REPKNOT_EMULATOR_HELD:-}" ]; then
+  flock -n "$lock" true || echo "Waiting for the emulator: another run is using it"
+  status=0
+  REPKNOT_EMULATOR_HELD=1 flock -o -w 1800 -E 75 "$lock" "$root/scripts/init" "$@" || status=$?
+  [ $status -ne 75 ] || fail "the emulator stayed busy for 30 minutes" "see who runs scripts/e2e, scripts/witness or scripts/init"
+  exit $status
 fi
 
 # 1. Emulator: reuse it if running, otherwise cold boot (~30 s; state persists between boots

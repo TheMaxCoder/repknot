@@ -36,8 +36,7 @@ Expires: 2027-01-31.
 
 ## Release and phone
 Phone builds and live rollout are on hold until the owner approves; they approved the 105–107 builds (2026-12-24). The test emulator is
-signed in as test2 again (2026-12-20). Before asking to push: `scripts/check`, the full `scripts/e2e` unless
-`scripts/features status` says it still covers HEAD, then `scripts/change-review` on the unpushed commits ([review decisions](decisions/review-and-evidence.md) 1).
+signed in as test2 again (2026-12-20). Order before a push or an install: [the full suite](harness/verification.md#the-full-suite) comes last ([review decisions](decisions/review-and-evidence.md) 1).
 
 ## Reviews
 Weekly fresh-eyes review ([review decisions](decisions/review-and-evidence.md)): `scripts/weekly-review`;

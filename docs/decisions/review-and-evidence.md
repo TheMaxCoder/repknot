@@ -22,9 +22,10 @@ the remote tip; it never blocks. Fixes for a report get one follow-up review of 
 only (`scripts/change-review <reviewed head>`); its findings are fixed in the batch only for data
 loss, a crash, a security problem or a fix that does not work, and otherwise become a task.
 
-Before the push, small fixes need only the affected flows; other fixes need the full device suite again
-([what counts as small](../harness/verification.md#small-review-fixes)). An install on the owner's phone
-always needs the full suite.
+The full device suite comes after the review and its fixes, once per batch, before the push or an install
+([order](../harness/verification.md#the-full-suite)). A push may skip it only for
+[small fixes](../harness/verification.md#small-review-fixes) made after it passed; an install on the owner's phone
+never does, and `scripts/install-phone` enforces that.
 
 **Why.** An owner-run review once found three regressions that the author, the lead's diff
 review (which compares code with the lead's own spec), the privacy gate and the weekly review
@@ -33,7 +34,11 @@ all missed; reading the code with "what did the user have before?" in mind catch
 The cap (2026-12-20): one batch on that day took three review rounds, each forcing a full
 check and device-suite rerun of about ten minutes, and the third round found nothing.
 
-**Rejected.** Reviewing every commit or task (more runs, more noise; pushes already batch
+The suite moved behind the review (2026-12-24): one batch ran it three times in 49 minutes, two of them on
+code that review fixes then changed, and no run found a bug.
+
+**Rejected.** Refusing the full suite until a review covers the code (`scripts/review-due` can report a gap
+that is only docs, and bookkeeping must not stop a test run; it prints a note). Reviewing every commit or task (more runs, more noise; pushes already batch
 work); a blocking pre-push hook (the privacy gate is the only blocking guard); widening the
 weekly review (runs after the push and dilutes both); fixing every follow-up finding before the
 push (rounds without end, each with a full device run).
@@ -85,8 +90,9 @@ work. Models rewrite JSON less freely than Markdown.
 automatically on a pass (a script cannot tell a check that proves nothing); Maestro-only checks
 (rules are better proven by unit tests); a Markdown checklist (easy to rewrite silently).
 
-**Consequences.** Flags lag the code by one push. `scripts/check` must run on a batch's final
-commit before each change review (small fixes after it: see 1), and a clean full `scripts/e2e` pass must cover it: one on an
+**Consequences.** Flags lag the code by one push. `scripts/check` must run on the
+commit under review, and so must the flow of every feature that should be marked proven: the reviewer cannot approve
+one without evidence, and a later full run does not change a verdict. A pass on an
 earlier commit counts while `android/` and `e2e/` are unchanged since (`scripts/features status`
 says so), so a docs- or scripts-only commit does not force a rerun; while building, only the
 touched journeys' flows run. Evidence is per flow, so after a failure `scripts/e2e --failed`

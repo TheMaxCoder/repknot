@@ -48,8 +48,19 @@ Boot the emulator only when a change can break something on a device; say which 
   the touched screens. Add or fix a flow when a journey changes.
 - After a failed run, `scripts/e2e --failed` reruns only the failures; evidence counts per flow,
   so never repeat the passes.
-- When the full suite must run: `AGENTS.md`, "Checks". A clean full pass counts until a later commit
-  changes `android/` or `e2e/`.
+
+### The full suite
+About 13 minutes on the one emulator, so it runs once per batch, last (owner decision, 2026-12-24):
+1. Build; run the touched flows, and the flow of every feature the reviewer should mark as proven.
+2. `scripts/change-review`, a look at the changed screens, all fixes, the review of the fixes.
+3. `scripts/e2e --final`, with a time limit of at least 30 minutes: a killed run records nothing.
+4. `scripts/install-phone`, or ask the owner to push. The same run covers both.
+
+- `--final` runs every flow without a clean pass on this exact app code, so a repeat on tested code
+  does nothing. A pass counts until a later commit changes `android/` or `e2e/`; docs and scripts do not.
+- A flow fails by chance: `--final` again reruns only that one. It fails for a real bug: fix it, review the
+  fix, then `--final` runs everything again.
+- Workers never run it: the lead still has fixes to make after them.
 
 ### Looking at screens: `scripts/witness`
 A cheap model taps through the app and reports pass, fail or unsure per check, with a screenshot.
@@ -66,7 +77,7 @@ decision, 2026-12-24) when every fix:
 - changes how one screen looks or behaves, in that screen's own files, and
 - touches no saving, sync, database, navigation, theme, timer or other code that another screen uses.
 
-If in doubt, it is not small: run the full suite. List the flows you ran under `Verified:` and the skipped
+If in doubt, it is not small: run the full suite before the push. List the flows you ran under `Verified:` and the skipped
 suite under `Not verified:`. The full suite still runs before any install on the owner's phone.
 
 ## After a review: learn from each finding
