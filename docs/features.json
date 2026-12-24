@@ -342,10 +342,10 @@
       "Add 30 seconds and check the rest target, then undo",
       "Extend again and log another set to check the usual target returns"
     ],
-    "check": "e2e/current-rest.yaml",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
     "owner_check": "pending"
   },
   {
@@ -759,11 +759,11 @@
   {
     "id": "F052",
     "area": "workout",
-    "description": "While a workout is in progress, one screen shows Plan, Last and Today set by set above the rest clock, with better or worse sets marked by colour and arrow, and never lists a prefilled value as done",
+    "description": "The logger shows each set as a row with last time beside today, marks today's reps better or below, and shows a set's load when it differs from the plan",
     "steps": [
-      "Start a workout with earlier sessions: Today shows only dashes while the controls are prefilled",
-      "Log a set with more reps than last time at the same weight and RIR: it appears under Today, coloured with an up arrow",
-      "Log one with fewer reps: it is marked with a down arrow"
+      "Start a workout with earlier sessions: each set shows last time's reps and RIR",
+      "Log a set: it appears in today's column with an arrow when it differs from last time",
+      "Log a set at another load: the load shows beside it"
     ],
     "check": "test:app:com.repknot.app.LoggerTableTest",
     "passes": false,
@@ -774,11 +774,12 @@
   {
     "id": "F053",
     "area": "workout",
-    "description": "Logging the last planned set opens the next unfinished exercise, a double tap logs one set, and Undo removes that set and brings back its exercise and values",
+    "description": "A finished exercise stays on screen with what comes next until its rest target or a tap, a double tap logs one set, and Undo restores the set's values",
     "steps": [
       "Log every planned set of an exercise, double-tapping Log on the last one",
-      "The next exercise opens with nothing logged",
-      "Tap Undo within a few seconds: the first exercise is back with the same reps, weight and RIR to log"
+      "The exercise stays with every set shown, and Up next names the next one",
+      "Tap Undo: the same reps, weight and RIR are ready to log",
+      "Log it again and tap Go to: the next exercise opens with nothing logged"
     ],
     "check": "e2e/logger-advance-undo.yaml",
     "passes": false,
@@ -804,11 +805,12 @@
   {
     "id": "F055",
     "area": "workout",
-    "description": "Tapping the logger's bottom line lists every exercise with its set progress; swiping the line changes exercise",
+    "description": "Tapping the logger's top line or pulling down on the table lists every exercise in workout order, with finished ones checked and the rest showing what is left",
     "steps": [
-      "Tap the line at the bottom of the logger: every exercise shows with its logged and planned sets, finished ones too",
-      "Tap one: it opens",
-      "Swipe the line left and right: the next and previous exercise open"
+      "Tap the line at the top of the logger: every exercise shows in order",
+      "Close it, pull down on the table: the same list opens",
+      "Finish an exercise and open the list: it is checked and still in place",
+      "Tap one: it opens"
     ],
     "check": "e2e/remaining-exercises.yaml",
     "passes": false,
@@ -819,10 +821,10 @@
   {
     "id": "F056",
     "area": "workout",
-    "description": "During rest a wave fills the logger toward the target while Log stays available, and past the target the clock keeps counting and shows how far over it is",
+    "description": "The Log button shows the running rest and fills toward the target while Log stays available, then turns warm and keeps counting",
     "steps": [
-      "Log a set: the clock counts up and the wave rises behind the controls",
-      "Wait past the target: the clock turns warm and shows the time over",
+      "Log a set: the button counts up and fills from the left",
+      "Wait past the target: the whole button is warm and still counts",
       "Log the next set without any other tap"
     ],
     "check": null,
@@ -857,6 +859,50 @@
     "passes": true,
     "verified_at": "8e8f3788e4792ffcab585b91e80bd7d392412b15",
     "verified_by": "docs/reviews/push/2026-12-24-8e8f378.md",
+    "owner_check": "pending"
+  },
+  {
+    "id": "F059",
+    "area": "workout",
+    "description": "Swiping sideways on the logger's title or table opens the next or previous exercise and keeps values that were not logged",
+    "steps": [
+      "Change the reps without logging and swipe left: the next exercise opens",
+      "Swipe right: the first one is back with the changed reps"
+    ],
+    "check": "e2e/logger-swipe-exercise.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F060",
+    "area": "workout",
+    "description": "The exercise's sheet can extend just the current rest once and undo it, and holds the rest target, both kinds of notes and optional dictation",
+    "steps": [
+      "Log a set and tap the exercise name",
+      "Add 30 seconds, check the target it leads to, then undo it",
+      "Extend again and log another set: the usual target returns",
+      "Tap the rest target: it changes for this exercise"
+    ],
+    "check": "e2e/current-rest.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F061",
+    "area": "workout",
+    "description": "A held exercise hands over to the next one by itself when the rest reaches its target, never while something is open over it, and a tap at that moment logs nothing",
+    "steps": [
+      "Log an exercise's last planned set and wait for the rest target: the next exercise opens",
+      "Do it again with the exercise's sheet open: it switches only after the sheet closes"
+    ],
+    "check": "test:app:com.repknot.app.ExerciseSelectionTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
     "owner_check": "pending"
   }
 ]
