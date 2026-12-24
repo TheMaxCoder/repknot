@@ -23,5 +23,5 @@ private val RepknotColors = darkColorScheme(
 @Composable
 fun RepknotTheme(content: @Composable () -> Unit) {
     val colors = if (Build.VERSION.SDK_INT >= 31) dynamicDarkColorScheme(LocalContext.current) else RepknotColors
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors, typography = RepknotTypography, content = content)
 }

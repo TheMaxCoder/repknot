@@ -125,4 +125,5 @@ Some vendor Android builds block a fresh install's network access. If sign-in fa
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled Google Sans Flex font (weight axis 300–700, Latin subset, made with
+fontTools) is under the [SIL Open Font License](docs/licenses/google-sans-flex-OFL.txt).
