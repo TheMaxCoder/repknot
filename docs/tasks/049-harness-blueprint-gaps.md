@@ -97,3 +97,7 @@ open task (the step-3 finding); that needs judgment, not a rule.
 Step 5 done 2026-12-23 (`scripts/check-ui-storage`).
 Next action: rest of step 6 (shorter AGENTS.md); try a device-free screen test on the logger after task 107. Confirm step 1's steering entry fires: a fresh session uses
 `scripts/init` unprompted for a UI check.
+Open from the change review of 107 (`docs/reviews/push/2026-12-24-cf02864.md`, finding 2): `scripts/init` run alone
+tests the emulator lock and lets it go before it installs, so its build can land in the middle of another
+session's `scripts/e2e`, which then credits the wrong commit. Hold the lock until init exits, with a stub test in the
+style of `scripts/test-witness`.

@@ -68,5 +68,6 @@ Out (do not modify): behaviour, text, layout and spacing; data and domain; `docs
   green, orange and violet system colours as well as the default.
 
 ## Handoff
+- Change reviews: `docs/reviews/push/2026-12-24-470832e.md` and `2026-12-24-cf02864.md`; findings triaged there.
 - Not verified: the full e2e suite, Android below 14, a physical display (banding, strength), the
   snackbar, and the launch frame by eye.

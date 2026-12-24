@@ -173,6 +173,7 @@ automatic switch in the background, features.json, change review.
   (JVM tests only), the phone itself.
 
 ## Handoff
+- Change reviews: `docs/reviews/push/2026-12-24-470832e.md` and `2026-12-24-cf02864.md`; findings triaged there.
 - Lead: update the `docs/features.json` checks and entries for Quick input, then rerun
   `scripts/check`.
 - Lead: add `e2e/logger-swipe-exercise.yaml` and the new behaviour to `docs/features.json`,

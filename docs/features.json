@@ -870,9 +870,9 @@
       "Swipe right: the first one is back with the changed reps"
     ],
     "check": "e2e/logger-swipe-exercise.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "cf02864f9725bfd6b8b83bdb065892c1b0d27bad",
+    "verified_by": "docs/reviews/push/2026-12-24-cf02864.md",
     "owner_check": "pending"
   },
   {
