@@ -43,7 +43,7 @@ data class ExerciseUi(val row: SessionExerciseRow, val sets: List<SetRow>, val p
 data class LoggedSet(val setId: String, val sessionExerciseId: String, val setsBefore: Int, val unit: LoadUnit,
     val values: LoggerValues)
 /** Log taps are ignored this long after a set appears, so a double tap cannot log into the next exercise. */
-private const val LOG_SETTLE_MS = 400L
+internal const val LOG_SETTLE_MS = 400L
 private const val UNDO_MS = 7_000L
 data class SetSuggestion(val load: Double?, val unit: LoadUnit, val reps: Double?)
 data class PreviewExerciseUi(val prescription: Prescription, val previous: Prefill, val previousOn: LocalDate?, val target: TodayTarget?)

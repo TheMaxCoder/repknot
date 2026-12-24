@@ -1,5 +1,6 @@
 package com.repknot.app
 
+import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -135,7 +136,10 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
     }
 
     fun open(id: String) { selected = id; sheet = null }
-    fun startEdit(set: SetRow) { edit = SetEdit(set.id, origin(set), setValues(set)); sheet = null }
+    fun startEdit(set: SetRow) {
+        edit = SetEdit(set.id, origin(set), setValues(set))
+        open(set.sessionExerciseId)  // the all-done screen has no exercise open
+    }
     fun restore(target: ExerciseUi, sets: Int, setUnit: LoadUnit, old: LoggerValues) {
         drafts = drafts + (draftKey(target) to Draft(sets, setUnit, old))
     }
@@ -150,7 +154,7 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
         val set = target.sets.lastOrNull() ?: return
         restore(target, target.sets.size - 1, unitOf(set.unit) ?: target.suggestion.unit, setValues(set))
         vm.deleteSet(set.id)
-        sheet = null
+        open(target.row.id)
     }
     fun log() {
         val target = exercise ?: return
@@ -158,6 +162,16 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
         // Nothing to write; a save that changes nothing would never end the edit.
         if (set != null && set.rir != null && values == setValues(set)) { edit = null; return }
         vm.logSet(target.row.id, set?.id, values.load, unit, values.reps, values.rir.toString())
+    }
+
+    // The button changes meaning in place (Update set, Log set, Finish workout), so the second half
+    // of a double tap must not reach the next one.
+    var lastTap by remember { mutableLongStateOf(0L) }
+    fun primary() {
+        val at = SystemClock.uptimeMillis()
+        if (at - lastTap < LOG_SETTLE_MS) return
+        lastTap = at
+        if (allDone) confirmFinish = true else log()
     }
 
     val error by vm.error.collectAsState()
@@ -184,7 +198,7 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
                         change = ::change) { typing = it }
                 }
             }
-            Button(onClick = { if (allDone) confirmFinish = true else log() },
+            Button(onClick = ::primary,
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 60.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     contentColor = MaterialTheme.colorScheme.primaryContainer)) {

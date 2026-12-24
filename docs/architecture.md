@@ -28,9 +28,10 @@ Light day, Discard and Finish.
 After the last planned set the logger opens the next unfinished exercise, wrapping round; when
 none is left it shows all done with Finish (`ExerciseSelection.kt`; a recreated screen applies the
 same rule to the newest logged set). Undo is offered for 7 s and deletes that set and restores the
-values. Log ignores taps until the set is on screen and for 400 ms more. Unlogged values are kept
-per exercise across switching, the editor, rotation and Home, do not follow a replacement, and are
-lost on process death.
+values. The bottom button ignores a second tap for 400 ms, and Log until the set is on screen, because the
+button changes meaning in place. Unlogged values and unsaved exercise notes are kept per exercise
+across switching, the editor, rotation and Home; values do not follow a replacement. A force stop
+or removal from recents loses them.
 
 The full-list editor moves, inserts, replaces and removes rows immediately; unlogged removals offer
 undo, and logged removals need confirmation. Moves retain row identity and associated sets. Timer

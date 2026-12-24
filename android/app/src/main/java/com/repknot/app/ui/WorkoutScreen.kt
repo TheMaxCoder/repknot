@@ -294,7 +294,7 @@ private fun RestStrip(session: WorkoutUiState.Session, vm: WorkoutViewModel, now
     val rest = restState(now(), session.row.status, session.exercises.flatMap { it.sets })
     if (rest != null && session.exercises.any { it.row.id == rest.sessionExerciseId }) {
         Surface(Modifier.imePadding(), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+            Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp)) {
                 RestLine(session, vm, now, overrides)
             }
         }

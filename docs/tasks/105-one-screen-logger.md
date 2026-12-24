@@ -165,6 +165,17 @@ Steps 1–5 are built. Choices made for gaps the task left open:
 - A saved rest target on the emulator changes the time-budget estimate, so `time-budget.yaml`
   fails if one is left set (seen once after manual testing; cleared, then passed).
 
+Fresh review, reproduced on the emulator before fixing (red flows in `a9d0353`):
+- Edit from the all-done screen did nothing and surfaced later → it opens the set's exercise
+  (`e2e/edit-from-all-done.yaml`). Undo last set in the sheet does the same.
+- A double tap on Update set with unchanged values logged a set → the bottom button ignores a second
+  tap for 400 ms, whatever it currently does (`e2e/update-set-once.yaml`).
+- An unsaved exercise note was lost with its sheet → kept (`e2e/exercise-note-draft.yaml`).
+- The editor's rest strip lay under the system navigation bar → inset. No flow can see this; compared
+  by screenshot before and after, with gesture and 3-button navigation.
+- Kept as is: an imported set with added bodyweight cannot be corrected or re-logged (same as before);
+  the back-gesture exclusion may not cover the very top of the reps control (Android allows 200 dp).
+
 ## Verification run (worker)
 - `scripts/check`: BUILD SUCCESSFUL (new JVM tests: LoadStep, LoggerTable, LoggerDraft, afterLog
   and recreate rule, comparison of an unlogged set).

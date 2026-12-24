@@ -42,8 +42,11 @@ fun LoggerSheets(
     var quickOpen by remember(context) { mutableStateOf(false) }
     var captured by remember(context) { mutableStateOf<CurrentRestKey?>(null) }
 
+    // Typed but unsaved exercise notes, by exercise row; kept here because closing the sheet drops its state.
+    var noteDrafts by rememberSaveable { mutableStateOf(emptyMap<String, String>()) }
+
     if (sheet == LoggerSheet.EXERCISE && exercise != null) ExerciseSheet(session, exercise, vm, notes, close,
-        editSet, undoLastSet, swap = { close(); swap = exercise.row.id },
+        editSet, undoLastSet, noteDrafts[exercise.row.id], { noteDrafts = noteDrafts + (exercise.row.id to it) }, swap = { close(); swap = exercise.row.id },
         quickInput = { close(); captured = vm.currentRest.value.key; quickOpen = true })
     if (sheet == LoggerSheet.WORKOUT) WorkoutSheet(session, selectedId, vm, now, close, open,
         editWorkout = { close(); editWorkout() }, sessionNotes = { close(); notesOpen = true },
@@ -81,7 +84,7 @@ private fun lastSetText(set: PastSet): String =
 @Composable
 private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi, vm: WorkoutViewModel, notes: CoachNotesUiState,
                           close: () -> Unit, editSet: (SetRow) -> Unit, undoLastSet: (ExerciseUi) -> Unit,
-                          swap: () -> Unit, quickInput: () -> Unit) = LoggerBottomSheet(close) {
+                          noteDraft: String?, draftNote: (String) -> Unit, swap: () -> Unit, quickInput: () -> Unit) = LoggerBottomSheet(close) {
     val row = exercise.row
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val last = (exercise.previous as? Prefill.Previous)?.sets.orEmpty()
@@ -138,11 +141,11 @@ private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi,
     HorizontalDivider(Side.padding(vertical = 8.dp))
     if (exercise.sets.isNotEmpty()) MenuItem(R.drawable.ic_delete, stringResource(R.string.undo_last_set), { undoLastSet(exercise) })
     else MenuItem(R.drawable.ic_swap, stringResource(R.string.swap_exercise), swap)
-    var note by rememberSaveable(row.id) { mutableStateOf(row.notes.orEmpty()) }
-    var noteOpen by rememberSaveable(row.id) { mutableStateOf(false) }
+    val note = noteDraft ?: row.notes.orEmpty()
+    var noteOpen by rememberSaveable(row.id) { mutableStateOf(note != row.notes.orEmpty()) }
     MenuItem(R.drawable.ic_notes, notesLabel(row.notes), { noteOpen = !noteOpen })
     if (noteOpen) Column(Side, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(note, { note = it }, label = { Text(stringResource(R.string.exercise_notes)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(note, draftNote, label = { Text(stringResource(R.string.exercise_notes)) }, modifier = Modifier.fillMaxWidth())
         OutlinedButton(onClick = { vm.saveExerciseNotes(row.id, note) }) { Text(stringResource(R.string.save_notes)) }
     }
     MenuItem(R.drawable.ic_notes, stringResource(R.string.quick_input), quickInput)
