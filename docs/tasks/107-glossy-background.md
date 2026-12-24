@@ -41,9 +41,32 @@ Out (do not modify): behaviour, text, layout and spacing; data and domain; `docs
 | The look is cheap, or unreadable in bright light | the task fails its purpose | 6 | Owner, on the phone in the gym |
 
 ## Progress
+- Built and checked on the emulator (commit "Put every screen on one glowing dark background").
+  Next: the lead runs the full e2e suite on the final commit and the change review.
 
 ## Decisions and discoveries
+- Glow strengths are 42% (top) and 38% (bottom), lower than the sample's 62% and 52%: the scheme's
+  containers are lighter than the sample's colours. The corners measure close to the sample.
+- Base is `surfaceContainerLowest`; solid surfaces are the scheme's surface containers with 20% primary
+  container, set once in the theme so sheets, menus and dialogs need no call-site change.
+- The coach brief card is glass like the sample's, not a solid `primaryContainer` card; its title is in
+  `primary`. Coach-note kind colours and the dip alert's error colour are unchanged.
+- The finish bar and the editor's rest strip are clear with a hairline: they end above the system bar
+  inset, where a tint stopped short of the screen's edge. The navigation and preview bars are tinted.
+- Editor rows are clear at rest and solid only while dragged or swiped; the red swipe backdrop is
+  composed only mid-swipe.
+- Tabs and back have no animation, so no screen shows through another; a recording confirmed it.
+- Launch colour: system surface on Android 14+, a near-black close to it on 12 and 13, the fixed base below.
+- Text on the status colours (overtime, error container) is as before.
 
 ## Verification
+- `scripts/check`: passed, including `GlassContrastTest` (fixed scheme, brightest corners).
+- `scripts/e2e` with start-and-discard-workout, history-opens-workout, logger-advance-undo: all passed.
+- Emulator, synthetic account: Home, Progress, Body and its dialog, History and a workout, Settings,
+  preview, editor (drag, swipe, rest strip), logger (first set, resting, past target, list, sheet,
+  dialogs), finished workout, coach notes (a synthetic note), font scale 1.3, tab switching, and
+  green, orange and violet system colours as well as the default.
 
 ## Handoff
+- Not verified: the full e2e suite, Android below 14, a physical display (banding, strength), the
+  snackbar, and the launch frame by eye.
