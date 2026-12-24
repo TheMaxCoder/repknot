@@ -327,10 +327,10 @@
       "Save an exercise question and reopen after restarting the app",
       "Switch to App idea, verify separation and delete the saved items"
     ],
-    "check": "e2e/quick-input.yaml",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
     "owner_check": "pending"
   },
   {
@@ -372,7 +372,7 @@
       "Release, edit the transcript and verify that only Save retains the message",
       "Cancel another attempt or deny access and confirm typed input still works"
     ],
-    "check": "e2e/quick-input.yaml",
+    "check": null,
     "passes": false,
     "verified_at": null,
     "verified_by": null,
@@ -416,10 +416,10 @@
       "Log a set and open Quick input",
       "Check that the dialog explains what stays on the device and what uploads with the workout"
     ],
-    "check": "e2e/current-rest.yaml",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
     "owner_check": "pending"
   },
   {
