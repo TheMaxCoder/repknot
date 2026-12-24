@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# scripts/init must hold the emulator until it is done, so its build cannot land in another run
+# (docs/harness/steering-log.md, 2026-12-24 emulator). Stubs the SDK, Gradle and systemd: no device.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'kill "$(cat "$tmp/daemon" 2>/dev/null)" 2>/dev/null || true; rm -rf "$tmp"' EXIT
+mkdir -p "$tmp"/{scripts,bin,android,config,sdk/platform-tools}
+cp scripts/init "$tmp/scripts/"
+cat > "$tmp/sdk/platform-tools/adb" <<'STUB'
+#!/bin/sh
+case "$*" in
+  *get-state*) echo device ;;
+  *sys.boot_completed*) echo 1 ;;
+esac
+STUB
+# Tells whether another run could take the emulator during the install, and leaves a daemon behind
+# as Gradle does.
+cat > "$tmp/android/gradlew" <<'STUB'
+#!/bin/sh
+if flock -n "$XDG_RUNTIME_DIR/repknot-emulator.lock" true; then echo free; else echo held; fi > "$XDG_RUNTIME_DIR/during"
+/usr/bin/env -i /bin/sleep 60 >/dev/null 2>&1 &
+echo $! > "$XDG_RUNTIME_DIR/daemon"
+STUB
+printf '#!/bin/sh\nexit 0\n' | tee "$tmp"/bin/{systemctl,systemd-run,sleep} >/dev/null
+chmod +x "$tmp"/bin/* "$tmp/android/gradlew" "$tmp/sdk/platform-tools/adb"
+export PATH="$tmp/bin:$PATH" XDG_RUNTIME_DIR="$tmp" XDG_CONFIG_HOME="$tmp/config" ANDROID_SDK_ROOT="$tmp/sdk"
+export REPKNOT_EMULATOR_SERIAL=emulator-5554 REPKNOT_AVD_HOME="$tmp"
+lock="$tmp/repknot-emulator.lock"
+fail() { echo "test-init-lock: $1" >&2; exit 1; }
+
+out=$("$tmp/scripts/init") || fail "init failed: $out"
+grep -q READY <<<"$out" || fail "no READY: $out"
+[ "$(cat "$tmp/during")" = held ] || fail "another run could take the emulator while init was installing"
+flock -n "$lock" true || fail "a process init left behind still holds the emulator"
+
+# Called by a run that already holds the emulator, it must not wait for itself.
+exec 9>"$lock"; flock -n 9
+REPKNOT_EMULATOR_HELD=1 timeout 20 "$tmp/scripts/init" 9>&- >/dev/null || fail "init waits for the run that called it"
+if "$tmp/scripts/init" --stop 9>&- >/dev/null 2>&1; then fail "--stop stopped an emulator another run was using"; fi
