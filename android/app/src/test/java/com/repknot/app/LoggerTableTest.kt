@@ -24,55 +24,78 @@ class LoggerTableTest {
         // The prefill is never shown in the table.
         SetSuggestion(99.0, unit, 99.0), null, null, deltas, null))
 
-    @Test fun planRowAndAnEmptyToday() {
+    @Test fun planLineAndAnEmptyToday() {
         val table = table()
-        assertEquals("kg", table.unit)
-        assertEquals("3 × 6–10", table.plan.reps)
-        assertEquals("1–2", table.plan.rir)
-        assertEquals("20", table.plan.load)
-        assertNull(table.last)
-        assertEquals(listOf("–", "–", "–"), table.today.reps.map { it.text })
-        assertEquals(listOf("–"), table.today.loads)
-        assertEquals("Today: nothing logged", table.today.spoken)
+        assertEquals("6–10 reps", table.plan.reps)
+        assertEquals("1–2 RIR", table.plan.rir)
+        assertEquals("20 kg", table.plan.load)
+        assertEquals("Plan: 3 sets, 6–10 reps, RIR 1–2, 20 kg", table.plan.spoken)
+        assertEquals(false, table.hasLast)
+        assertEquals(List(3) { null }, table.rows.map { it.today })
+        assertEquals("Set 1. Today: not logged.", table.rows.first().spoken)
     }
 
-    @Test fun slotsCoverThePlanLastTimeAndToday() {
-        assertEquals(3, table(last = listOf(past())).slots)
-        assertEquals(4, table(last = List(4) { past() }).slots)
-        assertEquals(5, table(sets = List(5) { logged(it) }, last = listOf(past())).slots)
-        assertEquals(1, table(row = planned.copy(plannedSets = null)).slots)
+    @Test fun rowsCoverThePlanLastTimeAndToday() {
+        assertEquals(3, table(last = listOf(past())).rows.size)
+        assertEquals(4, table(last = List(4) { past() }).rows.size)
+        assertEquals(5, table(sets = List(5) { logged(it) }, last = listOf(past())).rows.size)
+        assertEquals(1, table(row = planned.copy(plannedSets = null)).rows.size)
     }
 
     @Test fun valuesLineUpBySetNumberAndCarryTheDelta() {
         val table = table(sets = listOf(logged(0, reps = 9.0, rir = 2), logged(1, reps = 7.5, rir = null)),
             last = listOf(past(), past(reps = 7.0, rir = null)), deltas = listOf(SetDelta.UP, SetDelta.DOWN))
-        assertEquals(listOf("8", "7", "–"), table.last!!.reps.map { it.text })
-        assertEquals(listOf("1", "–", "–"), table.last!!.rir)
-        assertEquals(listOf(LoggerCell("9", SetDelta.UP), LoggerCell("7.5", SetDelta.DOWN), LoggerCell("–")), table.today.reps)
-        assertEquals("Today: set 1, 9 reps, RIR 2, 20 kg, better than last time; set 2, 7.5 reps, 20 kg, below last time", table.today.spoken)
+        assertEquals(LoggerSet("8", "1", null), table.rows[0].last)
+        assertEquals(LoggerSet("9", "2", null, SetDelta.UP), table.rows[0].today)
+        assertEquals(LoggerSet("7", null, null), table.rows[1].last)
+        assertEquals(LoggerSet("7.5", null, null, SetDelta.DOWN), table.rows[1].today)
+        assertNull(table.rows[2].last)
+        assertEquals("Set 1. Last: 8 reps, RIR 1, 20 kg. Today: 9 reps, RIR 2, 20 kg, better than last time.", table.rows[0].spoken)
+        assertEquals("Set 3. Last: none. Today: not logged.", table.rows[2].spoken)
     }
 
-    @Test fun oneLoadWhenShared_otherwiseEachInOrder() {
-        assertEquals(listOf("20"), table(sets = listOf(logged(0), logged(1))).today.loads)
-        assertEquals(listOf("20", "22.5"), table(sets = listOf(logged(0), logged(1, load = 22.5))).today.loads)
-        assertEquals(listOf("20", "45 lb"), table(sets = listOf(logged(0), logged(1, load = 45.0, unit = "lb"))).today.loads)
+    @Test fun mixedLoadsShowOnlyWhereTheyDifferFromThePlan() {
+        val table = table(sets = listOf(logged(0), logged(1, load = 22.5)), last = listOf(past(load = 17.5), past()))
+        assertEquals(listOf("17.5 kg", null), table.rows.take(2).map { it.last!!.load })
+        assertEquals(listOf(null, "22.5 kg"), table.rows.take(2).map { it.today!!.load })
     }
 
-    @Test fun anotherUnitCarriesItsOwn() {
-        val table = table(unit = LoadUnit.LB, last = listOf(past(load = 9.0, unit = LoadUnit.PLATES)))
-        assertEquals("lb", table.unit)
+    @Test fun mixedUnitsAlwaysShow() {
+        val table = table(unit = LoadUnit.LB, sets = listOf(logged(0, load = 20.0, unit = "lb"), logged(1, load = 45.0, unit = "stone")),
+            last = listOf(past(load = 9.0, unit = LoadUnit.PLATES)))
         assertEquals("20 kg", table.plan.load)
-        assertEquals(listOf("9p"), table.last!!.loads)
+        assertEquals("9 plates", table.rows[0].last!!.load)
+        assertEquals("20 lb", table.rows[0].today!!.load)
+        assertEquals("45?", table.rows[1].today!!.load)
     }
 
-    @Test fun bodyweightTimedAndSubstitute() {
-        val bodyweight = table(row = planned.copy(plannedLoad = null, plannedUnit = "bodyweight"), unit = LoadUnit.BODYWEIGHT,
-            sets = listOf(logged(0, reps = null, load = null, unit = "bodyweight", duration = 45)))
-        assertEquals("Load", bodyweight.unit)
-        assertEquals("BW", bodyweight.plan.load)
-        assertEquals(listOf("BW"), bodyweight.today.loads)
-        assertEquals("45s", bodyweight.today.reps.first().text)
-        assertEquals("–", table(row = planned.copy(substitutedFor = "other")).plan.load)
+    @Test fun withoutAPlanLoadEveryLoadShows() {
+        val table = table(row = planned.copy(plannedLoad = null, plannedUnit = null), sets = listOf(logged(0)), last = listOf(past()))
+        assertEquals("–", table.plan.load)
+        assertEquals("20 kg", table.rows[0].last!!.load)
+        assertEquals("20 kg", table.rows[0].today!!.load)
+        val substitute = table(row = planned.copy(substitutedFor = "other"), sets = listOf(logged(0)))
+        assertEquals("–", substitute.plan.load)
+        assertEquals("20 kg", substitute.rows[0].today!!.load)
+        // A set without a load beside a plan that has one says so.
+        assertEquals("no load", table(sets = listOf(logged(0, load = null))).rows[0].today!!.load)
+    }
+
+    @Test fun bodyweightAndTimed() {
+        val table = table(row = planned.copy(plannedLoad = null, plannedUnit = "bodyweight"), unit = LoadUnit.BODYWEIGHT,
+            sets = listOf(logged(0, reps = null, load = null, unit = "bodyweight", duration = 45),
+                logged(1, load = 5.0, unit = "bodyweight")))
+        assertEquals("BW", table.plan.load)
+        assertEquals("45s", table.rows[0].today!!.value)
+        assertNull(table.rows[0].today!!.load)
+        assertEquals("BW+5", table.rows[1].today!!.load)
+        assertEquals("Set 1. Today: 45 seconds, RIR 1, bodyweight.", table.rows[0].spoken)
+    }
+
+    @Test fun moreSetsThanPlanned() {
+        val table = table(sets = List(4) { logged(it) })
+        assertEquals(4, table.rows.size)
+        assertEquals("9", table.rows[3].today!!.value)
     }
 
     @Test fun exerciseWithoutAPlan() {
@@ -80,6 +103,8 @@ class LoggerTableTest {
         assertEquals("–", table.plan.reps)
         assertEquals("–", table.plan.rir)
         assertEquals("–", table.plan.load)
+        assertEquals("Plan: none", table.plan.spoken)
+        assertEquals(1, table.rows.size)
     }
 
     @Test fun lastSessionAges() {

@@ -8,23 +8,21 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
-/** The logger's Plan / Last / Today table. Position n in a Last or Today list is set n. */
+/** The logger's plan line and one row per set. Row n is set n. */
 data class LoggerTable(
-    /** Header of the load column; loads in another unit carry their own. */
-    val unit: String,
-    val slots: Int,
     val plan: LoggerPlan,
-    /** Null when there is no previous session. */
-    val last: LoggerRow?,
-    val today: LoggerRow,
+    /** False without a previous session. */
+    val hasLast: Boolean,
+    val rows: List<LoggerTableRow>,
 )
 
 data class LoggerPlan(val reps: String, val rir: String, val load: String, val spoken: String)
 
-/** [loads] holds one value when all sets share it, otherwise each in order. */
-data class LoggerRow(val reps: List<LoggerCell>, val rir: List<String>, val loads: List<String>, val spoken: String)
+/** [spoken] is one sentence with last time, today and how today compares. */
+data class LoggerTableRow(val last: LoggerSet?, val today: LoggerSet?, val spoken: String)
 
-data class LoggerCell(val text: String, val delta: SetDelta = SetDelta.NONE)
+/** [value] is the reps or the seconds; [load] is set only when it differs from the plan line's. */
+data class LoggerSet(val value: String, val rir: String?, val load: String?, val delta: SetDelta = SetDelta.NONE)
 
 private const val EMPTY = "–"
 
@@ -36,23 +34,24 @@ internal fun unitOf(stored: String?): LoadUnit? =
 
 internal fun unitLabel(unit: LoadUnit): String = unit.name.lowercase(Locale.ROOT)
 
-private data class TableSet(val reps: Double?, val durationS: Int?, val rir: Int?, val load: Double?, val unit: LoadUnit?,
+private data class Load(val value: Double?, val unit: LoadUnit?)
+
+private data class TableSet(val reps: Double?, val durationS: Int?, val rir: Int?, val load: Load,
     val delta: SetDelta = SetDelta.NONE)
 
-private fun tableLoad(load: Double?, unit: LoadUnit?, header: LoadUnit): String = when {
-    unit == LoadUnit.BODYWEIGHT -> load?.let { "BW+${loggerNumber(it)}" } ?: "BW"
-    load == null -> EMPTY
-    unit == header -> loggerNumber(load)
-    unit == LoadUnit.PLATES -> "${loggerNumber(load)}p"
-    unit == null -> "${loggerNumber(load)}?"
-    else -> "${loggerNumber(load)} ${unitLabel(unit)}"
+/** A load with its unit; "?" marks a unit the app does not know. */
+private fun loadText(load: Load): String? = when {
+    load.unit == LoadUnit.BODYWEIGHT -> load.value?.let { "BW+${loggerNumber(it)}" } ?: "BW"
+    load.value == null -> null
+    load.unit == null -> "${loggerNumber(load.value)}?"
+    else -> "${loggerNumber(load.value)} ${unitLabel(load.unit)}"
 }
 
-private fun spokenLoad(load: Double?, unit: LoadUnit?): String? = when {
-    unit == LoadUnit.BODYWEIGHT -> load?.let { "bodyweight plus ${loggerNumber(it)}" } ?: "bodyweight"
-    load == null -> null
-    unit == null -> loggerNumber(load)
-    else -> "${loggerNumber(load)} ${unitLabel(unit)}"
+private fun spokenLoad(load: Load): String? = when {
+    load.unit == LoadUnit.BODYWEIGHT -> load.value?.let { "bodyweight plus ${loggerNumber(it)}" } ?: "bodyweight"
+    load.value == null -> null
+    load.unit == null -> loggerNumber(load.value)
+    else -> "${loggerNumber(load.value)} ${unitLabel(load.unit)}"
 }
 
 private fun span(min: Int?, max: Int?): String? = when {
@@ -61,59 +60,69 @@ private fun span(min: Int?, max: Int?): String? = when {
     else -> "$min–$max"
 }
 
-private fun row(label: String, sets: List<TableSet>, slots: Int, header: LoadUnit, emptySpoken: String): LoggerRow {
-    fun cell(index: Int): LoggerCell {
-        val set = sets.getOrNull(index) ?: return LoggerCell(EMPTY)
-        return LoggerCell(set.reps?.let(::loggerNumber) ?: set.durationS?.let { "${it}s" } ?: EMPTY, set.delta)
+private fun shown(set: TableSet, planned: Load?) = LoggerSet(
+    value = set.reps?.let(::loggerNumber) ?: set.durationS?.let { "${it}s" } ?: EMPTY,
+    rir = set.rir?.toString(),
+    // A load that differs from the plan line's, or that the plan line does not have, is never hidden.
+    load = if (set.load == planned) null else loadText(set.load) ?: planned?.let { "no load" },
+    delta = set.delta,
+)
+
+private fun spoken(set: TableSet): String = listOfNotNull(
+    set.reps?.let { "${loggerNumber(it)} reps" } ?: set.durationS?.let { "$it seconds" },
+    set.rir?.let { "RIR $it" },
+    spokenLoad(set.load),
+    when (set.delta) {
+        SetDelta.UP -> "better than last time"
+        SetDelta.SAME -> "same as last time"
+        SetDelta.DOWN -> "below last time"
+        SetDelta.NONE -> null
+    },
+).joinToString(", ")
+
+/** The load on the plan line; null when the plan names none. A substitute's slot load is not its own. */
+private fun planLoad(row: SessionExerciseRow, default: LoadUnit): Load? {
+    val own = row.substitutedFor == null
+    val unit = unitOf(row.plannedUnit).takeIf { own }
+    val load = row.plannedLoad.takeIf { own }
+    return when {
+        unit == LoadUnit.BODYWEIGHT -> Load(load, unit)
+        load != null -> Load(load, if (row.plannedUnit == null) default else unit)
+        default == LoadUnit.BODYWEIGHT -> Load(null, default)
+        else -> null
     }
-    val sameLoad = sets.all { it.load == sets.first().load && it.unit == sets.first().unit }
-    val loads = (if (sameLoad) sets.take(1) else sets).map { tableLoad(it.load, it.unit, header) }
-    val spoken = sets.mapIndexed { index, set ->
-        listOfNotNull(
-            "set ${index + 1}",
-            set.reps?.let { "${loggerNumber(it)} reps" } ?: set.durationS?.let { "$it seconds" },
-            set.rir?.let { "RIR $it" },
-            spokenLoad(set.load, set.unit),
-            when (set.delta) {
-                SetDelta.UP -> "better than last time"
-                SetDelta.SAME -> "same as last time"
-                SetDelta.DOWN -> "below last time"
-                SetDelta.NONE -> null
-            },
-        ).joinToString(", ")
-    }.joinToString("; ").ifEmpty { emptySpoken }
-    return LoggerRow(List(slots, ::cell), List(slots) { sets.getOrNull(it)?.rir?.toString() ?: EMPTY },
-        loads.ifEmpty { listOf(EMPTY) }, "$label: $spoken")
 }
 
 fun loggerTable(exercise: ExerciseUi): LoggerTable {
     val plan = exercise.row
-    val header = exercise.suggestion.unit
+    val planned = planLoad(plan, exercise.suggestion.unit)
     val last = (exercise.previous as? Prefill.Previous)?.sets.orEmpty()
-        .map { TableSet(it.reps, it.durationS, it.rir, it.load, it.unit) }
+        .map { TableSet(it.reps, it.durationS, it.rir, Load(it.load, it.unit)) }
     val today = exercise.sets.mapIndexed { index, set ->
-        TableSet(set.reps, set.durationS, set.rir, set.load, unitOf(set.unit), exercise.deltas.getOrElse(index) { SetDelta.NONE })
+        TableSet(set.reps, set.durationS, set.rir, Load(set.load, unitOf(set.unit)), exercise.deltas.getOrElse(index) { SetDelta.NONE })
     }
-    val slots = maxOf(plan.plannedSets ?: 0, last.size, today.size, 1)
-    val repRange = span(plan.plannedRepMin, plan.plannedRepMax)
-    val reps = if (plan.plannedSets == null && repRange == null) EMPTY else "${plan.plannedSets ?: EMPTY} × ${repRange ?: EMPTY}"
+    val rows = List(maxOf(plan.plannedSets ?: 0, last.size, today.size, 1)) { index ->
+        val before = last.getOrNull(index)
+        val now = today.getOrNull(index)
+        val sentence = buildString {
+            append("Set ${index + 1}.")
+            if (last.isNotEmpty()) append(" Last: ${before?.let(::spoken) ?: "none"}.")
+            append(" Today: ${now?.let(::spoken) ?: "not logged"}.")
+        }
+        LoggerTableRow(before?.let { shown(it, planned) }, now?.let { shown(it, planned) }, sentence)
+    }
+    val reps = span(plan.plannedRepMin, plan.plannedRepMax)
     val rir = span(plan.plannedRirMin, plan.plannedRirMax)
-    // A substitute's slot load belongs to the exercise it replaced.
-    val planLoad = plan.plannedLoad.takeIf { plan.substitutedFor == null }
-    val planUnit = if (plan.substitutedFor != null) null else unitOf(plan.plannedUnit)
-    val load = if (plan.substitutedFor != null) EMPTY else tableLoad(planLoad, planUnit ?: header.takeIf { plan.plannedUnit == null }, header)
     val spokenPlan = listOfNotNull(
         plan.plannedSets?.let { "$it sets" },
-        repRange?.let { "$it reps" },
+        reps?.let { "$it reps" },
         rir?.let { "RIR $it" },
-        if (plan.substitutedFor != null) null else spokenLoad(planLoad, planUnit),
+        planned?.let(::spokenLoad),
     ).joinToString(", ").ifEmpty { "none" }
     return LoggerTable(
-        unit = if (header == LoadUnit.BODYWEIGHT) "Load" else unitLabel(header),
-        slots = slots,
-        plan = LoggerPlan(reps, rir ?: EMPTY, load, "Plan: $spokenPlan"),
-        last = if (last.isEmpty()) null else row("Last", last, slots, header, ""),
-        today = row("Today", today, slots, header, "nothing logged"),
+        LoggerPlan(reps?.let { "$it reps" } ?: EMPTY, rir?.let { "$it RIR" } ?: EMPTY, planned?.let(::loadText) ?: EMPTY,
+            "Plan: $spokenPlan"),
+        hasLast = last.isNotEmpty(), rows = rows,
     )
 }
 

@@ -35,3 +35,24 @@ fun draftDelta(values: LoggerValues, unit: LoadUnit, index: Int, comparison: Map
     val load = if (unit == LoadUnit.BODYWEIGHT) null else typedNumber(values.load)
     return setDelta(PastSet(index, load, unit, reps, null, values.rir), comparison[unit]?.getOrNull(index))
 }
+
+/**
+ * The bottom button changes meaning in place (Update set, Log set, Go to, Finish workout). A tap is
+ * ignored for a moment after any such change, and after a tap, so neither a double tap nor a tap
+ * that meets the automatic switch reaches the next action.
+ */
+internal class ActionGuard(private var action: String) {
+    private var blockedUntil = 0L
+
+    fun show(next: String, at: Long) {
+        if (next == action) return
+        action = next
+        blockedUntil = at + LOG_SETTLE_MS
+    }
+
+    fun tap(at: Long): Boolean {
+        if (at < blockedUntil) return false
+        blockedUntil = at + LOG_SETTLE_MS
+        return true
+    }
+}

@@ -27,6 +27,9 @@ import java.time.LocalDate
 
 enum class LoggerSheet { EXERCISE, WORKOUT }
 
+/** The dialogs a sheet leads to; hoisted, since an open one holds back the automatic switch. */
+enum class LoggerDialog { NOTES, DISCARD }
+
 /** The exercise and workout sheets, and the dialogs they lead to. */
 @Composable
 fun LoggerSheets(
@@ -34,28 +37,28 @@ fun LoggerSheets(
     vm: WorkoutViewModel, notes: CoachNotesUiState, now: () -> Long,
     close: () -> Unit, open: (String) -> Unit, editSet: (SetRow) -> Unit, undoLastSet: (ExerciseUi) -> Unit,
     editWorkout: () -> Unit, finish: () -> Unit,
+    dialog: LoggerDialog?, show: (LoggerDialog?) -> Unit,
+    /** The exercise row being swapped. */
+    swap: String?, swapping: (String?) -> Unit,
 ) {
-    var swap by rememberSaveable { mutableStateOf<String?>(null) }
-    var notesOpen by rememberSaveable { mutableStateOf(false) }
-    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     // Typed but unsaved exercise notes, by exercise row; kept here because closing the sheet drops its state.
     var noteDrafts by rememberSaveable { mutableStateOf(emptyMap<String, String>()) }
 
     if (sheet == LoggerSheet.EXERCISE && exercise != null) ExerciseSheet(session, exercise, vm, notes, now, close,
         editSet, undoLastSet, noteDrafts[exercise.row.id], { noteDrafts = noteDrafts + (exercise.row.id to it) },
-        swap = { close(); swap = exercise.row.id }, sessionNotes = { close(); notesOpen = true })
+        swap = { close(); swapping(exercise.row.id) }, sessionNotes = { close(); show(LoggerDialog.NOTES) })
     if (sheet == LoggerSheet.WORKOUT) WorkoutSheet(session, selectedId, vm, now, close, open,
-        editWorkout = { close(); editWorkout() }, sessionNotes = { close(); notesOpen = true },
-        discard = { close(); confirmDiscard = true }, finish = { close(); finish() })
+        editWorkout = { close(); editWorkout() }, sessionNotes = { close(); show(LoggerDialog.NOTES) },
+        discard = { close(); show(LoggerDialog.DISCARD) }, finish = { close(); finish() })
 
     swap?.let { id ->
-        ExercisePicker(session.choices, session.exercises.map { it.row.exerciseId }.toSet(), onDismiss = { swap = null }) {
+        ExercisePicker(session.choices, session.exercises.map { it.row.exerciseId }.toSet(), onDismiss = { swapping(null) }) {
             vm.replace(id, it)
-            swap = null
+            swapping(null)
         }
     }
-    if (notesOpen) SessionNotesDialog(session.row, vm) { notesOpen = false }
-    if (confirmDiscard && session.row.discardable()) DiscardDialog(vm) { confirmDiscard = false }
+    if (dialog == LoggerDialog.NOTES) SessionNotesDialog(session.row, vm) { show(null) }
+    if (dialog == LoggerDialog.DISCARD && session.row.discardable()) DiscardDialog(vm) { show(null) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,7 +74,7 @@ private val Side = Modifier.padding(horizontal = 24.dp)
 
 private fun lastSetText(set: PastSet): String =
     formatSet(SetRow("", "", "", 0, set.load, set.unit.name.lowercase(), set.reps, set.durationS)) +
-        set.rir?.let { " · RIR $it" }.orEmpty()
+        set.rir?.let { " · RIR\u00a0$it" }.orEmpty()
 
 @Composable
 private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi, vm: WorkoutViewModel, notes: CoachNotesUiState,
@@ -124,7 +127,7 @@ private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi,
                     Column(Modifier.weight(1f)) {
                         if (set == null) Text("–", color = dim) else {
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(formatSet(set) + set.rir?.let { " · RIR $it" }.orEmpty(), Modifier.weight(1f, fill = false),
+                                Text(formatSet(set) + set.rir?.let { " · RIR\u00a0$it" }.orEmpty(), Modifier.weight(1f, fill = false),
                                     style = MaterialTheme.typography.bodyMedium)
                                 DeltaHint(exercise.deltas[index])
                             }

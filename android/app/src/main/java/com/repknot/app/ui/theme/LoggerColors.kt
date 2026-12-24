@@ -6,3 +6,4 @@ import androidx.compose.ui.graphics.Color
 val DeltaUp = Color(0xFF93ECD4)
 val DeltaDown = Color(0xFFFFC0A4)
 val RestOvertime = Color(0xFFFFE1AE)
+val RestOvertimeFill = Color(0xFF523A22)

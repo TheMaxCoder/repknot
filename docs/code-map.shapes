@@ -11,12 +11,12 @@ app/CoachNotesViewModel.kt	class CoachNoteUi, class CoachNotesUiState, class Coa
 app/CurrentRest.kt	class CurrentRestAction, class CurrentRestKey
 app/CurrentRestStore.kt	class CurrentRest, class CurrentRestStore
 app/CurrentSession.kt	class PrefsCurrentSession, interface CurrentSession
-app/ExerciseSelection.kt	class ExerciseCompletion
+app/ExerciseSelection.kt	class ExerciseCompletion, class Hold, class LoggerPosition
 app/HistoryMapping.kt	class HistoryExercise
 app/HistoryViewModel.kt	class HistoryUiState, class HistoryViewModel
 app/LocalWorkoutReviewOwner.kt	class LocalReviewState, class LocalWorkoutReviewOwner
-app/LoggerDraft.kt	class LoggerValues
-app/LoggerTable.kt	class LoggerCell, class LoggerPlan, class LoggerRow, class LoggerTable
+app/LoggerDraft.kt	class ActionGuard, class LoggerValues
+app/LoggerTable.kt	class LoggerPlan, class LoggerSet, class LoggerTable, class LoggerTableRow
 app/MainActivity.kt	class MainActivity
 app/NavigationState.kt	class LoggerFocus, class NavigationState, class RootTab
 app/NetworkValidation.kt	class NetworkValidation
@@ -25,8 +25,6 @@ app/PreviewDraft.kt	class PreviewDraft
 app/PreviousSummary.kt	
 app/ProgressText.kt	
 app/ProgressViewModel.kt	class ProgressUiState, class ProgressViewModel
-app/QuickInputOwner.kt	class QuickInputCategory, class QuickInputOwner, class QuickInputState
-app/QuickInputStore.kt	class AppIdea, class ExerciseQuestion, class QuestionContext, class QuickInputStore, interface QuickInput
 app/RepknotApplication.kt	class RepknotApplication
 app/RestAlert.kt	class RestAlertReceiver, object RestAlert
 app/RestCountdown.kt	class RestCountdownService, object RestCountdown
@@ -47,12 +45,13 @@ app/ui/CompletionFeedback.kt
 app/ui/HistoryScreen.kt	
 app/ui/HomeScreen.kt	
 app/ui/LocalWorkoutReview.kt	
-app/ui/LoggerControls.kt	class ControlSpec
+app/ui/LoggerControls.kt	class ControlSpec, class Field
 app/ui/LoggerScreen.kt	
-app/ui/LoggerSheets.kt	class LoggerSheet
+app/ui/LoggerSheets.kt	class LoggerDialog, class LoggerSheet
+app/ui/LoggerTableView.kt	
+app/ui/LoggerTop.kt	interface HeaderEnd
 app/ui/ProgressScreen.kt	
-app/ui/QuickInputDialog.kt	
-app/ui/RestWave.kt	
+app/ui/RestButton.kt	
 app/ui/SettingsButton.kt	
 app/ui/VoiceInput.kt	
 app/ui/WavyProgress.kt	

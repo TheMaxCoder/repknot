@@ -22,17 +22,19 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 ## Workout logger
 - `app/WorkoutViewModel.kt` — logger state and actions: preview, sets, finish, upload
 - `app/ui/WorkoutScreen.kt` — Home/preview/finished-workout screen, logger routing, shared dialogs; the conflict choice History shares
-- `app/ui/LoggerScreen.kt` — in-progress logger: table, rest clock, workout line, draft and edit state
-- `app/ui/LoggerControls.kt` — swipeable reps, weight and RIR controls and the typing dialog
+- `app/ui/LoggerScreen.kt` — in-progress logger: layout, hold and automatic switch, draft and edit state
+- `app/ui/LoggerTop.kt` — the logger's progress line and exercise header
+- `app/ui/LoggerTableView.kt` — the logger's plan line and set rows
+- `app/ui/RestButton.kt` — the logger's button, which is also the rest timer
+- `app/ui/LoggerControls.kt` — swipeable weight, reps and RIR row, the typing dialog, Up next and all done
 - `app/ui/LoggerSheets.kt` — the logger's exercise and workout sheets
-- `app/ui/RestWave.kt` — the rest wave behind the logger
 - `app/ui/theme/LoggerColors.kt` — fixed up, down and overtime tones
 - `app/ui/WorkoutEditor.kt` — full-list editor: reorder, add, replace, remove
 - `data/ExerciseOrder.kt` — the editor's moves, inserts, removals and substitutions in storage
 - `app/CurrentSession.kt` — id of the workout in progress
 - `app/ExerciseSelection.kt` — which exercise the logger shows, and when a finished one is held or gives way to the next
-- `app/LoggerTable.kt` — the logger's Plan / Last / Today table as plain data
-- `app/LoggerDraft.kt` — logger control values: prefill, stepping, draft comparison
+- `app/LoggerTable.kt` — the logger's plan line, set rows and exercise summaries as plain data
+- `app/LoggerDraft.kt` — logger control values: prefill, stepping, draft comparison; the button's tap guard
 - `domain/LoadStep.kt` — weight stepping and the loads used before
 - `app/SetInput.kt`, `app/TargetText.kt`, `app/PreviousSummary.kt` — typed load/reps/RIR; next-set target and previous-sets lines
 
