@@ -21,7 +21,12 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 
 ## Workout logger
 - `app/WorkoutViewModel.kt` — logger state and actions: preview, sets, finish, upload
-- `app/ui/WorkoutScreen.kt` — logger and preview screen; the conflict choice History shares
+- `app/ui/WorkoutScreen.kt` — Home/preview/finished-workout screen, logger routing, shared dialogs; the conflict choice History shares
+- `app/ui/LoggerScreen.kt` — in-progress logger: table, rest clock, workout line, draft and edit state
+- `app/ui/LoggerControls.kt` — swipeable reps, weight and RIR controls and the typing dialog
+- `app/ui/LoggerSheets.kt` — the logger's exercise and workout sheets
+- `app/ui/RestWave.kt` — the rest wave behind the logger
+- `app/ui/theme/LoggerColors.kt` — fixed up, down and overtime tones
 - `app/ui/WorkoutEditor.kt` — full-list editor: reorder, add, replace, remove
 - `data/ExerciseOrder.kt` — the editor's moves, inserts, removals and substitutions in storage
 - `app/CurrentSession.kt` — id of the workout in progress

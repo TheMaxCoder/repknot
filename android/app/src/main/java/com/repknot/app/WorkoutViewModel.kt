@@ -9,6 +9,7 @@ import com.repknot.domain.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,6 +39,12 @@ data class ExerciseUi(val row: SessionExerciseRow, val sets: List<SetRow>, val p
     /** Per unit: every load recorded for this exercise, and last time's sets to compare with. */
     val knownLoads: Map<LoadUnit, List<Double>> = emptyMap(),
     val comparison: Map<LoadUnit, List<PastSet>> = emptyMap())
+/** A new set once it is stored and on screen, with what the controls held: for advance and Undo. */
+data class LoggedSet(val setId: String, val sessionExerciseId: String, val setsBefore: Int, val unit: LoadUnit,
+    val values: LoggerValues)
+/** Log taps are ignored this long after a set appears, so a double tap cannot log into the next exercise. */
+private const val LOG_SETTLE_MS = 400L
+private const val UNDO_MS = 7_000L
 data class SetSuggestion(val load: Double?, val unit: LoadUnit, val reps: Double?)
 data class PreviewExerciseUi(val prescription: Prescription, val previous: Prefill, val previousOn: LocalDate?, val target: TodayTarget?)
 
@@ -148,6 +155,10 @@ class WorkoutViewModel(
     private val currentId = MutableStateFlow(current.get())
     private val previewDraft = MutableStateFlow<PreviewDraft?>(null)
     private var undoToken: Pair<SessionExerciseRow, Int>? = null
+    private var logging = false
+    private val mutableLogged = MutableStateFlow<LoggedSet?>(null)
+    /** The set just logged, while it can still be undone. */
+    val logged: StateFlow<LoggedSet?> = mutableLogged.asStateFlow()
     private val mutableState = MutableStateFlow<WorkoutUiState>(WorkoutUiState.Loading)
     val state: StateFlow<WorkoutUiState> = mutableState.asStateFlow()
     private val mutableError = MutableStateFlow<Int?>(null)
@@ -307,25 +318,42 @@ class WorkoutViewModel(
         if (sessions.start(row.copy(startedAt = now()), rows)) { current.set(id); currentId.value = id; closePreview() }
     }
     fun logSet(exerciseId: String, setId: String?, load: String, unit: LoadUnit, reps: String, rir: String) {
+        if (setId == null && logging) return
         val input = parseSetInput(load, unit, reps, rir)
         if (input == null) { mutableError.value = R.string.error_invalid_input; return }
-        action {
+        if (setId == null) logging = true
+        var stored: LoggedSet? = null
+        action(onEnd = { if (setId == null) stored?.let(::report) ?: run { logging = false } }) {
             val id = current.get() ?: return@action
             val exercise = sessions.getExercise(exerciseId)?.takeIf { it.sessionId == id } ?: return@action
             val existing = setId?.let { sessions.getSet(it)?.takeIf { set -> set.sessionExerciseId == exercise.id && set.sessionId == id } ?: return@action }
+            val earlier = sessions.sets(id).filter { it.sessionExerciseId == exerciseId }
             // max + 1, not count: after deleting a middle set, count could repeat a position.
-            val position = existing?.position
-                ?: ((sessions.sets(id).filter { it.sessionExerciseId == exerciseId }.maxOfOrNull { it.position } ?: -1) + 1)
+            val position = existing?.position ?: ((earlier.maxOfOrNull { it.position } ?: -1) + 1)
             // The previous set's one-off extension never becomes the next set's default.
             val target = (state.value as? WorkoutUiState.Session)?.takeIf { it.row.id == id }
                 ?.exercises?.singleOrNull { it.row.id == exerciseId }
                 ?.let { restTargetS(exercise.exerciseId, it.programRestS, restOverrides.value) }
                 ?.takeIf { it in 1..900 }
-            sessions.saveSet(existing?.copy(load = input.load, reps = input.reps, rir = input.rir)
+            val set = existing?.copy(load = input.load, reps = input.reps, rir = input.rir)
                 ?: SetRow(uuid(), id, exerciseId, position, input.load, input.unit.name.lowercase(), input.reps, rir = input.rir,
-                    loggedAt = now(), restTargetS = target, restExtraS = target?.let { 0 }))
+                    loggedAt = now(), restTargetS = target, restExtraS = target?.let { 0 })
+            sessions.saveSet(set)
+            if (existing == null) stored = LoggedSet(set.id, exerciseId, earlier.size, unit,
+                LoggerValues(load, reps, input.rir ?: 1))
         }
     }
+    private fun report(set: LoggedSet) {
+        viewModelScope.launch {
+            state.first { shown -> shown !is WorkoutUiState.Session || shown.exercises.any { e -> e.sets.any { it.id == set.setId } } }
+            mutableLogged.value = set
+            delay(LOG_SETTLE_MS)
+            logging = false
+            delay(UNDO_MS - LOG_SETTLE_MS)
+            mutableLogged.compareAndSet(set, null)
+        }
+    }
+    fun undoLogged(set: LoggedSet) { if (mutableLogged.compareAndSet(set, null)) deleteSet(set.setId) }
     fun deleteSet(setId: String) = action {
         if (sessions.getSet(setId)?.sessionId == current.get()) sessions.deleteSet(setId)
     }

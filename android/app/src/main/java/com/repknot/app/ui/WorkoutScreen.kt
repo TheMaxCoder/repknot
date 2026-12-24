@@ -13,8 +13,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -25,16 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -49,11 +43,8 @@ import com.repknot.domain.ExerciseCue
 import com.repknot.data.ExerciseRow
 import com.repknot.data.SessionExerciseRow
 import com.repknot.data.SessionRow
-import com.repknot.data.SetRow
 import com.repknot.data.SyncStep
 import com.repknot.data.UploadFailure
-import com.repknot.domain.LoadUnit
-import com.repknot.domain.Prefill
 import com.repknot.domain.SetDelta
 import java.time.LocalDate
 
@@ -100,8 +91,11 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
-    Scaffold(bottomBar = {
-        if (session != null && !editing) SessionActions(session, vm, { now }, overrides)
+    // The in-progress logger is one full screen of its own; everything else keeps the scrolling layout.
+    if (session?.row?.status == "in_progress" && !editing) screens.SaveableStateProvider("logger") {
+        key(session.row.id) { LoggerScreen(session, vm, coachNotes, { now }, overrides) { editing = true } }
+    } else Scaffold(bottomBar = {
+        if (session != null && !editing) SessionActions(session, vm)
         if (session != null && editing) RestStrip(session, vm, { now }, overrides)
         if (preview != null && !editing) Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
             Button(onClick = { vm.startPreview(preview) }, modifier = Modifier.fillMaxWidth()
@@ -114,7 +108,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
         // (unfinished set input, selected exercise, note drafts, scroll) across an editor round trip.
         if (editing && (preview != null || session?.row?.status == "in_progress")) screens.SaveableStateProvider("editor") {
             WorkoutEditor(session, preview, vm, Modifier.padding(padding).consumeWindowInsets(padding)) { editing = false }
-        } else screens.SaveableStateProvider("logger") {
+        } else screens.SaveableStateProvider("screen") {
             val scroll = rememberScrollState()
             val completed = session?.row?.status in setOf("finished", "pushed")
             LaunchedEffect(completed) { if (completed) scroll.scrollTo(0) }
@@ -131,7 +125,7 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
                 is WorkoutUiState.Today -> HomeScreen(current, progress, coachNotes, openCoachNotes,
                     uploads = uploads, openUploads = openUploads, openWorkout = openWorkout,
                     onPreview = vm::preview, onStart = vm::start, openProgress = openProgress, openCheckIn = openCheckIn)
-                is WorkoutUiState.Session -> SessionScreen(current, vm, coachNotes, { editing = true }) { now }
+                is WorkoutUiState.Session -> SessionScreen(current, vm, coachNotes)
                 is WorkoutUiState.Preview -> PreviewScreen(current, vm, coachNotes) { editing = true }
             }
         } }
@@ -225,10 +219,8 @@ private fun PreviewTableRow(label: String, values: PreviewValues, date: String, 
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: CoachNotesUiState, edit: () -> Unit, now: () -> Long) {
-    var picker by rememberSaveable(session.row.id) { mutableStateOf<String?>(null) }
+private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: CoachNotesUiState) {
     var selected by rememberSaveable(session.row.id) { mutableStateOf<String?>(null) }
-    var showAll by rememberSaveable(session.row.id) { mutableStateOf(false) }
     val holder = rememberSaveableStateHolder()
     val selectedId = selectedExerciseId(selected, session.exercises.map { ExerciseCompletion(it.row.id, it.row.plannedSets, it.sets.size) },
         newestTimedSet(session.exercises.flatMap { it.sets })?.sessionExerciseId)
@@ -237,10 +229,9 @@ private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel,
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(session.row.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            ElapsedText(session.row, now)
             if (index >= 0) Text(stringResource(R.string.exercise_position, index + 1, session.exercises.size),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            WorkoutMenu(session, vm, session.exercises.getOrNull(index), now, edit) { picker = it }
+            WorkoutMenu(session, vm)
         }
     }
     UploadStatus(session.row, vm)
@@ -253,54 +244,21 @@ private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel,
     }
     if (index >= 0) {
         val exercise = session.exercises[index]
-        holder.SaveableStateProvider(exercise.row.id) {
-            ExerciseCard(exercise, session.choices, vm, notes, session.row.status == "in_progress")
-        }
+        holder.SaveableStateProvider(exercise.row.id) { ExerciseCard(exercise, session.choices, notes) }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TextButton(enabled = index > 0, onClick = {
-                session.exercises.getOrNull(index - 1)?.let { selected = it.row.id; showAll = false }
+                session.exercises.getOrNull(index - 1)?.let { selected = it.row.id }
             }) { Text(stringResource(R.string.previous_exercise)) }
-            TextButton(onClick = { showAll = !showAll }) { Text(stringResource(if (showAll) R.string.hide_exercises else R.string.view_all_exercises)) }
             TextButton(enabled = index < session.exercises.lastIndex, onClick = {
-                session.exercises.getOrNull(index + 1)?.let { selected = it.row.id; showAll = false }
+                session.exercises.getOrNull(index + 1)?.let { selected = it.row.id }
             }) { Text(stringResource(R.string.next_exercise)) }
         }
-        // The remaining list already shows what comes next.
-        if (!showAll) session.exercises.getOrNull(index + 1)?.let { next ->
-            Column(Modifier.fillMaxWidth().clickable(role = Role.Button,
-                onClickLabel = stringResource(R.string.open_exercise, next.row.exerciseName),
-                onClick = { selected = next.row.id; showAll = false }).padding(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.up_next), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(next.row.exerciseName, style = MaterialTheme.typography.titleMedium)
-                notes.activeItemsFor(next.row.exerciseId).firstOrNull()?.let { CoachNoteMarker(it) }
-                Prescription(next.row)
-                PreviousHint(next.previous)
-            }
-        }
-    }
-    if (index < 0) TextButton(onClick = { showAll = !showAll }) { Text(stringResource(if (showAll) R.string.hide_exercises else R.string.view_all_exercises)) }
-    if (showAll) {
-        val remaining = remainingExercises(session.exercises.map { ExerciseCompletion(it.row.id, it.row.plannedSets, it.sets.size) }).map { it.id }.toSet()
-        if (remaining.isEmpty()) Text(stringResource(R.string.all_exercises_done))
-        session.exercises.filter { it.row.id in remaining }.forEach { exercise ->
-            TextButton(onClick = { selected = exercise.row.id; showAll = false }, modifier = Modifier.fillMaxWidth()) {
-                Text("${exercise.row.exerciseName} · ${exercise.sets.size}${exercise.row.plannedSets?.let { " / $it" } ?: ""}")
-            }
-        }
-    }
-    if (showAll && session.row.status == "in_progress") TextButton(onClick = edit, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.edit_workout))
-    }
-    if (picker != null) ExercisePicker(session.choices, session.exercises.map { it.row.exerciseId }.toSet(), onDismiss = { picker = null }) { id ->
-        picker?.let { vm.replace(it, id) }
-        picker = null
     }
 }
 
-/** Reads the ticking clock here only, so the rest of the session screen does not recompose every second. */
+/** Reads the ticking clock here only, so what surrounds it does not recompose every second. */
 @Composable
-private fun ElapsedText(row: SessionRow, now: () -> Long) {
+internal fun ElapsedText(row: SessionRow, now: () -> Long) {
     elapsedWorkoutText(row.startedAt, now(), row.status)?.let {
         Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -344,62 +302,53 @@ private fun RestStrip(session: WorkoutUiState.Session, vm: WorkoutViewModel, now
 }
 
 @Composable
-private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel, now: () -> Long, overrides: Map<String, Int>) {
-    var confirmFinish by rememberSaveable(session.row.id) { mutableStateOf(false) }
-    val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    if (keyboardOpen) {
-        RestStrip(session, vm, now, overrides)
-    } else Surface(color = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                RestLine(session, vm, now, overrides)
-                FinishSection(session.row, vm) { confirmFinish = true }
-            }
+private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel) {
+    Surface(color = MaterialTheme.colorScheme.surface) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            FinishSection(session.row, vm)
         }
     }
-    // Finish sits at the bottom of a footer whose height changes, so one stray tap must not end the workout.
-    if (confirmFinish && session.row.status == "in_progress") AlertDialog(
-        onDismissRequest = { confirmFinish = false }, title = { Text(stringResource(R.string.finish_confirm_title)) },
-        text = { Text(pluralStringResource(R.plurals.finish_confirm_message, session.exercises.sumOf { it.sets.size },
-            session.exercises.sumOf { it.sets.size })) },
-        confirmButton = { TextButton(onClick = { vm.finish(); confirmFinish = false }) { Text(stringResource(R.string.finish)) } },
-        dismissButton = { TextButton(onClick = { confirmFinish = false }) { Text(stringResource(R.string.cancel)) } },
+}
+
+@Composable
+internal fun FinishDialog(session: WorkoutUiState.Session, vm: WorkoutViewModel, dismiss: () -> Unit) {
+    val sets = session.exercises.sumOf { it.sets.size }
+    // One stray tap must not end the workout.
+    AlertDialog(
+        onDismissRequest = dismiss, title = { Text(stringResource(R.string.finish_confirm_title)) },
+        text = { Text(pluralStringResource(R.plurals.finish_confirm_message, sets, sets)) },
+        confirmButton = { TextButton(onClick = { vm.finish(); dismiss() }) { Text(stringResource(R.string.finish)) } },
+        dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
-/** The logger's only ⋯, with editing and workout actions. */
+/** The finished workout's ⋯. */
 @Composable
-private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel, current: ExerciseUi?, now: () -> Long, edit: () -> Unit, substitute: (String) -> Unit) {
+private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel) {
     var menuOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
-    val context = current?.row?.takeIf { session.row.status == "in_progress" && it.sessionId == session.row.id }
-        ?.let { QuestionContext(session.row.id, it.id, it.exerciseId) }
-    var quickOpen by remember(context) { mutableStateOf(false) }
-    var captured by remember(context) { mutableStateOf<CurrentRestKey?>(null) }
     var notesOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable(session.row.id) { mutableStateOf(false) }
-    var notes by rememberSaveable(session.row.id) { mutableStateOf(session.row.notes.orEmpty()) }
     IconButton(onClick = { menuOpen = true }) {
         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.workout_menu))
     }
-    if (menuOpen) WorkoutOptionsSheet(session, current, vm,
-        onSubstitute = { menuOpen = false; substitute(it) },
-        onEdit = { menuOpen = false; edit() },
-        onQuickInput = { menuOpen = false; captured = vm.currentRest.value.key; quickOpen = true },
-        onNotes = { menuOpen = false; notes = session.row.notes.orEmpty(); notesOpen = true },
+    if (menuOpen) WorkoutOptionsSheet(session, vm,
+        onNotes = { menuOpen = false; notesOpen = true },
         onDiscard = { menuOpen = false; confirmDiscard = true }) { menuOpen = false }
     if (confirmDiscard && session.row.discardable()) DiscardDialog(vm) { confirmDiscard = false }
-    if (quickOpen && context != null) {
-        val rest by vm.currentRest.collectAsState()
-        QuickInputDialog(context, current.row.exerciseName, captured, rest, now, vm::changeCurrentRest) { quickOpen = false }
-    }
-    if (notesOpen) AlertDialog(onDismissRequest = { notesOpen = false }, title = { Text(stringResource(R.string.session_notes)) },
-        text = { OutlinedTextField(notes, { notes = it }, modifier = Modifier.fillMaxWidth()) },
-        confirmButton = { TextButton(onClick = { vm.saveSessionNotes(notes); notesOpen = false }) { Text(stringResource(R.string.save_notes)) } },
-        dismissButton = { TextButton(onClick = { notesOpen = false }) { Text(stringResource(R.string.cancel)) } })
+    if (notesOpen) SessionNotesDialog(session.row, vm) { notesOpen = false }
 }
 
 @Composable
-private fun DiscardDialog(vm: WorkoutViewModel, dismiss: () -> Unit) = AlertDialog(
+internal fun SessionNotesDialog(row: SessionRow, vm: WorkoutViewModel, dismiss: () -> Unit) {
+    var notes by rememberSaveable(row.id) { mutableStateOf(row.notes.orEmpty()) }
+    AlertDialog(onDismissRequest = dismiss, title = { Text(stringResource(R.string.session_notes)) },
+        text = { OutlinedTextField(notes, { notes = it }, modifier = Modifier.fillMaxWidth()) },
+        confirmButton = { TextButton(onClick = { vm.saveSessionNotes(notes); dismiss() }) { Text(stringResource(R.string.save_notes)) } },
+        dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } })
+}
+
+@Composable
+internal fun DiscardDialog(vm: WorkoutViewModel, dismiss: () -> Unit) = AlertDialog(
     onDismissRequest = dismiss, title = { Text(stringResource(R.string.discard_confirm_title)) },
     text = { Text(stringResource(R.string.discard_confirm_message)) },
     confirmButton = { TextButton(onClick = { vm.discard(); dismiss() }) { Text(stringResource(R.string.discard)) } },
@@ -411,103 +360,42 @@ internal fun visibleExerciseCue(cue: ExerciseCue?, activeNotes: List<CoachNoteIt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, vm: WorkoutViewModel, notes: CoachNotesUiState, editable: Boolean) {
+private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, notes: CoachNotesUiState) {
     val row = exercise.row
-    var cueDismissed by rememberSaveable(row.id) { mutableStateOf(false) }
-    var editing by rememberSaveable(row.id) { mutableStateOf<String?>(null) }
-    // Timer writes also update the row. Only a correction or deletion ends the edit.
-    val edited = exercise.sets.firstOrNull { it.id == editing }
-    val values = edited?.let { Triple(it.load, it.reps, it.rir) }
-    val editStart = remember(editing) { values }
-    LaunchedEffect(values) { if (editing != null && values != editStart) editing = null }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Exercise actions live in the header menu (task 039: one ⋯ per screen).
-            Text(row.exerciseName, style = MaterialTheme.typography.titleLarge)
-            val activeNotes = notes.activeItemsFor(row.exerciseId)
-            activeNotes.forEach { item -> key(item.index) { CoachNoteBox(item, row.id, notes.note?.id.orEmpty()) } }
-            visibleExerciseCue(exercise.cue, activeNotes, cueDismissed)?.let { cue ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.exercise_cue, number(cue.load), cue.unit.name.lowercase(),
-                        cue.earlierReps, cue.laterReps), modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val label = stringResource(R.string.dismiss_exercise_cue)
-                    IconButton(onClick = { cueDismissed = true }, modifier = Modifier.semantics { contentDescription = label }) {
-                        Text("×", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
+        Text(row.exerciseName, style = MaterialTheme.typography.titleLarge)
+        notes.activeItemsFor(row.exerciseId).forEach { item -> key(item.index) { CoachNoteBox(item, row.id, notes.note?.id.orEmpty()) } }
+        row.substitutedFor?.let { id ->
+            Text(stringResource(R.string.instead_of, choices.firstOrNull { it.id == id }?.name
+                ?: stringResource(R.string.prescribed_exercise)))
+        }
+        BoxWithConstraints {
+            val stacked = maxWidth.value / LocalDensity.current.fontScale < 250f
+            val plan = PreviewValues("${row.plannedSets?.toString() ?: "–"} × ${range(row.plannedRepMin, row.plannedRepMax) ?: "–"}",
+                range(row.plannedRirMin, row.plannedRirMax) ?: "–", sessionPlanLoad(row.plannedLoad, row.plannedUnit, row.substitutedFor != null) ?: "–")
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (!stacked) PreviewTableRow("", PreviewValues(stringResource(R.string.preview_sets_reps), stringResource(R.string.label_rir), stringResource(R.string.label_load)), "", header = true)
+                PreviewTableRow(stringResource(R.string.preview_plan), plan, "", stacked = stacked)
+                val last = previewLast(exercise.previous)
+                if (last == null) Text(stringResource(R.string.no_previous_session), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else PreviewTableRow(stringResource(R.string.preview_last), last, previewDate(exercise.previousOn, LocalDate.now()), stacked = stacked)
             }
-            row.substitutedFor?.let { id ->
-                Text(stringResource(R.string.instead_of, choices.firstOrNull { it.id == id }?.name
-                    ?: stringResource(R.string.prescribed_exercise)))
+        }
+        HorizontalDivider()
+        Text(stringResource(R.string.logged_sets, exercise.sets.size.toString() + (row.plannedSets?.let { " / $it" } ?: "")), style = MaterialTheme.typography.titleSmall)
+        exercise.sets.forEachIndexed { setIndex, set ->
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.Center) {
+                Text(buildString {
+                    append("${setIndex + 1}. ${formatSet(set)}")
+                    set.rir?.let { append(" · RIR $it") }
+                    set.notes?.let { append(" — $it") }
+                })
+                DeltaHint(exercise.deltas[setIndex])
             }
-            BoxWithConstraints {
-                val stacked = maxWidth.value / LocalDensity.current.fontScale < 250f
-                val plan = PreviewValues("${row.plannedSets?.toString() ?: "–"} × ${range(row.plannedRepMin, row.plannedRepMax) ?: "–"}",
-                    range(row.plannedRirMin, row.plannedRirMax) ?: "–", sessionPlanLoad(row.plannedLoad, row.plannedUnit, row.substitutedFor != null) ?: "–")
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (!stacked) PreviewTableRow("", PreviewValues(stringResource(R.string.preview_sets_reps), stringResource(R.string.label_rir), stringResource(R.string.label_load)), "", header = true)
-                    PreviewTableRow(stringResource(R.string.preview_plan), plan, "", stacked = stacked)
-                    val last = previewLast(exercise.previous)
-                    if (last == null) Text(stringResource(R.string.no_previous_session), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else PreviewTableRow(stringResource(R.string.preview_last), last, previewDate(exercise.previousOn, LocalDate.now()), stacked = stacked)
-                }
-            }
-            HorizontalDivider()
-            Text(stringResource(R.string.logged_sets, exercise.sets.size.toString() + (row.plannedSets?.let { " / $it" } ?: "")), style = MaterialTheme.typography.titleSmall)
-            exercise.sets.forEachIndexed { setIndex, set ->
-                Column(Modifier.fillMaxWidth()) {
-                    val description = buildString {
-                        append("${setIndex + 1}. ${formatSet(set)}")
-                        set.rir?.let { append(" · RIR $it") }
-                        set.notes?.let { append(" — $it") }
-                    }
-                    var setMenu by remember(set.id) { mutableStateOf(false) }
-                    val details: @Composable (Modifier) -> Unit = { modifier ->
-                        FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.Center) {
-                            Text(description)
-                            DeltaHint(exercise.deltas[setIndex])
-                        }
-                    }
-                    val actions: @Composable () -> Unit = {
-                        TextButton(onClick = { editing = set.id }) { Text(stringResource(R.string.edit)) }
-                        Box {
-                            val label = stringResource(R.string.set_menu, setIndex + 1)
-                            IconButton(onClick = { setMenu = true }, modifier = Modifier.semantics { contentDescription = label }) { Text("⋯") }
-                            DropdownMenu(expanded = setMenu, onDismissRequest = { setMenu = false }) {
-                                DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { setMenu = false; vm.deleteSet(set.id); if (editing == set.id) editing = null })
-                            }
-                        }
-                    }
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        if (maxWidth.value / LocalDensity.current.fontScale < 240f) {
-                            Column {
-                                details(Modifier.fillMaxWidth())
-                                if (editable) Row(verticalAlignment = Alignment.CenterVertically) { actions() }
-                            }
-                        } else {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                details(Modifier.weight(1f))
-                                if (editable) actions()
-                            }
-                        }
-                    }
-                }
-            }
-            if (editable) {
-                HorizontalDivider()
-                Text(stringResource(if (editing == null) R.string.next_set else R.string.edit_set), style = MaterialTheme.typography.titleSmall)
-                // Replacement keeps the session row id. Restored drafts must also match the exercise.
-                key(row.exerciseId) { SetInput(exercise, edited, vm) { editing = null } }
-            }
-            var notes by rememberSaveable(row.id) { mutableStateOf(row.notes.orEmpty()) }
-            var notesExpanded by rememberSaveable(row.id) { mutableStateOf(false) }
-            TextButton(onClick = { notesExpanded = !notesExpanded }) { Text(notesLabel(row.notes)) }
-            if (notesExpanded) {
-                if (editable) {
-                    OutlinedTextField(notes, { notes = it }, label = { Text(stringResource(R.string.exercise_notes)) }, modifier = Modifier.fillMaxWidth())
-                    OutlinedButton(onClick = { vm.saveExerciseNotes(row.id, notes) }) { Text(stringResource(R.string.save_notes)) }
-                } else Text(row.notes.orEmpty())
-            }
+        }
+        var notesExpanded by rememberSaveable(row.id) { mutableStateOf(false) }
+        TextButton(onClick = { notesExpanded = !notesExpanded }) { Text(notesLabel(row.notes)) }
+        if (notesExpanded) Text(row.notes.orEmpty())
     }
 }
 
@@ -535,7 +423,7 @@ private fun CoachNoteMarker(item: CoachNoteItem) {
 }
 
 @Composable
-private fun notesLabel(notes: String?): String = stringResource(R.string.notes) +
+internal fun notesLabel(notes: String?): String = stringResource(R.string.notes) +
     if (notes.isNullOrEmpty()) "" else " · ${notes.take(30)}${if (notes.length > 30) "…" else ""}"
 
 private fun number(value: Double?): String = value?.let { if (it % 1.0 == 0.0) it.toLong().toString() else it.toString() }.orEmpty()
@@ -546,7 +434,7 @@ private fun range(min: Int?, max: Int?): String? = when {
 }
 
 @Composable
-private fun Prescription(row: SessionExerciseRow) {
+internal fun Prescription(row: SessionExerciseRow) {
     PrescriptionLine(row.plannedSets, row.plannedRepMin, row.plannedRepMax, row.plannedRirMin,
         row.plannedRirMax, sessionPlanLoad(row.plannedLoad, row.plannedUnit, row.substitutedFor != null))
 }
@@ -563,15 +451,7 @@ private fun PrescriptionLine(sets: Int?, repMin: Int?, repMax: Int?, rirMin: Int
 }
 
 @Composable
-private fun PreviousHint(previous: Prefill) {
-    // Up next shows last time's sets only; the date is on the exercise card (owner, 2026-11-19).
-    if (previous is Prefill.Previous && previous.sets.isNotEmpty()) {
-        Text(previousSummary(previous.sets), color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun DeltaHint(delta: SetDelta) {
+internal fun DeltaHint(delta: SetDelta) {
     val (symbol, label, color) = when (delta) {
         SetDelta.UP -> Triple("▲", R.string.delta_better, MaterialTheme.colorScheme.primary)
         SetDelta.SAME -> Triple("=", R.string.delta_same, MaterialTheme.colorScheme.onSurfaceVariant)
@@ -580,32 +460,6 @@ private fun DeltaHint(delta: SetDelta) {
     }
     val description = stringResource(label)
     Text(symbol, color = color, modifier = Modifier.semantics { contentDescription = description })
-}
-
-@Composable
-private fun SetInput(exercise: ExerciseUi, set: SetRow?, vm: WorkoutViewModel, cancel: () -> Unit) {
-    val focusManager = LocalFocusManager.current
-    val suggestion = exercise.suggestion
-    // Primitive keys are saveable and represent all fields of the suggestion.
-    val keys = arrayOf<Any?>(exercise.row.id, exercise.sets.size, set?.id, suggestion.load, suggestion.unit.name, suggestion.reps)
-    var load by rememberSaveable(*keys) { mutableStateOf(number(set?.load ?: if (set == null) suggestion.load else null)) }
-    var reps by rememberSaveable(*keys) { mutableStateOf(number(set?.reps ?: if (set == null) suggestion.reps else null)) }
-    var rir by rememberSaveable(*keys) { mutableIntStateOf(set?.rir ?: 1) }
-    val rirMax = maxOf(10, set?.rir ?: 1)
-    val unit = set?.unit?.uppercase()?.let(LoadUnit::valueOf) ?: suggestion.unit
-    if (set == null && exercise.previous is Prefill.Previous) Text(stringResource(R.string.suggested_previous), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (unit != LoadUnit.BODYWEIGHT) TextField(load, { load = it }, modifier = Modifier.weight(1f), label = { Text(if (set != null && set.unit == null) stringResource(R.string.label_load) else "${stringResource(R.string.label_load)} · ${unit.name.lowercase()}") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Next) }))
-        TextField(reps, { reps = it }, modifier = Modifier.weight(1f), label = { Text(stringResource(R.string.label_reps)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }))
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.label_rir), modifier = Modifier.weight(1f))
-        IconButton(onClick = { rir-- }, enabled = rir > 0, modifier = Modifier.size(48.dp).semantics { contentDescription = "Decrease RIR" }) { Text("−") }
-        Text(rir.toString(), modifier = Modifier.padding(horizontal = 12.dp))
-        IconButton(onClick = { rir++ }, enabled = rir < rirMax, modifier = Modifier.size(48.dp).semantics { contentDescription = "Increase RIR" }) { Text("+") }
-    }
-    Button(onClick = { focusManager.clearFocus(); vm.logSet(exercise.row.id, set?.id, load, unit, reps, rir.toString()) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(if (set == null) R.string.log_set else R.string.update_set)) }
-    if (set != null) TextButton(onClick = cancel) { Text(stringResource(R.string.cancel)) }
 }
 
 @Composable
@@ -624,11 +478,8 @@ internal fun ExercisePicker(choices: List<ExerciseRow>, inWorkout: Set<String>, 
 }
 
 @Composable
-private fun FinishSection(row: SessionRow, vm: WorkoutViewModel, requestFinish: () -> Unit) {
+private fun FinishSection(row: SessionRow, vm: WorkoutViewModel) {
     when {
-        row.status == "in_progress" -> OutlinedButton(onClick = requestFinish, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.finish_workout))
-        }
         row.status == "pushed" || (row.status == "finished" && row.uploadRequested) ->
             Button(onClick = vm::done, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.done)) }
     }
@@ -714,11 +565,11 @@ private fun UploadProgress(step: SyncStep) {
 }
 
 /** Mirrors SessionDao.discard: the workout never left the phone and Upload was not tapped. */
-private fun SessionRow.discardable(): Boolean =
+internal fun SessionRow.discardable(): Boolean =
     (status == "in_progress" || status == "finished") && !uploadRequested && number == null && baseRevision == null
 
 @Composable
-private fun MenuItem(icon: Int, text: String, onClick: () -> Unit, supporting: String? = null,
+internal fun MenuItem(icon: Int, text: String, onClick: () -> Unit, supporting: String? = null,
                      color: Color = Color.Unspecified, trailing: (@Composable () -> Unit)? = null) = ListItem(
     headlineContent = { Text(text, color = color) },
     supportingContent = supporting?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
@@ -729,52 +580,32 @@ private fun MenuItem(icon: Int, text: String, onClick: () -> Unit, supporting: S
     modifier = Modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
 )
 
-@Composable
-private fun MenuSection(title: String, subtitle: String? = null) =
-    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.Bottom) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-        subtitle?.let { Text("  $it", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-    }
-
-/** Bottom sheet behind the header ⋯ (owner redesign of the dropdown; task 039 merged the exercise menu in). */
+/** Bottom sheet behind the finished workout's ⋯. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WorkoutOptionsSheet(session: WorkoutUiState.Session, current: ExerciseUi?, vm: WorkoutViewModel,
-                                onSubstitute: (String) -> Unit, onEdit: () -> Unit,
-                                onQuickInput: () -> Unit, onNotes: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
+private fun WorkoutOptionsSheet(session: WorkoutUiState.Session, vm: WorkoutViewModel,
+                                onNotes: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
     val row = session.row
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
-            if (row.status == "in_progress") {
-                MenuItem(R.drawable.ic_reorder, stringResource(R.string.edit_workout), onEdit)
-                current?.let { exercise ->
-                    MenuItem(R.drawable.ic_notes, stringResource(R.string.quick_input), onQuickInput)
-                    val enabled = exercise.sets.isEmpty()
-                    ListItem(headlineContent = { Text(stringResource(R.string.replace_current, exercise.row.exerciseName)) },
-                        supportingContent = if (enabled) null else { { Text(stringResource(R.string.has_logged_sets)) } },
-                        leadingContent = { Icon(painterResource(R.drawable.ic_swap), contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable(enabled = enabled, role = Role.Button) { onSubstitute(exercise.row.id) }.padding(horizontal = 8.dp))
-                }
-                HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            }
             MenuItem(R.drawable.ic_notes, stringResource(R.string.session_notes), onNotes, supporting = row.notes?.takeIf { it.isNotBlank() })
-            ListItem(
-                headlineContent = { Text(stringResource(R.string.light_day)) },
-                supportingContent = { Text(stringResource(R.string.light_day_description)) },
-                leadingContent = { Icon(painterResource(R.drawable.ic_light_day), contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                trailingContent = { Switch(checked = row.light, onCheckedChange = null) },
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                modifier = Modifier.toggleable(value = row.light, role = Role.Switch, onValueChange = vm::setLight)
-                    .padding(horizontal = 8.dp),
-            )
-            if (row.status == "in_progress" && row.discardable()) {
+            LightDayItem(row, vm)
+            if (row.discardable()) {
                 HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 MenuItem(R.drawable.ic_delete, stringResource(R.string.discard_workout), onDiscard, color = MaterialTheme.colorScheme.error)
             }
         }
     }
 }
+
+@Composable
+internal fun LightDayItem(row: SessionRow, vm: WorkoutViewModel) = ListItem(
+    headlineContent = { Text(stringResource(R.string.light_day)) },
+    supportingContent = { Text(stringResource(R.string.light_day_description)) },
+    leadingContent = { Icon(painterResource(R.drawable.ic_light_day), contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+    trailingContent = { Switch(checked = row.light, onCheckedChange = null) },
+    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    modifier = Modifier.toggleable(value = row.light, role = Role.Switch, onValueChange = vm::setLight)
+        .padding(horizontal = 8.dp),
+)

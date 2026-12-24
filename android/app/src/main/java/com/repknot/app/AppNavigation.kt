@@ -72,7 +72,9 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
     BackHandler(enabled = showingLogger || nav.back() != null) {
         if (showingLogger) { focus = focus.copy(focused = false); nav = nav.copy(selected = RootTab.HOME, stacks = nav.stacks + (RootTab.HOME to emptyList())) } else back()
     }
-    Scaffold(bottomBar = {
+    // The in-progress logger draws behind the system bars and insets its own content.
+    val fullScreen = showingLogger && session.row.status == "in_progress"
+    Scaffold(contentWindowInsets = if (fullScreen) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets, bottomBar = {
         if (!showingLogger && !keyboardVisible && route != "coach-notes") NavigationBar {
             RootTab.entries.forEach { tab -> NavigationBarItem(selected = nav.selected == tab, onClick = {
                 if (tab == nav.selected && tab == RootTab.HOME && workoutState is WorkoutUiState.Preview) workout.closePreview()
