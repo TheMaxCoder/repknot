@@ -1,5 +1,5 @@
-# The last planned set opens the next exercise, a double tap logs one set, and Undo returns with
-# the same values.
+# The last planned set holds the exercise with what comes next, a double tap logs one set, Undo
+# brings the values back and Go to opens the next exercise.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
@@ -20,18 +20,21 @@ appId: com.repknot.app
     text: "Log set ${output.sets}"
     repeat: 2
     delay: 100
+# The finished exercise stays, with its comparison.
+- assertVisible: "${output.first}"
+- assertVisible: "Up next"
+- assertVisible: "Go to .*"
 - tapOn: "Undo"
 - assertVisible: "${output.first}"
 - assertVisible: "Set ${output.sets} of ${output.sets}"
 - assertVisible: "Log set ${output.sets}"
 - assertVisible: "77 reps"
 - tapOn: "Log set ${output.sets}"
+- tapOn: "Go to .*"
 - assertNotVisible: "${output.first}"
-- assertVisible: "Today: nothing logged"
+- assertVisible: "Set 1\\..*Today: not logged\\."
 - assertVisible: "Log set 1"
-# The clock still belongs to the exercise just rested, so its target names that exercise.
-- assertVisible: "${output.first.split(', exercise')[0]} · Target \\d+:\\d+"
 - tapOn: "Show all exercises"
-- assertVisible: "${output.sets} of ${output.sets} sets"
+- assertVisible: "1\\. .*, done, .*"
 - back
 - runFlow: common/discard-workout.yaml

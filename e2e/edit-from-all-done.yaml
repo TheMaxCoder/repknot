@@ -7,9 +7,9 @@ appId: com.repknot.app
 - tapOn: "Start workout"
 - repeat:
     while:
-      notVisible: "sets, all done|.* sets, all done"
+      notVisible: "All sets done"
     commands:
-      - tapOn: "Log set \\d+"
+      - tapOn: "Log set \\d+|Go to .*"
 - assertVisible: "Finish workout"
 - tapOn: ".*, exercise details"
 - tapOn: "Set 1 actions"
@@ -17,4 +17,5 @@ appId: com.repknot.app
 - assertVisible: "Editing set 1"
 - assertVisible: "Update set"
 - tapOn: "Cancel"
+- assertVisible: "All sets done"
 - runFlow: common/discard-workout.yaml

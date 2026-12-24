@@ -15,15 +15,15 @@ appId: com.repknot.app
 - tapOn: "Rest target [23]:00"
 - tapOn: "Add 30s to this rest.*"
 - back
-- assertVisible: "Target [23]:30"
+- assertVisible: ".*target [23]:30"
 - stopApp
 - launchApp
-- assertVisible: "Target [23]:30"
+- assertVisible: ".*target [23]:30"
 - runFlow: common/open-rest-rows.yaml
 - assertVisible: "Undo extra 30s.*"
 - back
 - tapOn: "Log set \\d+"
-- assertVisible: "Target [23]:00"
+- assertVisible: ".*target [23]:00"
 - runFlow: common/open-rest-rows.yaml
 - assertVisible: "Add 30s to this rest.*"
 - back

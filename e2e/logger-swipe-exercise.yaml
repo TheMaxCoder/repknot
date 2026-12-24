@@ -1,0 +1,31 @@
+# A sideways swipe on the table or the title changes exercise, and each keeps its unlogged values.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- copyTextFrom: ".*, exercise details"
+- evalScript: ${output.first = maestro.copiedText}
+- runFlow:
+    file: common/type-reps.yaml
+    env:
+      REPS: "44"
+- swipe:
+    start: "80%, 35%"
+    end: "20%, 35%"
+- assertNotVisible: "${output.first}"
+- runFlow:
+    file: common/type-reps.yaml
+    env:
+      REPS: "55"
+- swipe:
+    start: "20%, 35%"
+    end: "80%, 35%"
+- assertVisible: "${output.first}"
+- assertVisible: "44 reps"
+# The title swipes too.
+- swipe:
+    start: "80%, 11%"
+    end: "20%, 11%"
+- assertNotVisible: "${output.first}"
+- assertVisible: "55 reps"
+- runFlow: common/discard-workout.yaml

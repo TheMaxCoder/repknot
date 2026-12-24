@@ -1,14 +1,31 @@
-# The workout sheet lists every exercise; tapping one opens it in the logger.
+# The exercise list, opened by a tap on the progress line or a pull on the table, lists every
+# exercise, marks a finished one and opens the one tapped.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
 - tapOn: "Show all exercises"
-- assertVisible: "1\\. .*"
+- assertVisible: "1\\. .*, current, .*"
 - copyTextFrom: "2\\. .*"
-- evalScript: ${output.second = maestro.copiedText.slice(3)}
+- evalScript: ${output.second = maestro.copiedText.slice(3).split(',')[0]}
 - tapOn: "2\\. .*"
 - assertNotVisible: "Edit workout"
 - assertVisible: "${output.second}, exercise details"
 - assertVisible: "Set 1 of \\d+"
+- repeat:
+    while:
+      visible: "Log set \\d+"
+    commands:
+      - tapOn: "Log set \\d+"
+- assertVisible: "Up next"
+# Pull down on the table.
+- swipe:
+    start: "50%, 35%"
+    end: "50%, 70%"
+- assertVisible: "2\\. .*, done, current, .*"
+- tapOn: "1\\. .*"
+- assertVisible: "Set 1 of \\d+"
+- tapOn: "Show all exercises"
+- assertVisible: "2\\. .*, done, .*"
+- back
 - runFlow: common/discard-workout.yaml

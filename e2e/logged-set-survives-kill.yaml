@@ -3,17 +3,10 @@ appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
-# History varies. When comparable sessions exist, dismiss before logging.
-- runFlow:
-    when:
-      visible: "Last two sessions at .*"
-    commands:
-      - tapOn: "Dismiss exercise comparison"
-      - assertNotVisible: "Last two sessions at .*"
 - tapOn: "Log set 1"
-- assertVisible: "Today: set 1, .*"
+- assertVisible: "Set 1\\..*Today: [0-9].*"
 - stopApp
 - launchApp
-- assertVisible: "Today: set 1, .* reps, RIR 1.*"
+- assertVisible: "Set 1\\..*Today: .* reps, RIR 1.*"
 - assertVisible: "Log set 2"
 - runFlow: common/discard-workout.yaml

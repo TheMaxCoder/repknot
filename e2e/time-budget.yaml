@@ -18,7 +18,7 @@ appId: com.repknot.app
 - stopApp
 - launchApp
 - assertVisible: "Set 2 of 2"
-- assertVisible: "Today: set 1, .*"
+- assertVisible: "Set 1\\..*Today: [0-9].*"
 - runFlow: common/discard-workout.yaml
 - tapOn: "Preview"
 - assertVisible: "30 min"
