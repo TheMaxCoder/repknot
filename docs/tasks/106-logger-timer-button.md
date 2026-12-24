@@ -125,7 +125,8 @@ automatic switch in the background, features.json, change review.
 ## Progress
 - Step A done (2026-12-24): Google Sans Flex app-wide; Quick input removed; rest target, extra
   30 s, Session notes, the earlier-sessions cue and dictation are in the exercise sheet.
-- Step B not started.
+- Step B done (2026-12-24): timer button, large set table, one-row swipe controls, hold and
+  automatic switch, pull-down list, sideways swipe, flows and docs.
 
 ## Decisions and discoveries
 - Dictation keeps its 500-character cap for the transcript result (`DICTATION_LIMIT`); typing a
@@ -134,8 +135,22 @@ automatic switch in the background, features.json, change review.
   `This rest becomes 3:30` (or `3:00` for Undo); the target row always shows the saved target.
 - The sheet's cue follows the logger's rule: before the first logged set, not beside a coach note.
 - Session notes is in both the exercise and the workout sheet until Step B replaces the latter.
-- The logger screen still has its own coach note, cue and rest-target tap; Step B's layout
-  decides them.
+- Step B dropped the logger's coach note line, cue and rest-target tap; all are in the sheet.
+- A hold starts from the newest set's `loggedAt` as the screen sees it, not from the delayed
+  Undo event, so no frame offers an extra set in between.
+- An extra set on a finished exercise holds again, as `afterLog` moves on from it too.
+- With nothing unfinished, choosing an exercise shows its controls for an extra set; the list
+  then holds Finish.
+- Names that start with a proper name or adjective (`Romanian`, `Bulgarian`, a short list in
+  `midSentence`) keep their capital in `Go to` and `Then`.
+- A partly logged exercise that is not on screen shows its plan in the list (`3 sets, 80 kg`),
+  as the spec says for all but the current one.
+- A set without a load beside a plan that has one says `no load`. A bodyweight exercise without
+  a planned load shows `BW` in the plan line.
+- Under 600 dp of height (landscape, split screen) the whole column scrolls; the spec covered
+  portrait only.
+- Callbacks to local functions are lambdas, not `::name`: such references compare equal across
+  recompositions, and swipes acted on the first exercise until this was changed.
 - Two "type your message" dictation hints now say "Type instead".
 
 ## Verification
@@ -148,9 +163,17 @@ automatic switch in the background, features.json, change review.
 - Emulator, font scale 1.0 and 1.3: Home, logger and exercise sheet use the font, nothing clips;
   the sheet's set values wrap to two lines.
 - Not verified: dictation with real speech (needs the phone).
+- Step B: `scripts/check` passed; full `scripts/e2e` on `9e8f6af` (last `android/` change), 16/16
+  passed. Six touched flows also passed while building.
+- Emulator, gesture navigation (already its mode): a swipe along the bottom edge switched apps
+  and left the workout unchanged. Seen by hand: a held exercise waited under an open sheet past
+  the target and switched on closing it; it switched on return from Home; a force stop and a
+  rotation during a hold kept it; font scale 1.3; bodyweight; editing; all sets done.
+- Not verified: TalkBack by ear, system animations off, split screen, a timed set on screen
+  (JVM tests only), the phone itself.
 
 ## Handoff
 - Lead: update the `docs/features.json` checks and entries for Quick input, then rerun
   `scripts/check`.
-- Next: Step B. The exercise sheet already holds everything the new main screen drops; the workout
-  sheet is still the old one. Flows for the rest rows share `e2e/common/open-rest-rows.yaml`.
+- Lead: add `e2e/logger-swipe-exercise.yaml` and the new behaviour to `docs/features.json`,
+  check screens, then run the change review from `b6e5e0a`.
