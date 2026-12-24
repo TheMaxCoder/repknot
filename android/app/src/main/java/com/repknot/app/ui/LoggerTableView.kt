@@ -3,8 +3,6 @@ package com.repknot.app
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -13,10 +11,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -27,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import com.repknot.app.ui.theme.DeltaDown
 import com.repknot.app.ui.theme.DeltaUp
 import com.repknot.domain.SetDelta
+import kotlin.math.roundToInt
 
 private val SetColumn = 36.dp
 
@@ -57,16 +61,26 @@ internal fun LoggerTableView(table: LoggerTable, age: String?, next: Int?, scrol
             Text(stringResource(R.string.table_today), Modifier.weight(1f), color = dim, fontSize = 13.sp)
         }
         HorizontalDivider(color = line)
-        val nextRow = remember { BringIntoViewRequester() }
-        LaunchedEffect(next, table.rows.size) { if (next != null && next < table.rows.size) nextRow.bringIntoView() }
         BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth()) {
             val height = (maxHeight / table.rows.size).coerceIn(48.dp, 100.dp)
+            // Keeps the next set, or else the newest row, in view. Only the table moves, never the page.
+            val focus = (next ?: table.rows.lastIndex).coerceAtMost(table.rows.lastIndex)
+            var focused by remember { mutableStateOf(0 to 0) }
+            LaunchedEffect(focus, table.rows.size, focused, scroll.maxValue) {
+                val (top, bottom) = focused
+                if (top < scroll.value) scroll.animateScrollTo(top)
+                else if (bottom > scroll.value + scroll.viewportSize) scroll.animateScrollTo(bottom - scroll.viewportSize)
+            }
             Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
                 table.rows.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider(color = line)
-                    val tint = if (index == next) Modifier.bringIntoViewRequester(nextRow)
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(12.dp)) else Modifier
-                    Row(Modifier.fillMaxWidth().heightIn(min = height - 1.dp).then(tint).padding(horizontal = 4.dp)
+                    val tint = if (index == next) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+                        RoundedCornerShape(12.dp)) else Modifier
+                    val place = if (index == focus) Modifier.onPlaced {
+                        val top = it.positionInParent().y.roundToInt()
+                        focused = top to top + it.size.height
+                    } else Modifier
+                    Row(place.fillMaxWidth().heightIn(min = height - 1.dp).then(tint).padding(horizontal = 4.dp)
                         .clearAndSetSemantics { contentDescription = row.spoken }, verticalAlignment = Alignment.CenterVertically) {
                         Text("${index + 1}", Modifier.width(SetColumn), color = dim, fontSize = 15.sp)
                         SetCell(row.last, dim, FontWeight.Light, Modifier.weight(1f))

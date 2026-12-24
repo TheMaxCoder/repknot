@@ -137,8 +137,9 @@ internal fun ExerciseList(
 private fun ExerciseRow(row: ExerciseListRow, choose: () -> Unit) {
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val color = when {
-        row.current -> MaterialTheme.colorScheme.primary
+        // Done reads as done, also while the logger still holds that exercise.
         row.finished -> dim.copy(alpha = 0.7f)
+        row.current -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurface
     }
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = choose)
