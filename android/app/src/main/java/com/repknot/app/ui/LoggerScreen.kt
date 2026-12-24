@@ -293,7 +293,8 @@ private fun Header(exercise: ExerciseUi, light: Boolean, editingIndex: Int?, all
             Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, Modifier.padding(start = 4.dp).size(22.dp),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Column(Modifier.heightIn(min = 48.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Center) {
+        Row(Modifier.heightIn(min = 48.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
             val planned = exercise.row.plannedSets ?: 0
             val count = exercise.sets.size
             val dim = MaterialTheme.colorScheme.onSurfaceVariant
@@ -373,8 +374,8 @@ private fun OverviewTable(table: LoggerTable) {
 /** Table text never clips: it shrinks to its cell. */
 @Composable
 private fun Fit(text: String, size: TextUnit, color: Color, align: TextAlign = TextAlign.Center,
-                weight: FontWeight = FontWeight.Normal, lines: Int = 1) {
-    Text(text, Modifier.fillMaxWidth(), color = color, textAlign = align, fontWeight = weight, maxLines = lines,
+                weight: FontWeight = FontWeight.Normal, lines: Int = 1, fill: Boolean = true) {
+    Text(text, if (fill) Modifier.fillMaxWidth() else Modifier, color = color, textAlign = align, fontWeight = weight, maxLines = lines,
         softWrap = lines > 1, lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em),
         autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = size, stepSize = 0.5.sp))
 }
@@ -396,23 +397,21 @@ private fun Series(cells: List<LoggerCell>, size: TextUnit, color: Color, weight
                 else -> color
             }
             val mark = when (cell.delta) { SetDelta.UP -> "↑"; SetDelta.DOWN -> "↓"; else -> null }
-            Marked(Modifier.weight(1f), number = { Fit(cell.text, size, tone, weight = if (empty) FontWeight.Normal else weight) },
-                mark = mark?.let { { Text(it, color = tone, fontSize = size * 0.8f, maxLines = 1) } }, size = size)
+            Marked(Modifier.weight(1f),
+                number = { Fit(cell.text, size, tone, weight = if (empty) FontWeight.Normal else weight, fill = false) },
+                mark = mark?.let { { Text(it, color = tone, fontSize = size * 0.8f, maxLines = 1) } })
         }
     }
 }
 
 /** The number stays centred in its slot, with the mark just after it where there is room. */
 @Composable
-private fun Marked(modifier: Modifier, number: @Composable () -> Unit, mark: (@Composable () -> Unit)?, size: TextUnit) {
+private fun Marked(modifier: Modifier, number: @Composable () -> Unit, mark: (@Composable () -> Unit)?) {
     Layout({ Box { number() }; if (mark != null) Box { mark() } }, modifier) { measurables, constraints ->
         val width = constraints.maxWidth
         val arrow = measurables.getOrNull(1)?.measure(Constraints())
         val room = (width - (arrow?.width ?: 0)).coerceAtLeast(0)
-        // As wide as the text wants, but never more than the slot leaves.
-        val natural = measurables[0].maxIntrinsicWidth(Constraints.Infinity).coerceIn(0, room)
-        val text = if (arrow == null) room else if (natural > 0) natural else minOf(room, (size.toPx() * 1.3f).toInt())
-        val placed = measurables[0].measure(Constraints(minWidth = text, maxWidth = text))
+        val placed = measurables[0].measure(Constraints(maxWidth = room))
         val height = maxOf(placed.height, arrow?.height ?: 0)
         layout(width, height) {
             val x = ((width - placed.width) / 2).coerceAtMost(room - placed.width).coerceAtLeast(0)
