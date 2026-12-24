@@ -755,5 +755,108 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F052",
+    "area": "workout",
+    "description": "While a workout is in progress, one screen shows Plan, Last and Today set by set above the rest clock, with better or worse sets marked by colour and arrow, and never lists a prefilled value as done",
+    "steps": [
+      "Start a workout with earlier sessions: Today shows only dashes while the controls are prefilled",
+      "Log a set with more reps than last time at the same weight and RIR: it appears under Today, coloured with an up arrow",
+      "Log one with fewer reps: it is marked with a down arrow"
+    ],
+    "check": "test:app:com.repknot.app.LoggerTableTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F053",
+    "area": "workout",
+    "description": "Logging the last planned set opens the next unfinished exercise, a double tap logs one set, and Undo removes that set and brings back its exercise and values",
+    "steps": [
+      "Log every planned set of an exercise, double-tapping Log on the last one",
+      "The next exercise opens with nothing logged",
+      "Tap Undo within a few seconds: the first exercise is back with the same reps, weight and RIR to log"
+    ],
+    "check": "e2e/logger-advance-undo.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F054",
+    "area": "workout",
+    "description": "Weight steps by one plate, or through the weights logged before for that exercise and then by 0.5 kg past the heaviest; any other weight can be typed",
+    "steps": [
+      "On an exercise in plates, tap the weight's right chevron: it goes up by one",
+      "On one in kg with earlier sessions, step up: each step is the next weight used before, then 0.5 kg more",
+      "Tap the number, type a weight in between and log it"
+    ],
+    "check": "test:domain:com.repknot.domain.LoadStepTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F055",
+    "area": "workout",
+    "description": "Tapping the logger's bottom line lists every exercise with its set progress; swiping the line changes exercise",
+    "steps": [
+      "Tap the line at the bottom of the logger: every exercise shows with its logged and planned sets, finished ones too",
+      "Tap one: it opens",
+      "Swipe the line left and right: the next and previous exercise open"
+    ],
+    "check": "e2e/remaining-exercises.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F056",
+    "area": "workout",
+    "description": "During rest a wave fills the logger toward the target while Log stays available, and past the target the clock keeps counting and shows how far over it is",
+    "steps": [
+      "Log a set: the clock counts up and the wave rises behind the controls",
+      "Wait past the target: the clock turns warm and shows the time over",
+      "Log the next set without any other tap"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F057",
+    "area": "workout",
+    "description": "A logged set can be corrected from the exercise's sheet, also when every set is done, and Update set never logs another set",
+    "steps": [
+      "Finish every planned set, tap the exercise name and choose Edit on a set: it opens in the controls",
+      "Double-tap Update set: the set count does not change"
+    ],
+    "check": "e2e/edit-from-all-done.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F058",
+    "area": "workout",
+    "description": "An exercise note typed in the logger but not saved is still there after closing and reopening the exercise's sheet",
+    "steps": [
+      "Tap the exercise name, open Notes and type without saving",
+      "Close the sheet and open it again: the typed text is still there"
+    ],
+    "check": "e2e/exercise-note-draft.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
