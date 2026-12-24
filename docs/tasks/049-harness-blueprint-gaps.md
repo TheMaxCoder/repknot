@@ -68,7 +68,7 @@ checks on the docs themselves. One gap at a time; each closed gap gets a steerin
 - Witness model (2026-12-24): Haiku 5.5 got 16 of 16 verdicts right on eight checks, half of them on a
   build with planted bugs, for under a cent and under three minutes per run. GPT-6 Luna raised one false alarm on the
   good build; its run on the broken build is still to be repeated. Haiku is the default.
-- The full-suite rule before a push is unchanged; relaxing it for small review fixes is the owner's call.
+- Small review fixes no longer need a second full suite before a push (owner decision, 2026-12-24).
 - After about three tasks: are findings caught at lower steps than before? If not, drop the risk tables.
 
 ## Verification

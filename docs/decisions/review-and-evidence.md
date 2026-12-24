@@ -22,6 +22,10 @@ the remote tip; it never blocks. Fixes for a report get one follow-up review of 
 only (`scripts/change-review <reviewed head>`); its findings are fixed in the batch only for data
 loss, a crash, a security problem or a fix that does not work, and otherwise become a task.
 
+Before the push, small fixes need only the affected flows; other fixes need the full device suite again
+([what counts as small](../harness/verification.md#small-review-fixes)). An install on the owner's phone
+always needs the full suite.
+
 **Why.** An owner-run review once found three regressions that the author, the lead's diff
 review (which compares code with the lead's own spec), the privacy gate and the weekly review
 all missed; reading the code with "what did the user have before?" in mind catches them.
@@ -38,7 +42,8 @@ push (rounds without end, each with a full device run).
 changes code after a report needs another (smaller) review. Minor follow-up findings wait one
 push in a task. Device-only problems still depend on the emulator checks (e2e flows and `scripts/witness`).
 
-**Revisit when** reports are mostly noise, or reviews keep missing regressions found later.
+**Revisit when** reports are mostly noise, reviews keep missing regressions found later, or a fix
+that skipped the full suite breaks another screen.
 
 ## 2. Weekly fresh-eyes review (ADR 007)
 
@@ -81,7 +86,7 @@ automatically on a pass (a script cannot tell a check that proves nothing); Maes
 (rules are better proven by unit tests); a Markdown checklist (easy to rewrite silently).
 
 **Consequences.** Flags lag the code by one push. `scripts/check` must run on a batch's final
-commit before each change review, and a clean full `scripts/e2e` pass must cover it: one on an
+commit before each change review (small fixes after it: see 1), and a clean full `scripts/e2e` pass must cover it: one on an
 earlier commit counts while `android/` and `e2e/` are unchanged since (`scripts/features status`
 says so), so a docs- or scripts-only commit does not force a rerun; while building, only the
 touched journeys' flows run. Evidence is per flow, so after a failure `scripts/e2e --failed`

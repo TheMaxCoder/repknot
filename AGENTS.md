@@ -68,9 +68,10 @@ task file, before checking a UI, data or sync change, and when triaging a review
   emulator yourself only to debug step by step or to judge a new design.
 - A mistake that returns or reaches the owner's phone gets a stronger check and a
   [steering-log](docs/harness/steering-log.md) entry.
-- Before a batch's change review, and again after fixing its findings, the full suite must cover the
-  final commit. `scripts/features status` says so on its first line; if not, run `scripts/e2e`, then
-  `scripts/init --stop`.
+- The full suite must cover the final commit before a batch's change review and before any install on
+  the owner's phone. `scripts/features status` says so on its first line; if not, run `scripts/e2e`, then
+  `scripts/init --stop`. After fixing review findings, [small fixes](docs/harness/verification.md#small-review-fixes)
+  need only the affected flows; anything else needs the full suite again.
 
 ## Feature list
 `docs/features.json` says what the app does and whether a reviewer saw it proven
@@ -101,8 +102,8 @@ commit (not push) on `main`.
   `scripts/change-review` on the unpushed commits; triage every finding (fixed, task, dismissed with reason; plus its `Prevent:` line), run `scripts/features apply <report>`,
   and commit the report with `docs/features.json`
   ([review and evidence decisions](docs/decisions/review-and-evidence.md)).
-- If you fixed findings, rerun `scripts/check`, cover the final commit with the full suite again
-  (above), then review only the fixes (`scripts/change-review <reviewed head>`). From that follow-up review, fix in this batch only
+- If you fixed findings, rerun `scripts/check`, cover the final commit with the full suite, or
+  the affected flows for small fixes (above), then review only the fixes (`scripts/change-review <reviewed head>`). From that follow-up review, fix in this batch only
   data loss, a crash, a security problem or a fix that does not work; file the rest as a task.
 - Reviewers re-run checks rather than trusting reports, and verify claims against the diff.
 - For a reproducible bug fix, write the smallest regression test first. Run it against

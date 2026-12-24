@@ -60,6 +60,15 @@ Leads and workers use it instead of driving the emulator and reading screenshots
 - It is not evidence for `docs/features.json`; a check worth repeating becomes an e2e flow.
 - It waits while another run uses the emulator. It never uploads or signs out unless given `--allow`.
 
+### Small review fixes
+After fixing a change review's findings, running only the affected flows is enough for a push (owner
+decision, 2026-12-24) when every fix:
+- changes how one screen looks or behaves, in that screen's own files, and
+- touches no saving, sync, database, navigation, theme, timer or other code that another screen uses.
+
+If in doubt, it is not small: run the full suite. List the flows you ran under `Verified:` and the skipped
+suite under `Not verified:`. The full suite still runs before any install on the owner's phone.
+
 ## After a review: learn from each finding
 In the report's Triage, every finding gets a `Prevent:` line: the test or check that now catches it at
 the lowest step that can, or `one-off` and why. `scripts/check-docs` counts them.
