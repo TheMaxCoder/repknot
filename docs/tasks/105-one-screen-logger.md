@@ -21,7 +21,7 @@ rest, and the top rows stay visible.
 - Layout A / Split, small clock, auto-advance with Undo, as in the reference.
 - Coach note: one quiet line above the clock until the exercise's first set is logged; full text in
   the exercise sheet.
-- Weight step: fitted to the weights logged before for that exercise, see Load step.
+- Weight step: plates by 1; other weights walk through those logged before, then 0.5 kg. See Load step.
 - Up next and Show/Hide remaining exercises are removed. Quick input and Light day stay, in sheets.
 
 ## Scope
@@ -61,7 +61,7 @@ Out (do not modify): Home, preview, `WorkoutEditor`, History, Progress, Room sch
 - Each is one control: swipe sideways or tap a chevron to step; tap the number to type it in a small
   dialog with the system keyboard. Typing keeps today's rules (`parseSetInput`: half reps, comma).
 - Steps: reps 1, RIR 1 (0 to `max(10, saved)`, starts at 1), weight by Load step. Never below 0, reps
-  never below 1 by stepping. An empty value steps up from 0. Haptic tick per step.
+  never below 1 by stepping. Empty reps step up from 0. Haptic tick per step.
 - A swipe starts after 9 dp sideways, 30 dp per step (23 dp for the half-width ones), gives up when the
   finger moves mostly vertically, and restores the start value if cancelled. The controls and the
   workout line exclude the system back gesture.
@@ -102,14 +102,23 @@ note, Light day, Discard (same rule and confirmation), Finish workout.
   (check 320 dp wide, and font scale 1.5).
 
 ## Load step
-`loadStep(loads, unit)` in `domain`, pure. The first step of which every given load is a multiple:
-kg 2.5, 2, 1.25, 1, 0.5 · lb 5, 2.5, 2, 1 · plates 1, 0.5. Nothing fits: 1. No loads: the first.
-Input: this exercise's loads in this unit from its last 8 recorded sessions, plus the suggested load.
-Not today's sets, so the step cannot change mid-workout.
+Owner (2026-12-24): plates move one by one; for dumbbells the weights used before are the reference,
+because the gym only has certain ones; past the heaviest there is no reference, so 0.5 kg a step.
+Exercises do not record their equipment, so the rule goes by unit, not by guessing from names.
+
+`stepLoad(from, steps, known, unit)` in `domain`, pure; `steps` is signed and applied one at a time:
+- plates: 1 per step, `known` ignored;
+- otherwise move to the next heavier or lighter weight in `known`; above the heaviest or below the
+  lightest move by 0.5 kg (1 lb), stopping at the heaviest or lightest on the way back in, so up then
+  down returns to the same weight; with nothing known, 0.5 kg (1 lb) both ways;
+- never below 0; results rounded to 2 decimals.
+`known`: distinct loads recorded for this exercise in this unit, all history plus today's sets.
+A weight between known ones is typed. With no weight at all, stepping opens the typing dialog.
+Test: a typed value between known weights, both edges, there-and-back, empty `known`, 0, plates.
 
 ## Plan
 Commit each step; `scripts/check` passes at each.
-- [ ] 1. Pure logic with JVM tests: `loadStep`; `setDelta` split so a draft can be compared with a
+- [ ] 1. Pure logic with JVM tests: `stepLoad`; `setDelta` split so a draft can be compared with a
       previous `PastSet` (the old signature delegates); `afterLog` and the recreate rule; table model
       (`app/LoggerTable.kt`) for every case under Top. Extend `ExerciseUi` with plain data only.
 - [ ] 2. Logger screen: `ui/LoggerScreen.kt`, `ui/LoggerControls.kt`, `ui/RestWave.kt`. The view model
