@@ -47,6 +47,12 @@ class LoadStepTest {
         assertEquals(0.83, step(0.333, 1, emptyList()), 0.0)
     }
 
+    @Test fun aKnownWeightIsNeverRounded() {
+        val known = listOf(8.0, 10.625, 12.5)
+        assertEquals(10.625, step(12.5, -1, known), 0.0)
+        assertEquals(8.0, step(12.5, -2, known), 0.0)
+    }
+
     @Test fun platesMoveOneByOne() {
         assertEquals(10.0, step(9.0, 1, listOf(9.0, 12.0), LoadUnit.PLATES), 0.0)
         assertEquals(7.0, step(9.0, -2, listOf(3.0, 12.0), LoadUnit.PLATES), 0.0)
