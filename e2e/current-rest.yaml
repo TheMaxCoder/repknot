@@ -3,25 +3,28 @@ appId: com.repknot.app
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
 - tapOn: "Log set \\d+"
-- runFlow: common/open-quick-input.yaml
-- assertVisible: "Messages stay on this device. Timer targets upload with the workout."
-- assertVisible: "Rest target: [23]:00"
-- tapOn: "Add 30s to this rest"
-- assertVisible: "Rest target: [23]:30"
-- tapOn: "Undo extra 30s"
-- assertVisible: "Rest target: [23]:00"
-- tapOn: "Add 30s to this rest"
-- tapOn: "Close"
+- runFlow: common/open-rest-rows.yaml
+- assertVisible: "Rest target [23]:00"
+- tapOn: "Add 30s to this rest.*"
+- assertVisible: "Undo extra 30s.*"
+- tapOn: "Undo extra 30s.*"
+- assertVisible: "Add 30s to this rest.*"
+# The target row toggles the saved target in place; a second tap puts it back.
+- tapOn: "Rest target [23]:00"
+- assertVisible: "This rest becomes [23]:30"
+- tapOn: "Rest target [23]:00"
+- tapOn: "Add 30s to this rest.*"
+- back
 - assertVisible: "Target [23]:30"
 - stopApp
 - launchApp
-- runFlow: common/open-quick-input.yaml
-- assertVisible: "Rest target: [23]:30"
-- assertVisible: "Undo extra 30s"
-- tapOn: "Cancel"
+- assertVisible: "Target [23]:30"
+- runFlow: common/open-rest-rows.yaml
+- assertVisible: "Undo extra 30s.*"
+- back
 - tapOn: "Log set \\d+"
-- runFlow: common/open-quick-input.yaml
-- assertVisible: "Rest target: [23]:00"
-- assertVisible: "Add 30s to this rest"
-- tapOn: "Cancel"
+- assertVisible: "Target [23]:00"
+- runFlow: common/open-rest-rows.yaml
+- assertVisible: "Add 30s to this rest.*"
+- back
 - runFlow: common/discard-workout.yaml

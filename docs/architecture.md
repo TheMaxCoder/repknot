@@ -20,8 +20,9 @@ comparison. Below: reps, weight and RIR as swipeable controls (tap the number to
 button and a workout line with one segment per exercise. Only the middle and controls scroll, and
 only when they cannot fit. Weight steps through the loads recorded for that exercise and unit,
 with 0.5 kg (1 lb) outside them; plates step by 1 (`LoadStep.kt`).
-The exercise sheet (tap the name) holds the plan, coach notes, per-set Edit and Delete, Undo last
-set or Swap exercise, the exercise note and Quick input. The workout sheet (tap or, for the
+The exercise sheet (tap the name) holds the plan, coach notes, the earlier-sessions cue, per-set
+Edit and Delete, the rest target and this rest's extra 30 seconds, Undo last set or Swap exercise,
+the exercise note with dictation, and Session notes. The workout sheet (tap or, for the
 neighbouring exercise, swipe the line) lists every exercise and holds Edit workout, Session notes,
 Light day, Discard and Finish.
 
@@ -96,7 +97,7 @@ trigger another review on their own. No new Android storage or authority.
 Live Health briefs use this same notes path ([coaching decisions](decisions/coaching.md) 2, 4):
 a scheduled laptop check compares upload metadata with its watermark and reviews on a
 change or when the weekly review is due; the database's empty per-session broadcast is no longer used. Health rechecks the
-export before publication. Quick input remains device-local.
+export before publication.
 
 Coach notes ([coaching decisions](decisions/coaching.md) 2): coach tools publish
 append-only briefs with `scripts/repknot publish-notes`; each refresh caches only the newest one
@@ -142,7 +143,7 @@ and a target saved on an unplanned day is never retired by the program.
 Task 088 records the effective target and included extra seconds
 on the initiating set. Default changes, extension and undo affect only the unique current set;
 ordinary set edits keep its settings. The fields travel with explicit workout upload, never
-with a Quick input message. Missing values stay unknown. Neither a target nor the time
+by themselves. Missing values stay unknown. Neither a target nor the time
 between log taps measures rest.
 The logger's values are typed in dialogs, so no keyboard covers it; the editor keeps the rest
 strip with progress (task 035).
@@ -369,14 +370,9 @@ older match. Active exercise notes take precedence.
 Dismissal stays in the logger's saved UI state. No session write,
 target adjustment or provider call is involved.
 
-Task 062 adds Quick input to the active workout,
-opened from the exercise sheet. Explicit category selection routes text. Exercise questions retain the
-session and exercise references and can be revisited by exercise. App ideas
-use a separate device-wide inbox with no workout metadata. Both stay in app
-private storage outside backup, Room, sync and the workout log. Like local
-workouts they survive sign-out on this single-owner installation. Deleting
-a draft workout does not delete inbox items. Text never executes a command
-or opens an issue. There is no automatic forwarding.
+Task 106 removed Quick input (tasks 062 and 065 added it). Feedback and questions go in workout
+and exercise notes, which upload with the workout. Files it saved on a phone stay in app private
+storage; nothing reads, migrates or deletes them.
 
 Task 063 lets the user add 30 seconds once
 to the selected exercise's current rest or undo before the original deadline.
@@ -386,12 +382,11 @@ the session. The timer and alerts use the same derived target. A new set or
 base target invalidates the extension. The normal target toggle still works
 from the saved default. No pending action is stored.
 
-Task 065 adds optional dictation to both Quick
-input categories. On Android 12+ use only the platform on-device recognizer
-when available. Request microphone access explicitly; granting it does not
-start listening. Each press has a disposable recognizer. Only its final result
-may append to the current editable draft. Cancel on background or context
-change and ignore late callbacks. No audio is stored by the app. No generic
+Task 065 adds optional dictation, offered under the exercise note field. On Android 12+ use only
+the platform on-device recognizer when available. Request microphone access explicitly; granting it
+does not start listening. Each press has a disposable recognizer. Only its final result may append
+to the current note draft, up to 500 characters (typing is not limited). Cancel on background or
+when the field closes and ignore late callbacks. No audio is stored by the app. No generic
 recognizer, remote fallback, automatic save or command interpretation.
 
 ## Intentional deferrals

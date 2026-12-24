@@ -123,9 +123,34 @@ Screens at default and large font, app-switch swipe on the emulator with gesture
 automatic switch in the background, features.json, change review.
 
 ## Progress
+- Step A done (2026-12-24): Google Sans Flex app-wide; Quick input removed; rest target, extra
+  30 s, Session notes, the earlier-sessions cue and dictation are in the exercise sheet.
+- Step B not started.
 
 ## Decisions and discoveries
+- Dictation keeps its 500-character cap for the transcript result (`DICTATION_LIMIT`); typing a
+  note is not limited. While dictating, the note field and Save are locked.
+- The rest rows act on the rest they are drawn for. The extra-time row says
+  `This rest becomes 3:30` (or `3:00` for Undo); the target row always shows the saved target.
+- The sheet's cue follows the logger's rule: before the first logged set, not beside a coach note.
+- Session notes is in both the exercise and the workout sheet until Step B replaces the latter.
+- The logger screen still has its own coach note, cue and rest-target tap; Step B's layout
+  decides them.
+- Two "type your message" dictation hints now say "Type instead".
 
 ## Verification
+- Step A: `:app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :data:lintDebug
+  :app:testDebugUnitTest :data:testDebugUnitTest :domain:test` passed, as did `check-docs`,
+  `test-e2e-evidence`, `test-code-map`, `check-code-map`, `test-ui-storage`, `check-ui-storage`.
+- `scripts/check` stops at feature validation: F022 and F025 name the deleted
+  `e2e/quick-input.yaml` (lead's edit).
+- `scripts/e2e` with `current-rest`, `edit-during-rest`, `exercise-note-draft`: 3/3 passed.
+- Emulator, font scale 1.0 and 1.3: Home, logger and exercise sheet use the font, nothing clips;
+  the sheet's set values wrap to two lines.
+- Not verified: dictation with real speech (needs the phone).
 
 ## Handoff
+- Lead: update the `docs/features.json` checks and entries for Quick input, then rerun
+  `scripts/check`.
+- Next: Step B. The exercise sheet already holds everything the new main screen drops; the workout
+  sheet is still the old one. Flows for the rest rows share `e2e/common/open-rest-rows.yaml`.

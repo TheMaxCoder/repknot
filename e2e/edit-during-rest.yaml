@@ -13,9 +13,9 @@ appId: com.repknot.app
     env:
       REPS: "876"
 - assertVisible: "Update set"
-- runFlow: common/open-quick-input.yaml
-- tapOn: "Add 30s to this rest"
-- tapOn: "Close"
+- runFlow: common/open-rest-rows.yaml
+- tapOn: "Add 30s to this rest.*"
+- back
 - assertVisible: "Update set"
 - assertVisible: "876 reps"
 - tapOn: "Cancel"

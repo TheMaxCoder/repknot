@@ -44,7 +44,8 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
   today. Retire that saving and point the owner to the exercise note (with the existing
   dictation), which uploads with the workout. Keep Quick input's rest action (task 063)
   or move it next to the rest strip; feature entries are never edited, so record the
-  removal as new entries.
+  removal as new entries. Done in task 106: Quick input is gone and the rest action is in the
+  exercise sheet.
 - **"Done for you" in the brief.** Each automatic action appears as a brief item with its
   undo ("Moved today's sets to <new exercise>. Write `Coach: undo` in a note to reverse").
   No notifications and no new approval screen.
@@ -66,7 +67,7 @@ one's evaluation where one is tracked. These limits live in code, not only in pr
    reviewer decides; brief reports it with undo. Room/sync impact checked first.
 4. **Change limits in code** (Health): weekly proposal budget, safety exception,
    waiting for evaluation. Done with the weekly review (2026-12-23): one proposal a week.
-5. **Quick input** after decision 1 (app slice with e2e flow).
+5. **Quick input** after decision 1 (app slice with e2e flow). Done in task 106.
 6. Later: exploring reviewer with read-only tools instead of the full bundle, measured
    with the run log against today's token counts.
 

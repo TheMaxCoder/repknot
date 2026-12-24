@@ -34,7 +34,7 @@ finished workout's screen offers only Done once its upload is requested (or Uplo
 legacy unrequested one).
 
 The in-progress logger is one screen with no menu or footer (task 105): the exercise name opens
-that exercise's sheet (sets, notes, swap, Quick input), the workout line at the bottom opens the
+that exercise's sheet (sets, rest target, notes, swap), the workout line at the bottom opens the
 workout's sheet (exercise list, editor, Light day, Discard, Finish) and a swipe on it changes
 exercise. A finished exercise advances to the next unfinished one, with Undo. Log stays
 available during rest, and there is no Ready step.

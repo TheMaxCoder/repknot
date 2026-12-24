@@ -44,7 +44,7 @@ one weekly brief of 1–3 items, due from each Sunday, and after an upload an up
 a workout note needs an answer or a lift earned its next load (owner decision 2026-12-23).
 Code refuses items that keep a load, repeat an earlier brief or cite no evidence; the model
 only proposes text. Feedback and questions come from
-ordinary uploaded workout notes; Quick input stays on the phone. The phone caches only the
+ordinary uploaded workout notes, the only input (Quick input was removed in task 106). The phone caches only the
 newest brief and shows it on Home and in the logger; opened and done marks are device-local.
 
 **Why.** The useful outcome of a review is a few reminders for the next sessions, wanted on

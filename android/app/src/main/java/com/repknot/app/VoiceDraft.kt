@@ -4,6 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
+/** The longest draft dictation will produce; typing is not limited. */
+internal const val DICTATION_LIMIT = 500
+
 internal interface VoiceCapture {
     fun start(result: (String?) -> Unit, error: (VoiceState) -> Unit)
     fun stop()
@@ -39,7 +42,7 @@ internal class VoiceDraft(private val append: (String) -> Unit) {
                     val combined = draft + separator + words
                     when {
                         words.isEmpty() -> finish(VoiceState.Retry)
-                        !validQuickInput(combined) -> finish(VoiceState.TooLong)
+                        combined.length > DICTATION_LIMIT -> finish(VoiceState.TooLong)
                         else -> {
                             finish(VoiceState.Idle)
                             append(combined)

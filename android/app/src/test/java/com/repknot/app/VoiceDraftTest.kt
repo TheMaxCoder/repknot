@@ -92,7 +92,7 @@ class VoiceDraftTest {
             begin("typed").result(result)
             assertEquals(VoiceState.Retry, voice.state)
         }
-        val prefix = "a".repeat(QUICK_INPUT_LIMIT - 2)
+        val prefix = "a".repeat(DICTATION_LIMIT - 2)
         begin(prefix).result("bc")
         assertEquals(VoiceState.TooLong, voice.state)
         assertTrue(drafts.isEmpty())

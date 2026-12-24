@@ -12,7 +12,7 @@ appId: com.repknot.app
 - inputText: "unsaved draft"
 - hideKeyboard
 - back
-- assertNotVisible: "Quick input"
+- assertNotVisible: "Exercise notes"
 - tapOn: ".*, exercise details"
 - scrollUntilVisible:
     element: "unsaved draft"

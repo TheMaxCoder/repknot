@@ -1,0 +1,7 @@
+# From the logger: exercise name → the exercise sheet, scrolled to its rest rows.
+appId: com.repknot.app
+---
+- tapOn: ".*, exercise details"
+- scrollUntilVisible:
+    element: "(Add 30s to this rest|Undo extra 30s).*"
+    direction: DOWN

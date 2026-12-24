@@ -53,8 +53,7 @@ starts the upload and never waits for it.
 - `app/ui/WavyProgress.kt` — wavy bar for rest and upload
 - `app/debug/DebugRestAlertReceiver.kt` — debug-only adb hook that posts rest alerts and check-in reminders
 
-## Quick input and voice
-- `app/QuickInputOwner.kt`, `app/QuickInputStore.kt`, `app/ui/QuickInputDialog.kt` — quick questions and ideas (the dialog also extends rest); file store with atomic replace
+## Voice
 - `app/VoiceDraft.kt`, `app/OnDeviceVoice.kt`, `app/ui/VoiceInput.kt` — hold-to-talk dictation; on-device recognizer only, never the default one
 
 ## History

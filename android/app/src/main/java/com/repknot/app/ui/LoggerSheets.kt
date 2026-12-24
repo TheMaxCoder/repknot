@@ -38,16 +38,12 @@ fun LoggerSheets(
     var swap by rememberSaveable { mutableStateOf<String?>(null) }
     var notesOpen by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
-    val context = exercise?.let { QuestionContext(session.row.id, it.row.id, it.row.exerciseId) }
-    var quickOpen by remember(context) { mutableStateOf(false) }
-    var captured by remember(context) { mutableStateOf<CurrentRestKey?>(null) }
-
     // Typed but unsaved exercise notes, by exercise row; kept here because closing the sheet drops its state.
     var noteDrafts by rememberSaveable { mutableStateOf(emptyMap<String, String>()) }
 
-    if (sheet == LoggerSheet.EXERCISE && exercise != null) ExerciseSheet(session, exercise, vm, notes, close,
-        editSet, undoLastSet, noteDrafts[exercise.row.id], { noteDrafts = noteDrafts + (exercise.row.id to it) }, swap = { close(); swap = exercise.row.id },
-        quickInput = { close(); captured = vm.currentRest.value.key; quickOpen = true })
+    if (sheet == LoggerSheet.EXERCISE && exercise != null) ExerciseSheet(session, exercise, vm, notes, now, close,
+        editSet, undoLastSet, noteDrafts[exercise.row.id], { noteDrafts = noteDrafts + (exercise.row.id to it) },
+        swap = { close(); swap = exercise.row.id }, sessionNotes = { close(); notesOpen = true })
     if (sheet == LoggerSheet.WORKOUT) WorkoutSheet(session, selectedId, vm, now, close, open,
         editWorkout = { close(); editWorkout() }, sessionNotes = { close(); notesOpen = true },
         discard = { close(); confirmDiscard = true }, finish = { close(); finish() })
@@ -60,10 +56,6 @@ fun LoggerSheets(
     }
     if (notesOpen) SessionNotesDialog(session.row, vm) { notesOpen = false }
     if (confirmDiscard && session.row.discardable()) DiscardDialog(vm) { confirmDiscard = false }
-    if (quickOpen && context != null) {
-        val rest by vm.currentRest.collectAsState()
-        QuickInputDialog(context, exercise.row.exerciseName, captured, rest, now, vm::changeCurrentRest) { quickOpen = false }
-    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,8 +75,9 @@ private fun lastSetText(set: PastSet): String =
 
 @Composable
 private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi, vm: WorkoutViewModel, notes: CoachNotesUiState,
-                          close: () -> Unit, editSet: (SetRow) -> Unit, undoLastSet: (ExerciseUi) -> Unit,
-                          noteDraft: String?, draftNote: (String) -> Unit, swap: () -> Unit, quickInput: () -> Unit) = LoggerBottomSheet(close) {
+                          now: () -> Long, close: () -> Unit, editSet: (SetRow) -> Unit, undoLastSet: (ExerciseUi) -> Unit,
+                          noteDraft: String?, draftNote: (String) -> Unit, swap: () -> Unit,
+                          sessionNotes: () -> Unit) = LoggerBottomSheet(close) {
     val row = exercise.row
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val last = (exercise.previous as? Prefill.Previous)?.sets.orEmpty()
@@ -97,6 +90,12 @@ private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi,
         }
         Text(if (last.isEmpty()) stringResource(R.string.no_previous_session)
             else stringResource(R.string.last_time_on, previewDate(exercise.previousOn, LocalDate.now())), color = dim)
+        // Like the logger's line, only before the first logged set and never beside an active coach note.
+        visibleExerciseCue(exercise.cue, notes.activeItemsFor(row.exerciseId), dismissed = false)
+            ?.takeIf { exercise.sets.isEmpty() }?.let { cue ->
+                Text(stringResource(R.string.exercise_cue, loggerNumber(cue.load), cue.unit.name.lowercase(),
+                    cue.earlierReps, cue.laterReps), style = MaterialTheme.typography.bodySmall, color = dim)
+            }
         notes.activeItemsFor(row.exerciseId).forEach { item ->
             val style = coachNoteStyle(item.kind)
             Surface(shape = MaterialTheme.shapes.small, color = style.container, modifier = Modifier.fillMaxWidth()) {
@@ -139,16 +138,50 @@ private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi,
         }
     }
     HorizontalDivider(Side.padding(vertical = 8.dp))
+    RestItems(session, exercise, vm, now)
     if (exercise.sets.isNotEmpty()) MenuItem(R.drawable.ic_delete, stringResource(R.string.undo_last_set), { undoLastSet(exercise) })
     else MenuItem(R.drawable.ic_swap, stringResource(R.string.swap_exercise), swap)
     val note = noteDraft ?: row.notes.orEmpty()
     var noteOpen by rememberSaveable(row.id) { mutableStateOf(note != row.notes.orEmpty()) }
     MenuItem(R.drawable.ic_notes, notesLabel(row.notes), { noteOpen = !noteOpen })
-    if (noteOpen) Column(Side, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(note, draftNote, label = { Text(stringResource(R.string.exercise_notes)) }, modifier = Modifier.fillMaxWidth())
-        OutlinedButton(onClick = { vm.saveExerciseNotes(row.id, note) }) { Text(stringResource(R.string.save_notes)) }
+    if (noteOpen) NoteEditor(row.id, note, draftNote) { vm.saveExerciseNotes(row.id, note) }
+    MenuItem(R.drawable.ic_notes, stringResource(R.string.session_notes), sessionNotes,
+        supporting = session.row.notes?.takeIf { it.isNotBlank() })
+}
+
+/** The exercise's saved rest target and, while the running rest is this exercise's, its one-off extra time. */
+@Composable
+private fun RestItems(session: WorkoutUiState.Session, exercise: ExerciseUi, vm: WorkoutViewModel, now: () -> Long) {
+    val row = exercise.row
+    val overrides by vm.restOverrides.collectAsState()
+    val target = restTargetS(row.exerciseId, exercise.programRestS, overrides)
+    MenuItem(R.drawable.ic_bell, stringResource(R.string.sheet_rest_target, restText(target.toLong())),
+        { vm.toggleRestTarget(row.exerciseId, exercise.programRestS) })
+    val rest by vm.currentRest.collectAsState()
+    // A tap may only change the rest this row was drawn for, never one that replaced it meanwhile.
+    val shown = rest.key
+    val action = currentRestAction(shown, rest.key, row.id, now(), rest.extension)
+    if (shown == null || action == null) return
+    val undo = action == CurrentRestAction.Undo
+    MenuItem(R.drawable.ic_bell, stringResource(if (undo) R.string.rest_undo else R.string.rest_add),
+        { vm.changeCurrentRest(shown, row.id, action) },
+        supporting = stringResource(R.string.rest_becomes,
+            restText((shown.baseTargetS + if (undo) 0 else EXTRA_REST_S).toLong())))
+}
+
+/** Typing always works; dictation appends to the same draft. */
+@Composable
+private fun NoteEditor(rowId: String, note: String, draftNote: (String) -> Unit, save: () -> Unit) {
+    val append by rememberUpdatedState(draftNote)
+    val voice = remember(rowId) { VoiceDraft { append(it) } }
+    val dictating = voice.state.active
+    Column(Side, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Locked while dictating, so the transcript cannot overwrite words typed meanwhile.
+        OutlinedTextField(note, draftNote, enabled = !dictating, label = { Text(stringResource(R.string.exercise_notes)) },
+            modifier = Modifier.fillMaxWidth())
+        VoiceInput(voice, note, enabled = true)
+        OutlinedButton(enabled = !dictating, onClick = save) { Text(stringResource(R.string.save_notes)) }
     }
-    MenuItem(R.drawable.ic_notes, stringResource(R.string.quick_input), quickInput)
 }
 
 @Composable
