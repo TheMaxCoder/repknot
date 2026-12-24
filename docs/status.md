@@ -14,6 +14,7 @@ owner both results (they decide whether it joins the harness guide), then delete
 Expires: 2027-01-31.
 
 ## Open work
+- App: [105 — One-screen logger](tasks/105-one-screen-logger.md) (in progress; owner-approved design).
 - App: [099 — A changed rest target applies on every day and stays](tasks/099-rest-target-every-day.md) (F045 passed review; owner's phone check pending).
 - App: [100 — Prove the waiting-to-upload row; a way out for a refused workout](tasks/100-upload-row-proof.md) (B built; screen proof left for F043 and F049–F051).
 - App: 101 — Two logger fixes (built; F048 check left).

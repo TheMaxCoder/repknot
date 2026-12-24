@@ -1,0 +1,141 @@
+# 105 — One-screen logger
+
+Status: in progress · Starting commit: `126b644` · Branch: `main` (not pushed, not on the phone)
+
+## Outcome
+The in-progress workout is one full screen the owner can use without scrolling: comparison table on
+top, rest wave and a quiet clock in the middle, swipeable reps, weight and RIR above an anchored Log
+button and workout line. It replaces the scrolling card, the ⋯ menu, Up next, the remaining-exercises
+button and the footer. Everything the old logger could do is still reachable.
+
+Visual reference (ignored by Git): `work/ui-exploration/clock-balance.html` at its default 48%.
+Rendered: Rest, Overtime and Home at the top of the page. Its header buttons and size slider are demo
+tools. Its colours and step constants are samples: use the app theme and real state.
+
+## How it is used
+Log → rest → hear the chime → lift without touching the phone → log. Sometimes several sets are logged
+back to back. Between sets the owner reads the top rows. So: no Ready step, Log is never disabled by
+rest, and the top rows stay visible.
+
+## Owner decisions (2026-12-24)
+- Layout A / Split, small clock, auto-advance with Undo, as in the reference.
+- Coach note: one quiet line above the clock until the exercise's first set is logged; full text in
+  the exercise sheet.
+- Weight step: fitted to the weights logged before for that exercise, see Load step.
+- Up next and Show/Hide remaining exercises are removed. Quick input and Light day stay, in sheets.
+
+## Scope
+In: the in-progress logger, its two sheets, the supporting pure functions, e2e flows, docs.
+The finished, pushed and conflict states keep today's screen (`SessionScreen`), minus Up next and the
+remaining-exercises button; Previous/Next exercise stays there.
+Out (do not modify): Home, preview, `WorkoutEditor`, History, Progress, Room schema, DAOs, sync,
+`docs/features.json` (lead), notification and alarm code, any new dependency.
+
+## Behaviour
+### Top (never scrolls away while resting)
+- Exercise name with a chevron (opens the exercise sheet). Right: `Set 3 of 4`; `Extra set` past the
+  plan; `Set 2` when the exercise has no plan. `Light day` shows beside it on a light workout. For 7 s
+  after a log this spot is an **Undo** button.
+- Table: columns Reps, RIR, unit; rows Plan, Last, Today. Position n in a row is set n, so values
+  line up under each other. Slots = max(planned, last, logged); shrink text above 3 and above 4.
+- Today holds saved sets only. A prefill is never shown there. Empty slots are `–`.
+- Today's reps carry the existing `SetDelta`: colour plus ↑ or ↓; SAME and NONE have no mark.
+- Load: one number when all sets share it, otherwise each in order (F048). Header is the unit; a value
+  in another unit carries its own. Bodyweight shows `BW`. Timed sets show `45s` in the reps column.
+  A substitute's plan load is `–`. No history: the Last row reads "No previous session".
+- TalkBack: one spoken sentence per row, with "better/same/below last time" for Today.
+- Errors (`vm.error`) show under the table.
+
+### Middle
+- Rest wave: fills the whole screen behind the content from the bottom, `restProgress` high, wavy top
+  edge, full at the target. Reuse the phase approach in `WavyProgress.kt` (stops with animations off).
+- Clock: elapsed `restText`, about 44 sp, light weight, smaller than reps. Under it a bell and
+  `Target 3:00`; a tap calls the existing `toggleRestTarget` for the rested exercise.
+- Past the target it keeps counting, turns warm and says `0:20 over`.
+- Notification, chime, extension and the 15 minute cut-off are unchanged. No rest: no clock.
+- The one-line slot above the clock: the active coach note, else the existing exercise comparison with
+  its dismiss button. Gone after the first logged set. Tapping a note opens the exercise sheet.
+
+### Bottom (anchored)
+- Reps large, full width. Below, weight and RIR side by side. Bodyweight has no weight control.
+- Each is one control: swipe sideways or tap a chevron to step; tap the number to type it in a small
+  dialog with the system keyboard. Typing keeps today's rules (`parseSetInput`: half reps, comma).
+- Steps: reps 1, RIR 1 (0 to `max(10, saved)`, starts at 1), weight by Load step. Never below 0, reps
+  never below 1 by stepping. An empty value steps up from 0. Haptic tick per step.
+- A swipe starts after 9 dp sideways, 30 dp per step (23 dp for the half-width ones), gives up when the
+  finger moves mostly vertically, and restores the start value if cancelled. The controls and the
+  workout line exclude the system back gesture.
+- TalkBack: value and unit are announced and adjustable; chevrons are "More reps", "Less weight", etc.
+- After the draft is changed, an arrow beside reps previews the comparison. Untouched prefill: none.
+- Log button: `Log set 3`. It ignores taps until the set is stored and for 400 ms more, so a double tap
+  cannot log into the next exercise.
+- Workout line: one segment per exercise, the current one split by set, elapsed minutes at the end.
+  Tap opens the workout sheet; swipe goes to the next or previous exercise (also as TalkBack actions).
+
+### Logging, advancing, undoing
+- `afterLog(loggedId, exercises)` in `ExerciseSelection.kt`, pure:
+  - logged exercise has no positive target, or is below it → stay;
+  - else the next unfinished exercise after it, wrapping round → open it;
+  - none unfinished (`remainingExercises` rule, no target counts as 1) → all done.
+- A recreated screen with no valid selection applies the same rule to the newest logged set.
+- Undo deletes that set (`deleteSet`), returns to its exercise and restores the values as they were.
+  Rest falls back to the previous set by itself, because it derives from the newest logged set.
+- All done: full wave, total sets, `Finish workout` in the Log position. Finish keeps its confirmation.
+  Opening an exercise from the line or list returns to the logger, so extra sets stay possible.
+
+### Exercise sheet (tap the name)
+Plan line, "Instead of …", date of last time, coach notes (full), table of set / last time / today;
+each logged set keeps `Set N actions` with Edit and Delete, and shows its set note. Then Undo last set,
+or Swap exercise when nothing is logged; exercise note; Quick input.
+- Edit closes the sheet and loads the set into the bottom controls: position reads `Editing set 2`
+  with Cancel, the button reads `Update set`. The set keeps its unit. Only a correction, deletion or
+  Cancel ends it, never a timer write (F031).
+
+### Workout sheet (tap the line)
+All exercises with plan and set segments (finished ones too); tap opens one. Then Edit workout, workout
+note, Light day, Discard (same rule and confirmation), Finish workout.
+
+### Kept
+- An unfinished draft survives switching exercise, the editor, rotation and Home and back; it does not
+  follow a replacement (F030).
+- Small screens and large fonts: Log and the workout line stay put; the rest scrolls if it cannot fit
+  (check 320 dp wide, and font scale 1.5).
+
+## Load step
+`loadStep(loads, unit)` in `domain`, pure. The first step of which every given load is a multiple:
+kg 2.5, 2, 1.25, 1, 0.5 · lb 5, 2.5, 2, 1 · plates 1, 0.5. Nothing fits: 1. No loads: the first.
+Input: this exercise's loads in this unit from its last 8 recorded sessions, plus the suggested load.
+Not today's sets, so the step cannot change mid-workout.
+
+## Plan
+Commit each step; `scripts/check` passes at each.
+- [ ] 1. Pure logic with JVM tests: `loadStep`; `setDelta` split so a draft can be compared with a
+      previous `PastSet` (the old signature delegates); `afterLog` and the recreate rule; table model
+      (`app/LoggerTable.kt`) for every case under Top. Extend `ExerciseUi` with plain data only.
+- [ ] 2. Logger screen: `ui/LoggerScreen.kt`, `ui/LoggerControls.kt`, `ui/RestWave.kt`. The view model
+      reports the stored set (id, exercise, draft values) so Undo and advance wait for the save.
+- [ ] 3. `ui/LoggerSheets.kt`; remove what the logger no longer uses, with its strings.
+- [ ] 4. e2e: update the flows below, add `e2e/logger-advance-undo.yaml`.
+- [ ] 5. Docs: `architecture.md`, `decisions/navigation.md` §2, code map (`--confirm`).
+
+Colours: the wave uses `primaryContainer`, Log uses `onPrimaryContainer` with `primaryContainer` text.
+Up, down and overtime are fixed light tones in `ui/theme`, since a dynamic palette cannot promise them.
+
+## Verification
+- Worker, JVM: step 1 rules, each with a test that fails without the rule.
+- Worker, emulator: `scripts/init`, then the touched flows with `scripts/e2e`: current-rest,
+  edit-during-rest, logged-set-survives-kill, quick-input, replace-draft, start-and-discard-workout,
+  time-budget, workout-review, remaining-exercises (rewrite for the workout sheet) and the new one.
+  Screenshots of rest, overtime, all done, both sheets, at default size, 320 dp and font scale 1.5.
+- Lead: full `scripts/e2e` on the final commit, `scripts/check`, change review, feature entries.
+- Owner, later: swipe feel, readability in the gym, chime on the phone.
+
+## Known, unchanged
+Last shows the most recent session even if it was a light day; arrows compare with the last non-light
+one. Existing behaviour, kept.
+
+## Progress and discoveries
+(none yet)
+
+## Handoff
+Next: step 1.
