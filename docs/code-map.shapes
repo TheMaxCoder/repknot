@@ -15,6 +15,8 @@ app/ExerciseSelection.kt	class ExerciseCompletion
 app/HistoryMapping.kt	class HistoryExercise
 app/HistoryViewModel.kt	class HistoryUiState, class HistoryViewModel
 app/LocalWorkoutReviewOwner.kt	class LocalReviewState, class LocalWorkoutReviewOwner
+app/LoggerDraft.kt	class LoggerValues
+app/LoggerTable.kt	class LoggerCell, class LoggerPlan, class LoggerRow, class LoggerTable
 app/MainActivity.kt	class MainActivity
 app/NavigationState.kt	class LoggerFocus, class NavigationState, class RootTab
 app/NetworkValidation.kt	class NetworkValidation
@@ -72,6 +74,7 @@ data/coachLab/LabCoach.kt	class LabCoach
 domain/Body.kt	class BodySummary, class BodyTrend, class BodyVerdict, class CheckIn
 domain/CoachNotes.kt	class CoachNoteGroups, class CoachNoteItem
 domain/ExerciseCue.kt	class ExerciseCue
+domain/LoadStep.kt	
 domain/Program.kt	class LoadUnit, class PastExercise, class PastSession, class PastSet, class Prescription, class Program, class ProgramWorkout, interface Prefill
 domain/Progress.kt	class Comparison, class DipAlert, class DipAlertKind, class DipState, class DipStatus, class ExerciseProgress, class Exposure, class ProgressStatus, class SessionDip, class SetDelta, interface ProgressReason, interface TodayTarget
 domain/TimeBudget.kt	class TimePlan
