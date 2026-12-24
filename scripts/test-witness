@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# Exercise scripts/witness without a device or a model: stub adb, maestro, magick, claude and init.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp"/{scripts,bin,e2e/common,android}
+cp scripts/witness "$tmp/scripts/"
+cd "$tmp"
+touch e2e/common/start-at-home.yaml
+printf '#!/bin/sh\nexit 0\n' > scripts/init
+printf '#!/bin/sh\necho home >> "%s/log"\n' "$tmp" > bin/maestro
+printf '#!/bin/sh\nfor last; do :; done\ncat > "$last"\n' > bin/magick
+# The emulator: a navigation style, a font size, one screen of buttons.
+echo gestural > nav; echo 1.0 > font; echo installed-1 > build
+cat > bin/adb <<STUB
+#!/bin/sh
+cd "$tmp"; shift 2; all="\$*"
+case "\$all" in
+  "shell cmd overlay list"*) echo "[x] com.android.internal.systemui.navbar.\$(cat nav)" ;;
+  "shell cmd overlay enable-exclusive"*) echo "\${all##*navbar.}" > nav ;;
+  "shell settings get"*) cat font ;;
+  "shell settings put"*) echo "\${all##* }" > font ;;
+  "shell dumpsys package"*) cat build ;;
+  "exec-out uiautomator"*) cat screen.xml ;;
+  "exec-out screencap"*) printf '\211PNG' ;;
+  "shell input"*) echo "\$*" >> log ;;
+esac
+STUB
+button() { echo "<node clickable=\"true\" text=\"\" content-desc=\"\" bounds=\"[0,$1][400,$(($1+100))]\"><node text=\"$2\" content-desc=\"\" clickable=\"false\" bounds=\"[100,$(($1+20))][300,$(($1+80))]\"/></node>"; }
+echo "<?xml version='1.0'?><hierarchy>$(button 0 'Log set 1')$(button 200 Finish)$(button 400 'Review &amp; upload')$(button 600 'Finish workout')</hierarchy>" > screen.xml
+cat > bin/claude <<'STUB'
+#!/bin/sh
+cat > /dev/null
+. "$MODEL_SCRIPT" > "$XDG_RUNTIME_DIR/model.log" 2>&1
+echo '{"result": "done", "total_cost_usd": 0.01}'
+STUB
+chmod +x bin/* scripts/init
+git init -q
+git add e2e
+git -c user.name=Fixture -c user.email=fixture@example.com commit -qm fixture
+export PATH="$tmp/bin:$PATH" XDG_RUNTIME_DIR="$tmp" REPKNOT_EMULATOR_SERIAL=emulator-1 MODEL_SCRIPT="$tmp/model" WITNESS_MODEL=claude/haiku WITNESS_PACE=0
+unset REPKNOT_EMULATOR_HELD
+die() { echo "test-witness: $1" >&2; cat out >&2; exit 1; }
+# expect <exit> <text in the output> <name> [witness args]
+expect() {
+  local want=$1 text=$2 name=$3; shift 3
+  : > log; : > model.log
+  scripts/witness "$@" > out 2>&1 && got=0 || got=$?
+  [ "$got" = "$want" ] || die "$name: exit $got, expected $want"
+  # What the model was told counts as output too.
+  cat model.log >> out
+  grep -qF -- "$text" out || die "$name: no '$text'"
+  [ "$(cat nav) $(cat font)" = "gestural 1.0" ] || die "$name: left the emulator at $(cat nav) $(cat font)"
+  [ ! -e repknot-witness-restore.json ] || die "$name: left a restore file"
+}
+
+cat > task.md <<'MD'
+# T
+## Risks
+| What could go wrong | Harm | Step | Check |
+|---|---|---|---|
+| a | b | 2 | a unit test |
+| a | b | 4 | `e2e/flow.yaml` |
+| a | b | 2, 4 | Open Notes: the strip is visible |
+| a | b | 6 | owner |
+MD
+expect 0 '1. Open Notes: the strip is visible' 'only step-4 rows without a flow' --list task.md
+[ "$(wc -l < out)" = 1 ] || die 'listed other rows'
+
+ok='./device see a; ./device verdict 1 pass shots/01-a.png "it is there"'
+echo "./device nav buttons; ./device font 2.0; $ok" > model
+expect 0 'PASS    1. one' 'pass, settings put back' one
+[ "$(grep -c home log)" = 2 ] || die 'did not start and end on Home'
+echo "$ok" > model
+expect 2 'no verdict recorded' 'a missing verdict is unsure' one two
+grep -qF 'open these yourself: 1, 2 (one pass' out || die 'did not name what to open'
+echo "$ok; ./device verdict 1 fail shots/01-a.png 'cut off'" > model
+expect 1 'FAIL    1. one' 'the last verdict counts' one
+echo './device verdict 1 pass shots/09.png "sure"' > model
+expect 2 'no such screenshot' 'no pass without a screenshot' one
+echo 'exit 1' > model
+expect 2 'no answer from claude/haiku' 'the model failed' one
+
+echo "./device tap 'Log set 1'; ./device tap Finish; ./device tap 20 110; ./device tap 'Review & upload'; ./device tap 'Finish workout'; $ok" > model
+expect 0 'refused: "Finish" is blocked' 'blocked buttons' one
+[ "$(grep -c 'input tap' log)" = 2 ] || die 'tapped a blocked button, or refused an allowed one'
+[ "$(grep -c refused out)" = 3 ] || die 'expected three refusals (by label, by coordinates, upload)'
+expect 0 'refused: "Review & upload"' 'an allowed button' --allow Finish one
+[ "$(grep -c 'input tap' log)" = 4 ] || die '--allow did not open Finish'
+
+# Two sessions share the emulator: a pass must not come from the other one's build.
+echo "$ok; echo installed-2 > '$tmp/build'; ./device see b; ./device verdict 2 pass shots/01-a.png 'fine'" > model
+expect 2 'another build was installed during the run' 'the app was replaced' one two
+grep -qF 'PASS    1. one' out && grep -qF 'UNSURE  2. two' out || die 'recorded a verdict on the other build'
+
+# A killed run cannot clean up; the next one does.
+echo '{"nav": "gestural", "font": "1.0"}' > repknot-witness-restore.json
+echo threebutton > nav; echo 2.0 > font
+echo "$ok" > model
+expect 0 'PASS' 'repairs what a killed run left' one
+echo './device nav buttons; kill -TERM $(ps -o ppid= -p $$); sleep 5' > model
+expect 2 '' 'a stopped run cleans up' one
+
+REPKNOT_EMULATOR_SERIAL=R5CT expect 2 'is not an emulator' 'never a phone' one
+echo 'test-witness: ok'

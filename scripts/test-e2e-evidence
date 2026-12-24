@@ -25,7 +25,7 @@ else
 fi
 STUB
 chmod +x bin/maestro scripts/init
-export PATH="$tmp/bin:$PATH"
+export PATH="$tmp/bin:$PATH" XDG_RUNTIME_DIR="$tmp"  # its own emulator lock
 expect() {
     actual=$(scripts/features status | awk '$1 == "F001" { print $4 }')
     [ "$actual" = "$1" ] || { echo "$2: expected $1, got $actual" >&2; exit 1; }

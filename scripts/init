@@ -12,6 +12,8 @@
 # stopped rather than left unwatched. `systemctl --user list-timers repknot-emulator-idle`
 # shows when. REPKNOT_EMULATOR_IDLE_MIN overrides the 30 minutes, for testing.
 # Only ever talks to the emulator serial, never to a phone that may also be attached.
+# While scripts/e2e or scripts/witness holds the emulator, this waits instead of replacing the app
+# under them, and --stop refuses (they set REPKNOT_EMULATOR_HELD for their own call).
 # Local config (paths stay out of this public repo), from the environment, the checkout's .env,
 # then the machine file ~/.config/repknot/local.env (so a clone or worktree finds the same emulator):
 #   REPKNOT_AVD               AVD name (default Repknot_API36)
@@ -54,6 +56,7 @@ online() { [ "$(a get-state 2>/dev/null)" = device ]; }
 booted() { [ "$(a shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
 
 UNIT=repknot-emulator
+lock="${XDG_RUNTIME_DIR:-/tmp}/repknot-emulator.lock"
 IDLE_MIN="${REPKNOT_EMULATOR_IDLE_MIN:-30}"
 unit_active() { systemctl --user is-active --quiet "$UNIT"; }
 stop_emulator() {
@@ -80,10 +83,18 @@ case "${1:-}" in
   "") ;;
   --no-install) install=0 ;;
   --stop)
+    [ -n "${REPKNOT_EMULATOR_HELD:-}" ] || flock -n "$lock" true || fail "scripts/e2e or scripts/witness is using the emulator" \
+      "leave it: it stops itself ${IDLE_MIN} min after the last scripts/init"
     if stop_emulator; then echo "Stopped $SERIAL"; else echo "$SERIAL is not running"; fi
     exit 0 ;;
   *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac
+
+# Another run is using the emulator: wait for it. The lock is only tested here, not kept.
+if [ -z "${REPKNOT_EMULATOR_HELD:-}" ] && ! flock -n "$lock" true; then
+  echo "Waiting for the emulator: scripts/e2e or scripts/witness is using it"
+  flock -w 1800 "$lock" true || fail "the emulator stayed busy for 30 minutes" "see who runs scripts/e2e or scripts/witness"
+fi
 
 # 1. Emulator: reuse it if running, otherwise cold boot (~30 s; state persists between boots
 #    like a real phone). Snapshot boots (~6 s) are not used: they roll back the app's data, and

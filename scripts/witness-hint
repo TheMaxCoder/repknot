@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Claude Code PostToolUse hook (.claude/settings.json): on a session's second hand-made screen
+# check (screencap or uiautomator over adb), remind it once of scripts/witness. Never blocks.
+set -uo pipefail
+input="$(cat)"
+command -v jq >/dev/null || exit 0
+command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)"
+[[ $command =~ adb.*(screencap|uiautomator) ]] || exit 0
+[[ $command == *scripts/witness* ]] && exit 0
+dir="${XDG_RUNTIME_DIR:-/tmp}/repknot-witness-hint"
+mkdir -p "$dir" || exit 0
+find "$dir" -type f -mtime +7 -delete 2>/dev/null
+# A subagent counts on its own: it is often the one doing the screen checks.
+state="$dir/$(jq -r '"\(.session_id)-\(.agent_id // "main")" | gsub("[^A-Za-z0-9-]"; "")' <<<"$input")"
+count=$(( $(cat "$state" 2>/dev/null || echo 0) + 1 ))
+echo "$count" > "$state"
+[ "$count" -eq 2 ] || exit 0
+jq -n '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext:
+  "Second hand-made screen check in this session. If you are checking how screens look or behave, hand it to scripts/witness \"check\" ... (or a task file) and open only what it names. Carry on yourself if you are debugging step by step or judging a new design (docs/harness/verification.md)."}}'

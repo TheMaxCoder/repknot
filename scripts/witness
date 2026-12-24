@@ -1,0 +1,487 @@
+#!/usr/bin/env -S python3 -I
+"""Check screens on the test emulator with a cheap model and report what it saw.
+
+Usage: scripts/witness docs/tasks/NNN-*.md     the task's step-4 risks that name no e2e flow
+       scripts/witness "check" ["check" ...]   checks written by hand
+       --list         print the checks and stop
+       --no-install   use the app already on the emulator
+       --allow LABEL  let it tap a blocked button (repeatable; see BLOCKED below)
+
+Write a check as something that is true or false on a screen, and say how to get there:
+"Log a set, then open Notes: the rest strip sits above the system navigation bar".
+
+It installs the current build with scripts/init, starts from Home, lets the model tap through
+the app, then puts the emulator back (navigation, font size, a leftover workout), even when
+interrupted. If another build is installed meanwhile, it stops. Per check: pass, fail or unsure, with a screenshot. Open every fail and unsure and
+the pass it names; a missing verdict counts as unsure. This is not evidence for
+docs/features.json: only scripts/check and scripts/e2e are.
+
+Results: .check-results/witness/<run>/ and one line in .check-results/witness.jsonl (ignored).
+Exit: 0 all pass · 1 a fail · 2 unsure, or it could not run.
+Env: WITNESS_MODEL (default claude/haiku; pi model names work, e.g. openai-codex/gpt-6-luna),
+WITNESS_THINKING (medium).
+"""
+import datetime, fcntl, json, os, random, re, shutil, signal, subprocess, sys, tempfile, time
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+MODEL = os.environ.get("WITNESS_MODEL", "claude/haiku")
+THINKING = os.environ.get("WITNESS_THINKING", "medium")
+APP = "com.repknot.app"
+TIMEOUT = 1200
+LOCK_WAIT = 1800
+RUNTIME = os.environ.get("XDG_RUNTIME_DIR") or tempfile.gettempdir()
+LOCK = os.path.join(RUNTIME, "repknot-emulator.lock")
+RESTORE = os.path.join(RUNTIME, "repknot-witness-restore.json")
+RESULTS = ("pass", "fail", "unsure")
+PACE = float(os.environ.get("WITNESS_PACE", "1"))  # scripts/test-witness sets 0: nothing to wait for
+# Buttons that reach the backend or sign the test account out.
+BLOCKED = re.compile(r"^(finish|sign (in|out)|.*\bupload)$", re.I)
+NAV = {"gestures": "gestural", "buttons": "threebutton"}
+
+SYSTEM = """You check screens of an Android app, Repknot (a workout logger), on a test emulator and
+report what is really there. You did not build it and you do not fix it. A wrong "pass" is the
+worst thing you can do; "unsure" is a good answer whenever you could not reach or clearly see it.
+
+Your only tool for the app is ./device, run from the current directory. Coordinates are pixels
+of the screenshots it saves. Every action prints the elements then on screen with their centres.
+  ./device list                      elements on screen now
+  ./device tap "Label" | tap X Y     --twice for a quick double tap, --long for a long press
+  ./device swipe X1 Y1 X2 Y2 [ms]    also for scrolling
+  ./device type "text"               into the focused field; ./device clear empties it
+  ./device back | home | relaunch    relaunch force-stops the app and opens it again
+  ./device nav gestures|buttons      system navigation style
+  ./device font 1.0|1.3|2.0          system font size
+  ./device wait SECONDS
+  ./device see NAME                  saves a screenshot and prints its path; Read it to look
+  ./device zoom X Y W H NAME         saves that area at full size, for small text and edges
+  ./device verdict N pass|fail|unsure SCREENSHOT "what you saw"
+
+For each check:
+1. Get to the screen. The flows in e2e/ and e2e/common/ show labels and how to start a workout.
+2. Take a screenshot in the state the check is about and Read it. The element list proves that
+   text exists, not that it is visible, uncut or in the right place; only the picture does.
+3. Record a verdict at once, naming the screenshot that shows it. Describe what is in the
+   picture ("the strip ends 20 px above the buttons"), not what should be there.
+Anything else that looks broken on the way: say so in your last message.
+
+Use invented data only. Some buttons are blocked on purpose; do not look for a way around them.
+Do not run anything except ./device. Finish with one or two sentences; the verdicts are the report.
+"""
+
+
+def pause(seconds):
+    time.sleep(seconds * PACE)
+
+
+def fail(problem, fix):
+    print(f"witness: FAILED {problem}\n  FIX: {fix}", file=sys.stderr)
+    sys.exit(2)
+
+
+# --- checks -----------------------------------------------------------------------------------
+
+def checks_of(path):
+    """Step-4 rows of the task's "## Risks" table whose Check names no e2e flow."""
+    text = open(path, encoding="utf-8").read()
+    section = re.search(r"^## Risks\b.*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        fail(f"{path} has no '## Risks' section", "add one (docs/harness/verification.md) or pass the checks as text")
+    found = []
+    for line in section.group(1).splitlines():
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if line.strip().startswith("|") and len(cells) == 4 and "4" in cells[2] and "e2e/" not in cells[3]:
+            found.append(cells[3].replace("\\|", "|"))
+    return found
+
+
+# --- emulator ---------------------------------------------------------------------------------
+
+def setting(key, default=""):
+    """A machine setting, found where scripts/init finds it. Reads that key only."""
+    if os.environ.get(key):
+        return os.environ[key]
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    for path in (os.path.join(ROOT, ".env"), os.path.join(config, "repknot", "local.env")):
+        if os.path.isfile(path):
+            for line in open(path, encoding="utf-8"):
+                if line.startswith(key + "="):
+                    return line.split("=", 1)[1].strip()
+    return default
+
+
+SERIAL = setting("REPKNOT_EMULATOR_SERIAL", "emulator-5554")
+
+
+def adb(*args, binary=False, check=False):
+    r = subprocess.run(["adb", "-s", SERIAL, *args], capture_output=True, timeout=60)
+    if check and r.returncode:
+        raise RuntimeError(f"adb {args[0]}: {r.stderr.decode(errors='replace').strip()}")
+    return r.stdout if binary else r.stdout.decode(errors="replace").strip()
+
+
+def quote(text):
+    return "'" + text.replace("'", "'\\''") + "'"
+
+
+def set_nav(name):
+    adb("shell", "cmd", "overlay", "enable-exclusive", "--category", f"com.android.internal.systemui.navbar.{name}", check=True)
+
+
+def read_settings():
+    overlays = adb("shell", "cmd", "overlay", "list", "--user", "0", "android")
+    nav = re.search(r"\[x\] com\.android\.internal\.systemui\.navbar\.(gestural|threebutton|twobutton)", overlays)
+    return {"nav": nav.group(1) if nav else "gestural",
+            "font": adb("shell", "settings", "get", "system", "font_scale")}
+
+
+def restore_settings():
+    """Undo what a run changed. The file outlives a killed run, so the next one repairs it."""
+    if not os.path.exists(RESTORE):
+        return
+    saved = json.load(open(RESTORE))
+    set_nav(saved["nav"])
+    if re.fullmatch(r"[\d.]+", saved["font"]):
+        adb("shell", "settings", "put", "system", "font_scale", saved["font"], check=True)
+    else:
+        adb("shell", "settings", "delete", "system", "font_scale", check=True)
+    if read_settings() != saved:
+        raise RuntimeError(f"emulator settings are {read_settings()}, expected {saved}")
+    os.remove(RESTORE)
+
+
+def dump():
+    """The elements on screen, or None while the screen keeps moving."""
+    for _ in range(3):
+        out = adb("exec-out", "uiautomator", "dump", "/dev/tty", binary=True).decode(errors="replace")
+        m = re.search(r"<\?xml.*</hierarchy>", out, re.S)
+        if m:
+            return ET.fromstring(m.group(0))
+        pause(0.5)
+    return None
+
+
+def build_id():
+    """When the app now on the emulator was installed; another install changes it."""
+    return adb("shell", f"dumpsys package {APP} | grep -m1 lastUpdateTime")
+
+
+def relaunch():
+    adb("shell", "am", "force-stop", APP)
+    adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
+    pause(1.5)
+
+
+def go_home():
+    """Restart the app. If it does not open on Home, run the flows' own start step, which closes
+    or discards a leftover workout (that takes about 20 s more)."""
+    relaunch()
+    tree = dump()
+    if tree is not None and any(n.get("text") == "Next in rotation" for n in tree.iter("node")):
+        return
+    r = subprocess.run(["maestro", "--device", SERIAL, "test", os.path.join(ROOT, "e2e", "common", "start-at-home.yaml")],
+                       capture_output=True, text=True, env={**os.environ, "MAESTRO_CLI_NO_ANALYTICS": "1"})
+    if r.returncode:
+        raise RuntimeError("could not get back to Home: " + r.stdout.strip()[-400:])
+
+
+# --- ./device, the only thing the model can use --------------------------------------------------
+
+class Device:
+    """One ./device call. Screenshots are half size, so image pixels are screen pixels / 2."""
+
+    def __init__(self, home):
+        self.home = home
+        self.meta = json.load(open(os.path.join(home, "run.json")))
+
+    @staticmethod
+    def box(node):
+        return [int(v) // 2 for v in re.findall(r"-?\d+", node.get("bounds", "")) or (0, 0, 0, 0)]
+
+    @staticmethod
+    def label(node):
+        return (node.get("text") or node.get("content-desc") or "").replace("\n", " ").strip()
+
+    def elements(self, tree):
+        seen = set()
+        for node in tree.iter("node"):
+            x1, y1, x2, y2 = self.box(node)
+            element = (self.label(node), (x1 + x2) // 2, (y1 + y2) // 2)
+            if element[0] and x2 > x1 and y2 > y1 and element not in seen:  # Compose often repeats a label
+                seen.add(element)
+                yield *element, x2 - x1, y2 - y1
+
+    def show(self, tree=None):
+        tree = dump() if tree is None else tree
+        if tree is None:
+            print("No element list (the screen keeps moving). Use ./device see and tap by coordinates.")
+            return
+        for label, x, y, w, h in self.elements(tree):
+            print(f'{x},{y}  {w}x{h}  "{label}"')
+
+    def refuse_blocked(self, tree, x, y):
+        """Refuse a tap whose smallest enclosing button carries a blocked label."""
+        if tree is None:
+            sys.exit("refused: the screen keeps moving, so the button here cannot be identified. Wait and retry, or record unsure.")
+        def area(node):
+            x1, y1, x2, y2 = self.box(node)
+            return (x2 - x1) * (y2 - y1) if x1 <= x <= x2 and y1 <= y <= y2 else None
+        hit = [n for n in tree.iter("node") if n.get("clickable") == "true" and area(n) is not None]
+        if not hit:
+            return
+        labels = {self.label(n) for n in min(hit, key=area).iter("node")} - {""}
+        allowed = {a.lower() for a in self.meta["allow"]}
+        on_screen = " ".join(l for l, *_ in self.elements(tree))
+        for label in labels:
+            synced_delete = label.lower() == "delete" and "check-in" in on_screen.lower()
+            if (BLOCKED.match(label) or synced_delete) and label.lower() not in allowed:
+                sys.exit(f'refused: "{label}" is blocked because it reaches the backend or the test account. '
+                         "If the check needs it, record unsure and say so.")
+
+    def tap(self, args):
+        twice, long = "--twice" in args, "--long" in args
+        args = [a for a in args if a not in ("--twice", "--long")]
+        tree = dump()
+        if len(args) == 2 and all(re.fullmatch(r"\d+", a) for a in args):
+            x, y = map(int, args)
+        elif len(args) == 1:
+            if tree is None:
+                sys.exit("no element list (the screen keeps moving); tap by coordinates from ./device see")
+            found = list(self.elements(tree))
+            want = args[0].lower()
+            hits = [e for e in found if e[0].lower() == want] or [e for e in found if want in e[0].lower()]
+            if len({(e[1], e[2]) for e in hits}) != 1:
+                sys.exit(f'{len(hits)} elements match "{args[0]}"; tap by coordinates:\n' +
+                         "\n".join(f'{x},{y} "{l}"' for l, x, y, *_ in (hits or found)))
+            _, x, y, *_ = hits[0]
+        else:
+            sys.exit('usage: ./device tap "Label" | tap X Y [--twice|--long]')
+        self.refuse_blocked(tree, x, y)
+        X, Y = x * 2, y * 2
+        if long:
+            adb("shell", f"input swipe {X} {Y} {X} {Y} 800")
+        else:
+            adb("shell", "; ".join([f"input tap {X} {Y}"] * (2 if twice else 1)))
+
+    def shot(self, name, crop=None):
+        shots = os.path.join(self.home, "shots")
+        number = len(os.listdir(shots)) + 1
+        path = os.path.join("shots", f"{number:02d}-{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-') or 'screen'}.png")
+        png = adb("exec-out", "screencap", "-p", binary=True)
+        if not png.startswith(b"\x89PNG"):
+            sys.exit("no screenshot from the emulator")
+        edit = ["-crop", crop, "+repage"] if crop else ["-resize", "50%"]
+        subprocess.run(["magick", "png:-", *edit, os.path.join(self.home, path)], input=png, check=True)
+        print(path)
+
+    def verdict(self, args):
+        if len(args) != 4 or args[1] not in RESULTS:
+            sys.exit('usage: ./device verdict N pass|fail|unsure SCREENSHOT "what you saw"')
+        number, result, shot, saw = args
+        if not number.isdigit() or not 1 <= int(number) <= len(self.meta["checks"]):
+            sys.exit(f"there is no check {number}")
+        shot = os.path.join("shots", os.path.basename(shot))
+        if not os.path.isfile(os.path.join(self.home, shot)):
+            sys.exit(f"no such screenshot: {shot}. Take one with ./device see first.")
+        if not saw.strip():
+            sys.exit("say what you saw")
+        path = os.path.join(self.home, "verdicts.json")
+        verdicts = json.load(open(path)) if os.path.exists(path) else {}
+        verdicts[number] = {"result": result, "shot": shot, "saw": " ".join(saw.split())}
+        json.dump(verdicts, open(path, "w"), indent=1)
+        missing = [str(n) for n in range(1, len(self.meta["checks"]) + 1) if str(n) not in verdicts]
+        print("recorded." + (f" Still open: {', '.join(missing)}" if missing else " All checks have a verdict."))
+
+    def run(self, argv):
+        if build_id() != self.meta["build"]:
+            sys.exit("STOP: someone installed another build during this run. Record nothing more and finish.")
+        verb, args = (argv[0], argv[1:]) if argv else ("", [])
+        numbers = [int(a) for a in args if re.fullmatch(r"\d+", a)]
+        if verb == "see":
+            return self.shot(args[0] if args else "screen")
+        if verb == "zoom" and len(numbers) >= 4:
+            x, y, w, h = (n * 2 for n in numbers[:4])
+            return self.shot(args[4] if len(args) > 4 else "zoom", f"{w}x{h}+{x}+{y}")
+        if verb == "verdict":
+            return self.verdict(args)
+        if verb == "tap":
+            self.tap(args)
+        elif verb == "swipe" and len(numbers) in (4, 5):
+            adb("shell", "input swipe " + " ".join(str(n * 2) for n in numbers[:4]) + f" {numbers[4] if len(numbers) == 5 else 300}")
+        elif verb == "type" and len(args) == 1:
+            adb("shell", "input text " + quote(args[0].replace(" ", "%s")))
+        elif verb == "clear":
+            adb("shell", "input keyevent KEYCODE_MOVE_END; input keyevent " + " ".join(["KEYCODE_DEL"] * 60))
+        elif verb in ("back", "home"):
+            adb("shell", f"input keyevent KEYCODE_{verb.upper()}")
+        elif verb == "relaunch":
+            relaunch()
+        elif verb == "nav" and args and args[0] in NAV:
+            set_nav(NAV[args[0]])
+            pause(2)
+        elif verb == "font" and args and args[0] in ("0.85", "1.0", "1.15", "1.3", "1.5", "2.0"):
+            adb("shell", "settings", "put", "system", "font_scale", args[0])
+            pause(1.5)
+        elif verb == "wait" and numbers:
+            pause(min(numbers[0], 60))
+        elif verb != "list":
+            sys.exit("unknown command; see the instructions for what ./device can do")
+        if verb != "list":
+            pause(0.7)
+        self.show()
+
+
+# --- the run ----------------------------------------------------------------------------------
+
+def ask(home, checks):
+    """Run the model in home; returns (cost in dollars or None, its last message)."""
+    prompt = "Checks:\n" + "\n".join(f"{n}. {c}" for n, c in enumerate(checks, 1)) + \
+        "\n\nThe app is open on Home. Give every check a verdict."
+    if MODEL.startswith("claude/"):
+        # Only ./device and files in this directory: anything else is denied, not asked.
+        cmd = ["claude", "-p", "--model", MODEL.split("/", 1)[1], "--effort", THINKING, "--tools", "Bash,Read",
+               "--allowedTools", "Bash(./device:*)", "--permission-mode", "dontAsk", "--setting-sources", "",
+               "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
+               "--output-format", "json", "--system-prompt", SYSTEM]
+        r = subprocess.run(cmd, cwd=home, input=prompt, capture_output=True, text=True, timeout=TIMEOUT)
+        try:
+            answer = json.loads(r.stdout)
+            return answer.get("total_cost_usd"), answer.get("result") or ""
+        except json.JSONDecodeError:
+            raise RuntimeError(f"no answer from {MODEL} (exit {r.returncode}): {(r.stderr or r.stdout).strip()[-400:]}")
+    cmd = ["pi", "-p", "--no-session", "--mode", "json", "--tools", "read,bash", "--no-extensions", "--no-skills",
+           "--no-context-files", "--no-mcp", "--no-prompt-templates", "-na", "--model", MODEL,
+           "--thinking", THINKING, "--system-prompt", SYSTEM, prompt]
+    r = subprocess.run(cmd, cwd=home, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT)
+    cost, last = 0.0, None
+    for line in r.stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        message = event.get("message") or {}
+        if event.get("type") == "message_end" and message.get("role") == "assistant":
+            cost += ((message.get("usage") or {}).get("cost") or {}).get("total") or 0
+            last = " ".join(c.get("text", "") for c in message.get("content", []) if c.get("type") == "text")
+    if last is None:
+        raise RuntimeError(f"no answer from {MODEL} (exit {r.returncode}): {(r.stderr or r.stdout).strip()[-400:]}")
+    return cost, last
+
+
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def report(checks, verdicts, out):
+    order = []
+    for n, check in enumerate(checks, 1):
+        v = verdicts.get(str(n)) or {"result": "unsure", "shot": None, "saw": "no verdict recorded"}
+        order.append({"check": check, **v})
+        shot = os.path.relpath(os.path.join(out, v["shot"]), ROOT) if v["shot"] else "no screenshot"
+        print(f"{v['result'].upper():6}  {n}. {check}\n        saw: {v['saw']}\n        {shot}")
+    passes = [n for n, v in enumerate(order, 1) if v["result"] == "pass"]
+    look = [n for n, v in enumerate(order, 1) if v["result"] != "pass"]
+    if passes:
+        look.append(random.choice(passes))
+    print(f"open these yourself: {', '.join(map(str, sorted(look)))}" + (" (one pass as a spot check)" if passes else ""))
+    return order
+
+
+def main(argv):
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0 if argv else 2
+    install, listing, allow, rest = True, False, [], []
+    args = iter(argv)
+    for a in args:
+        if a == "--no-install": install = False
+        elif a == "--list": listing = True
+        elif a == "--allow": allow.append(next(args, ""))
+        elif a.startswith("--"): fail(f"unknown option {a}", "see scripts/witness --help")
+        else: rest.append(a)
+    checks = []
+    for a in rest:
+        if a.endswith(".md"):
+            if not os.path.isfile(a): fail(f"no such task file {a}", "pass a path like docs/tasks/107-glossy-background.md")
+            checks += checks_of(a)
+        else:
+            checks.append(a)
+    if listing or not checks:
+        print("\n".join(f"{n}. {c}" for n, c in enumerate(checks, 1)) or "witness: nothing to check (no step-4 risk without an e2e flow)")
+        return 0
+    if not SERIAL.startswith("emulator-"):
+        fail(f"{SERIAL} is not an emulator", "witness never touches a phone; set REPKNOT_EMULATOR_SERIAL")
+    for tool in ("adb", "maestro", "magick", "claude" if MODEL.startswith("claude/") else "pi"):
+        if not shutil.which(tool): fail(f"{tool} not found", "install it, or choose another WITNESS_MODEL")
+
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(2))  # so the clean-up below still runs
+    lock = open(LOCK, "w")
+    waited = time.time()
+    while True:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            break
+        except BlockingIOError:
+            if time.time() - waited > LOCK_WAIT: fail("the emulator stayed busy for 30 minutes", "see who runs scripts/e2e or scripts/witness")
+            if time.time() - waited < 2: print("witness: waiting for the emulator (another run is using it)", file=sys.stderr)
+            pause(2)
+
+    started = time.time()
+    commit = git("rev-parse", "HEAD")
+    dirty = bool(git("status", "--porcelain", "--", "android"))
+    env = {**os.environ, "REPKNOT_EMULATOR_HELD": "1"}
+    if subprocess.run([os.path.join(ROOT, "scripts", "init"), *([] if install else ["--no-install"])], env=env, stdout=sys.stderr).returncode:
+        return 2
+    out = os.path.join(ROOT, ".check-results", "witness", datetime.datetime.now().strftime("%Y%m%d-%H%M%S-") + f"{commit[:7]}-{os.getpid()}")
+    cost, problem = None, None
+    with tempfile.TemporaryDirectory(prefix="witness-") as home:
+        try:
+            restore_settings()  # left by a run that was killed
+            json.dump(read_settings(), open(RESTORE, "w"))
+            go_home()
+            os.mkdir(os.path.join(home, "shots"))
+            shutil.copytree(os.path.join(ROOT, "e2e"), os.path.join(home, "e2e"))
+            build = build_id()
+            json.dump({"checks": checks, "allow": allow, "build": build}, open(os.path.join(home, "run.json"), "w"))
+            helper = os.path.join(home, "device")
+            with open(helper, "w") as f:
+                f.write(f'#!/bin/sh\nexec "{os.path.realpath(__file__)}" __device "{home}" "$@"\n')
+            os.chmod(helper, 0o755)
+            print(f"witness: {len(checks)} check(s) with {MODEL} ({THINKING})", file=sys.stderr)
+            cost, last = ask(home, checks)
+            open(os.path.join(home, "last-message.txt"), "w").write(last)
+            if build_id() != build:
+                problem = "another build was installed during the run; verdicts stop where that happened. Run it again"
+        except subprocess.TimeoutExpired as e:
+            problem = f"{os.path.basename(e.cmd[0])} took longer than {int(e.timeout)} s"
+        except RuntimeError as e:
+            problem = str(e)
+        finally:
+            shutil.copytree(home, out, ignore=shutil.ignore_patterns("e2e", "device"))
+            for undo in (restore_settings, go_home):
+                try:
+                    undo()
+                except (RuntimeError, subprocess.TimeoutExpired) as e:
+                    print(f"witness: the emulator was not put back: {e}\n  FIX: check it by hand before the next run", file=sys.stderr)
+                    problem = problem or "the emulator was not put back"
+    path = os.path.join(out, "verdicts.json")
+    order = report(checks, json.load(open(path)) if os.path.exists(path) else {}, out)
+    last = os.path.join(out, "last-message.txt")
+    if os.path.exists(last): print("model: " + " ".join(open(last).read().split())[:600])
+    seconds = int(time.time() - started)
+    with open(os.path.join(ROOT, ".check-results", "witness.jsonl"), "a") as f:
+        f.write(json.dumps({"commit": commit, "dirty": dirty, "installed": install, "ran_at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+                            "model": MODEL, "seconds": seconds, "cost_usd": cost, "problem": problem, "run": os.path.relpath(out, ROOT), "checks": order}) + "\n")
+    print(f"{seconds} s" + (f" · ${cost:.3f}" if cost else "") + f" · {os.path.relpath(out, ROOT)}")
+    if problem:
+        print(f"witness: FAILED {problem}", file=sys.stderr)
+        return 2
+    results = {v["result"] for v in order}
+    return 1 if "fail" in results else 2 if "unsure" in results else 0
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["__device"]:
+        Device(sys.argv[2]).run(sys.argv[3:])
+    else:
+        sys.exit(main(sys.argv[1:]))

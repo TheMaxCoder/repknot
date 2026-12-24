@@ -64,7 +64,11 @@ dirty=false
 [ -z "$(git status --porcelain -- android e2e)" ] || dirty=true
 installed=true
 [ ${#init_args[@]} -eq 0 ] || installed=false
-"$root/scripts/init" "${init_args[@]}"
+# One run at a time on the shared emulator. Children get the lock closed, so none can keep it.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/repknot-emulator.lock"
+flock -n 9 || { echo "waiting for the emulator: another run is using it"
+  flock -w 1800 9 || fail "the emulator stayed busy for 30 minutes" "see who runs scripts/e2e or scripts/witness"; }
+REPKNOT_EMULATOR_HELD=1 "$root/scripts/init" "${init_args[@]}" 9>&-
 
 [ ${#flows[@]} -gt 0 ] || flows=(e2e)
 out="$root/.check-results"
@@ -73,7 +77,7 @@ junit="$out/junit.xml"
 rm -f "$junit"
 
 status=0
-maestro --device "$serial" test --format junit --output "$junit" "${flows[@]}" || status=$?
+maestro --device "$serial" test --format junit --output "$junit" "${flows[@]}" 9>&- || status=$?
 [ -s "$junit" ] || fail "maestro wrote no report (exit $status)" "read the maestro output above"
 
 # junit testcase names are flow names (file names without .yaml).
