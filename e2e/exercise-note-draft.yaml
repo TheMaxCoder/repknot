@@ -1,0 +1,22 @@
+# An exercise note that was typed but not saved is still there when the sheet is reopened.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- tapOn: ".*, exercise details"
+- scrollUntilVisible:
+    element: "Notes"
+    direction: DOWN
+- tapOn: "Notes"
+- tapOn: "Exercise notes"
+- inputText: "unsaved draft"
+- hideKeyboard
+- back
+- assertNotVisible: "Quick input"
+- tapOn: ".*, exercise details"
+- scrollUntilVisible:
+    element: "unsaved draft"
+    direction: DOWN
+- assertVisible: "unsaved draft"
+- back
+- runFlow: common/discard-workout.yaml

@@ -1,0 +1,17 @@
+# A double tap on Update set only ends the correction; it never logs another set.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- tapOn: "Log set 1"
+- tapOn: ".*, exercise details"
+- tapOn: "Set 1 actions"
+- tapOn: "Edit"
+- assertVisible: "Editing set 1"
+- tapOn:
+    text: "Update set"
+    repeat: 2
+    delay: 100
+- waitForAnimationToEnd
+- assertVisible: "Log set 2"
+- runFlow: common/discard-workout.yaml

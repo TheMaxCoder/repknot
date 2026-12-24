@@ -1,0 +1,20 @@
+# With every planned set logged, Edit in the exercise sheet still opens the set in the controls.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Preview"
+- tapOn: "20 min"
+- tapOn: "Start workout"
+- repeat:
+    while:
+      notVisible: "sets, all done|.* sets, all done"
+    commands:
+      - tapOn: "Log set \\d+"
+- assertVisible: "Finish workout"
+- tapOn: ".*, exercise details"
+- tapOn: "Set 1 actions"
+- tapOn: "Edit"
+- assertVisible: "Editing set 1"
+- assertVisible: "Update set"
+- tapOn: "Cancel"
+- runFlow: common/discard-workout.yaml
