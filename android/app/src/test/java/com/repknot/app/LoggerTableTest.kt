@@ -9,6 +9,7 @@ import com.repknot.domain.SetDelta
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.LocalDate
 
 class LoggerTableTest {
     private val planned = SessionExerciseRow("r", "s", 0, "e", "Press", plannedSets = 3, plannedRepMin = 6,
@@ -79,5 +80,35 @@ class LoggerTableTest {
         assertEquals("–", table.plan.reps)
         assertEquals("–", table.plan.rir)
         assertEquals("–", table.plan.load)
+    }
+
+    @Test fun lastSessionAges() {
+        val today = LocalDate.of(2026, 3, 31)
+        assertNull(lastAge(null, today))
+        assertEquals("today", lastAge(today, today))
+        assertEquals("yesterday", lastAge(today.minusDays(1), today))
+        assertEquals("4 days ago", lastAge(today.minusDays(4), today))
+        assertEquals("30 days ago", lastAge(today.minusDays(30), today))
+        assertEquals("Feb 28", lastAge(today.minusDays(31), today))
+        assertEquals("Mar 1, 2025", lastAge(LocalDate.of(2025, 3, 1), today))
+    }
+
+    @Test fun namesInsideASentence() {
+        assertEquals("incline press", midSentence("Incline press"))
+        assertEquals("RDL", midSentence("RDL"))
+    }
+
+    @Test fun upNextAndListSummaries() {
+        assertEquals("20 kg, 3 sets of 6–10", upNextText(planned))
+        assertEquals("3 sets, 20 kg", listPlanText(planned))
+        val swapped = planned.copy(substitutedFor = "other")
+        assertEquals("3 sets of 6–10", upNextText(swapped))
+        assertEquals("3 sets", listPlanText(swapped))
+        val bodyweight = planned.copy(plannedSets = 1, plannedLoad = null, plannedUnit = "bodyweight")
+        assertEquals("BW, 1 set of 6–10", upNextText(bodyweight))
+        assertEquals("1 set, BW", listPlanText(bodyweight))
+        val added = SessionExerciseRow("r", "s", 0, "e", "Added")
+        assertEquals("", upNextText(added))
+        assertEquals("", listPlanText(added))
     }
 }

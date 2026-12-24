@@ -30,7 +30,7 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 - `app/ui/WorkoutEditor.kt` — full-list editor: reorder, add, replace, remove
 - `data/ExerciseOrder.kt` — the editor's moves, inserts, removals and substitutions in storage
 - `app/CurrentSession.kt` — id of the workout in progress
-- `app/ExerciseSelection.kt` — which exercise the logger shows, and where it goes after a set
+- `app/ExerciseSelection.kt` — which exercise the logger shows, and when a finished one is held or gives way to the next
 - `app/LoggerTable.kt` — the logger's Plan / Last / Today table as plain data
 - `app/LoggerDraft.kt` — logger control values: prefill, stepping, draft comparison
 - `domain/LoadStep.kt` — weight stepping and the loads used before

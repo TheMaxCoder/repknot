@@ -1,8 +1,11 @@
 package com.repknot.app
 
+import com.repknot.data.SessionExerciseRow
 import com.repknot.domain.LoadUnit
 import com.repknot.domain.Prefill
 import com.repknot.domain.SetDelta
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** The logger's Plan / Last / Today table. Position n in a Last or Today list is set n. */
@@ -113,3 +116,44 @@ fun loggerTable(exercise: ExerciseUi): LoggerTable {
         today = row("Today", today, slots, header, "nothing logged"),
     )
 }
+
+/** How long ago the compared session was, for the Last column; null without a date. */
+internal fun lastAge(date: LocalDate?, today: LocalDate): String? {
+    if (date == null) return null
+    return when (val days = ChronoUnit.DAYS.between(date, today)) {
+        0L -> "today"
+        1L -> "yesterday"
+        in 2L..30L -> "$days days ago"
+        else -> previewDate(date, today)
+    }
+}
+
+/** An exercise name inside a sentence: "Go to incline press", but "Go to RDL". */
+internal fun midSentence(name: String): String =
+    if (name.length > 1 && name[1].isLowerCase()) name.replaceFirstChar { it.lowercase(Locale.ROOT) } else name
+
+/** The load the plan asks for, with its unit; a substitute's slot load belongs to the replaced exercise. */
+private fun prescribedLoad(row: SessionExerciseRow): String? {
+    if (row.substitutedFor != null) return null
+    val unit = unitOf(row.plannedUnit)
+    if (unit == LoadUnit.BODYWEIGHT) return row.plannedLoad?.let { "BW+${loggerNumber(it)}" } ?: "BW"
+    val load = row.plannedLoad?.let(::loggerNumber) ?: return null
+    return unit?.let { "$load ${unitLabel(it)}" } ?: load
+}
+
+private fun sets(count: Int) = if (count == 1) "1 set" else "$count sets"
+
+/** "20 kg, 3 sets of 8–10" for the exercise that opens next. */
+internal fun upNextText(row: SessionExerciseRow): String {
+    val reps = span(row.plannedRepMin, row.plannedRepMax)
+    val count = row.plannedSets?.takeIf { it > 0 }?.let(::sets)
+    val work = when {
+        count != null && reps != null -> "$count of $reps"
+        else -> count ?: reps?.let { "$it reps" }
+    }
+    return listOfNotNull(prescribedLoad(row), work).joinToString(", ")
+}
+
+/** "3 sets, 20 kg" in the exercise list. */
+internal fun listPlanText(row: SessionExerciseRow): String =
+    listOfNotNull(row.plannedSets?.takeIf { it > 0 }?.let(::sets), prescribedLoad(row)).joinToString(", ")
