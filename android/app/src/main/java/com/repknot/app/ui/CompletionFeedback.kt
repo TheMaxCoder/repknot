@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.repknot.domain.ExerciseFinding
+import com.repknot.app.ui.theme.GlassSurface
 
 @Composable
 internal fun CompletionFeedback(session: WorkoutUiState.Session, review: WorkoutReview) {
@@ -17,7 +18,7 @@ internal fun CompletionFeedback(session: WorkoutUiState.Session, review: Workout
     val total = session.exercises.size
     val setCount = if (sets == 1) "1 set" else "$sets sets"
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+    GlassSurface(MaterialTheme.shapes.large) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

@@ -24,6 +24,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import sh.calvin.reorderable.ReorderableColumn
+import com.repknot.app.ui.theme.GlassTint
+import androidx.compose.ui.graphics.Color
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,7 +53,11 @@ fun WorkoutEditor(session: WorkoutUiState.Session?, preview: WorkoutUiState.Prev
             if (snackbar.showSnackbar(removedText, undoText) == SnackbarResult.ActionPerformed) vm.undoRemove()
         }
     }
-    Scaffold(modifier = modifier.fillMaxSize(), snackbarHost = { SnackbarHost(snackbar) }, bottomBar = {
+    Scaffold(modifier = modifier.fillMaxSize(), containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface, snackbarHost = {
+        SnackbarHost(snackbar) { Snackbar(it, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface, actionColor = MaterialTheme.colorScheme.primary) }
+    }, bottomBar = {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { picker = "append" }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text(stringResource(R.string.add_exercise)) }
             Button(onClick = done, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.done)) }
@@ -73,8 +79,9 @@ fun WorkoutEditor(session: WorkoutUiState.Session?, preview: WorkoutUiState.Prev
                     ReorderableItem {
                         val count = counts[row.id] ?: 0
                         val lift by animateDpAsState(if (dragging) 8.dp else 0.dp, label = "lift")
-                        Surface(shadowElevation = lift, tonalElevation = lift,
-                            color = if (dragging) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface) {
+                        // Solid while it floats above the others, its shadow included; clear at rest.
+                        Surface(shadowElevation = lift, contentColor = MaterialTheme.colorScheme.onSurface,
+                            color = if (dragging || lift > 0.dp) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent) {
                             Column {
                                 EditorRow(row, index, order.lastIndex, count, choices, expanded == row.id,
                                     onToggle = { expanded = if (expanded == row.id) null else row.id },
@@ -181,10 +188,12 @@ private fun EditorRow(row: SessionExerciseRow, index: Int, lastIndex: Int, count
     val moveDown = stringResource(R.string.move_down)
     val swipe = rememberSwipeToDismissBoxState()
     val scope = rememberCoroutineScope()
+    // Rows are clear at rest: the red backdrop exists only mid-swipe, and the row sliding over it is solid.
+    val swiping = swipe.dismissDirection != SwipeToDismissBoxValue.Settled
     SwipeToDismissBox(swipe, enableDismissFromStartToEnd = false, onDismiss = {
         if (!onSwipeRemove()) scope.launch { swipe.reset() }
     }, backgroundContent = {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
+        if (swiping) Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 24.dp),
             contentAlignment = Alignment.CenterEnd) {
             Icon(painterResource(R.drawable.ic_delete), contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
         }
@@ -200,7 +209,11 @@ private fun EditorRow(row: SessionExerciseRow, index: Int, lastIndex: Int, count
                 }
             },
             trailingContent = handle,
-            colors = ListItemDefaults.colors(containerColor = if (expanded) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.surface),
+            colors = ListItemDefaults.colors(containerColor = when {
+                swiping -> MaterialTheme.colorScheme.surfaceContainerHigh
+                expanded -> GlassTint
+                else -> Color.Transparent
+            }),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 .semantics(mergeDescendants = true) {
                     contentDescription = description

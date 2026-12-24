@@ -1,4 +1,5 @@
 <resources>
+    <color name="window_base">#0C0E13</color>
     <color name="rest_wave">@android:color/system_accent1_400</color>
     <color name="rest_wave_track">@color/rest_wave_track_dynamic</color>
 </resources>

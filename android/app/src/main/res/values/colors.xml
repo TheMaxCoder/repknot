@@ -1,4 +1,6 @@
 <resources>
+    <!-- The launch background: the app background's base (surfaceContainerLowest). -->
+    <color name="window_base">#0E0E0C</color>
     <color name="rest_wave">#8AB4F8</color>
     <color name="rest_wave_track">#4D8AB4F8</color>
 </resources>

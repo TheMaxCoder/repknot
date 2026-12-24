@@ -29,6 +29,8 @@ import com.repknot.data.SessionSnapshot
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.repknot.app.ui.theme.GlassSurface
+import androidx.compose.ui.graphics.Color
 
 private fun month(date: String): String = runCatching { LocalDate.parse(date).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)) }.getOrDefault(date)
 @Composable
@@ -40,7 +42,7 @@ private fun ArchiveLayout(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun ArchiveCard(onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+    GlassSurface(RoundedCornerShape(8.dp), Modifier.fillMaxWidth(), onClick) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp), content = content)
     }
 }
@@ -59,7 +61,7 @@ fun HistoryScreen(state: HistoryUiState, openWorkout: (String) -> Unit, openExer
     Column(Modifier.fillMaxSize().imePadding()) {
         Text("History", style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp))
-        PrimaryTabRow(selectedTabIndex = tab) {
+        PrimaryTabRow(selectedTabIndex = tab, containerColor = Color.Transparent) {
             listOf("Workouts", "Exercises").forEachIndexed { index, name -> Tab(selected = tab == index, onClick = { tab = index }, text = { Text(name) }) }
         }
         ArchiveState(state) {

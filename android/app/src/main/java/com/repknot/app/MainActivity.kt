@@ -26,12 +26,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.repknot.app.ui.theme.GlowRoot
 import com.repknot.app.ui.theme.RepknotTheme
 import com.repknot.data.CloudState
 
@@ -58,28 +60,30 @@ class MainActivity : ComponentActivity() {
         val cloudFactory = CloudViewModel.Factory(app.cloud)
         setContent {
             RepknotTheme {
-                val cloud: CloudViewModel = viewModel(factory = cloudFactory)
-                val cloudState by cloud.state.collectAsState()
-                val workout: WorkoutViewModel = viewModel(factory = WorkoutViewModel.Factory(
-                    app.database.sessions(), app.database.reference(), app.sync, app.current,
-                    app.settings,
-                ))
-                val progress: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory(
-                    app.database.sessions(), app.database.reference(), app.database.checkIns(),
-                    app.settings.waistGoalCm, app::requestRefresh, app.sync::deleteCheckIn,
-                ))
-                val history: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory(app.database.sessions()))
-                val coachNotes: CoachNotesViewModel = viewModel(factory = CoachNotesViewModel.Factory(
-                    app.database.coachNotes(), app.database.reference(), app.settings.seenCoachNoteId,
-                    app.settings::markCoachNoteSeen, app.settings.doneCoachItems, app.settings::setCoachItemDone,
-                ))
-                val checkInRequested by openCheckIn.collectAsState()
-                AppNavigation(workout, progress, history, coachNotes, checkInRequested, { openCheckIn.value = false },
-                    signedOut = cloudState.cloud is CloudState.SignedOut) {
-                    val waistGoal by app.settings.waistGoalCm.collectAsState()
-                    SettingsScreen(waistGoal, app.settings::setWaistGoalCm) {
-                        if (BuildConfig.BUILD_TYPE == "coachLab") Text("Local demo · manage your test session on Home")
-                        else CloudSection(cloudState, cloud::signIn, cloud::signOut)
+                GlowRoot {
+                    val cloud: CloudViewModel = viewModel(factory = cloudFactory)
+                    val cloudState by cloud.state.collectAsState()
+                    val workout: WorkoutViewModel = viewModel(factory = WorkoutViewModel.Factory(
+                        app.database.sessions(), app.database.reference(), app.sync, app.current,
+                        app.settings,
+                    ))
+                    val progress: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory(
+                        app.database.sessions(), app.database.reference(), app.database.checkIns(),
+                        app.settings.waistGoalCm, app::requestRefresh, app.sync::deleteCheckIn,
+                    ))
+                    val history: HistoryViewModel = viewModel(factory = HistoryViewModel.Factory(app.database.sessions()))
+                    val coachNotes: CoachNotesViewModel = viewModel(factory = CoachNotesViewModel.Factory(
+                        app.database.coachNotes(), app.database.reference(), app.settings.seenCoachNoteId,
+                        app.settings::markCoachNoteSeen, app.settings.doneCoachItems, app.settings::setCoachItemDone,
+                    ))
+                    val checkInRequested by openCheckIn.collectAsState()
+                    AppNavigation(workout, progress, history, coachNotes, checkInRequested, { openCheckIn.value = false },
+                        signedOut = cloudState.cloud is CloudState.SignedOut) {
+                        val waistGoal by app.settings.waistGoalCm.collectAsState()
+                        SettingsScreen(waistGoal, app.settings::setWaistGoalCm) {
+                            if (BuildConfig.BUILD_TYPE == "coachLab") Text("Local demo · manage your test session on Home")
+                            else CloudSection(cloudState, cloud::signIn, cloud::signOut)
+                        }
                     }
                 }
             }
@@ -89,7 +93,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun SettingsScreen(waistGoal: Double, setWaistGoal: (Double) -> Unit, cloud: @Composable () -> Unit) {
-    Scaffold { padding ->
+    Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(stringResource(R.string.settings), style = MaterialTheme.typography.titleLarge)

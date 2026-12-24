@@ -8,6 +8,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +35,8 @@ import com.repknot.app.ui.theme.RestOvertime
 import com.repknot.app.ui.theme.RestOvertimeFill
 import kotlin.math.PI
 import kotlin.math.sin
+import com.repknot.app.ui.theme.GlassTint
+import com.repknot.app.ui.theme.glassBorder
 
 /**
  * The bottom button, which is also the rest timer: the elapsed rest at its end and a fill that
@@ -50,12 +53,14 @@ internal fun RestButton(label: String, timed: Boolean, session: WorkoutUiState.S
     val over = elapsed != null && elapsed >= target!!
     val fill = MaterialTheme.colorScheme.primaryContainer
     val content = if (over) RestOvertime else MaterialTheme.colorScheme.onPrimaryContainer
-    val container = if (over) RestOvertimeFill else MaterialTheme.colorScheme.surfaceContainerHigh
+    val container = if (over) RestOvertimeFill else GlassTint
+    val edge = glassBorder()
     val progress by animateFloatAsState(if (elapsed == null || over) 0f else restProgress(elapsed, target!!), tween(600), label = "rest")
     // The wave moves only while its edge shows; with system animations off it stands still.
     val filling by remember { derivedStateOf { progress > 0f } }
     val phase = if (filling && !over) wavePhase() else null
     Row(Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(30.dp)).background(container)
+        .border(edge, RoundedCornerShape(30.dp))
         .drawBehind {
             if (progress <= 0f || over) return@drawBehind
             // The wave's height falls to nothing as the target nears.

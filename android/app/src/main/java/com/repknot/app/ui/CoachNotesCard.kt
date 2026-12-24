@@ -29,6 +29,7 @@ import com.repknot.app.coachNoteLines
 import com.repknot.domain.groupCoachNotes
 import java.time.LocalDate
 import java.time.ZoneId
+import com.repknot.app.ui.theme.GlassSurface
 
 @Composable
 fun CoachNotesCard(state: CoachNotesUiState, exerciseIds: Set<String>, open: () -> Unit) {
@@ -36,13 +37,11 @@ fun CoachNotesCard(state: CoachNotesUiState, exerciseIds: Set<String>, open: () 
     val groups = groupCoachNotes(note.items, exerciseIds, state.done)
     val cue = coachHomeCueItem(groups)
     val remaining = note.items.size - groups.done.size
-    Surface(
-        onClick = open, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primaryContainer,
-        contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxWidth(),
-    ) {
+    GlassSurface(RoundedCornerShape(16.dp), Modifier.fillMaxWidth(), open) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.coach_notes), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.coach_notes), style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary)
                 // A replaced brief can keep the same first cue, so flag it until the brief is opened.
                 if (state.unseen) Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
                     Text(stringResource(R.string.coach_new), Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -96,7 +95,7 @@ fun CoachNotesScreen(state: CoachNotesUiState, workoutName: String?, exerciseIds
         val items = active + groups.done
         if (items.isEmpty()) {
             Text(note.headline.ifBlank { stringResource(R.string.coach_brief_unavailable) }, style = MaterialTheme.typography.bodyLarge)
-        } else Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+        } else GlassSurface(RoundedCornerShape(16.dp)) {
             Column(Modifier.fillMaxWidth()) {
                 items.forEachIndexed { position, item ->
                     if (position > 0) {

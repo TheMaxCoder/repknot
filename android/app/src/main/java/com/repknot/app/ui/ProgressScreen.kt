@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -31,6 +32,7 @@ import com.repknot.app.groupLabel
 import com.repknot.app.reasonText
 import com.repknot.domain.ExerciseProgress
 import com.repknot.domain.BodyVerdict
+import com.repknot.app.ui.theme.GlassSurface
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -44,8 +46,7 @@ fun ProgressScreen(state: ProgressUiState, openBody: () -> Unit,
         when {
             state.loading -> Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             else -> {
-                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                GlassSurface(CardDefaults.shape, Modifier.fillMaxWidth()) {
                     Column {
                         Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = openBody).padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -73,11 +74,12 @@ fun ProgressScreen(state: ProgressUiState, openBody: () -> Unit,
                 if (state.items.isEmpty()) Text(stringResource(R.string.no_finished_workouts))
                 state.dipAlert?.let { alert ->
                     val neutral = alert.kind == DipAlertKind.NOTICE
-                    Card(colors = CardDefaults.cardColors(
-                        containerColor = if (neutral) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.errorContainer,
-                        contentColor = if (neutral) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onErrorContainer), modifier = Modifier.fillMaxWidth()) {
+                    val content: @Composable () -> Unit = {
                         Text(dipAlertText(alert, state.names), Modifier.padding(16.dp))
                     }
+                    if (neutral) GlassSurface(CardDefaults.shape, Modifier.fillMaxWidth(), content = content)
+                    else Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer), modifier = Modifier.fillMaxWidth()) { content() }
                 }
                 if (state.items.isNotEmpty()) {
                     Text(stringResource(R.string.training), style = MaterialTheme.typography.titleMedium)
@@ -98,7 +100,7 @@ fun ProgressScreen(state: ProgressUiState, openBody: () -> Unit,
                             Text(count.toString(), style = MaterialTheme.typography.labelLarge)
                         }
                     }
-                    Card(Modifier.fillMaxWidth().clickable(role = Role.Button) { openExercise(item.exerciseId) }) {
+                    GlassSurface(CardDefaults.shape, Modifier.fillMaxWidth().clickable(role = Role.Button) { openExercise(item.exerciseId) }) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(item.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
@@ -295,7 +297,7 @@ private fun Flags(item: ExerciseProgress) {
 @Composable
 private fun ProgressLayout(loading: Boolean, title: @Composable RowScope.() -> Unit,
                            content: @Composable ColumnScope.() -> Unit) {
-    Scaffold { padding ->
+    Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) { padding ->
         val scroll = rememberScrollState()
         val body = Modifier.fillMaxSize().padding(padding).imePadding()
         Column((if (loading) body else body.verticalScroll(scroll)).padding(24.dp),

@@ -25,6 +25,7 @@ import com.repknot.app.dipAlertText
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.delay
+import com.repknot.app.ui.theme.GlassSurface
 
 @Composable
 fun AttentionRows(progress: ProgressUiState, uploads: PendingUploads, openUploads: () -> Unit, openWorkout: (String) -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit) {
@@ -53,8 +54,7 @@ fun AttentionRows(progress: ProgressUiState, uploads: PendingUploads, openUpload
 
 @Composable
 private fun AttentionRow(title: String, icon: Int, onClick: () -> Unit) {
-    Surface(onClick = onClick, shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+    GlassSurface(RoundedCornerShape(8.dp), Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(icon), null)
             Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
@@ -72,7 +72,7 @@ fun HomeScreen(today: WorkoutUiState.Today, progress: ProgressUiState,
     var choosing by remember { mutableStateOf(false) }
     val workout = today.suggested
     val exercises = workout.exercises.sortedBy { it.position }
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+    GlassSurface(RoundedCornerShape(12.dp)) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

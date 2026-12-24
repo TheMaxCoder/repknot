@@ -47,6 +47,8 @@ import com.repknot.data.SyncStep
 import com.repknot.data.UploadFailure
 import com.repknot.domain.SetDelta
 import java.time.LocalDate
+import com.repknot.app.ui.theme.BarTint
+import com.repknot.app.ui.theme.barEdge
 
 @Composable
 fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: CoachNotesUiState, openCoachNotes: () -> Unit, openProgress: () -> Unit, openCheckIn: () -> Unit, signedOut: Boolean, openUploads: () -> Unit, openWorkout: (String) -> Unit, openSettings: () -> Unit) {
@@ -94,10 +96,10 @@ fun WorkoutScreen(vm: WorkoutViewModel, progress: ProgressUiState, coachNotes: C
     // The in-progress logger is one full screen of its own; everything else keeps the scrolling layout.
     if (session?.row?.status == "in_progress" && !editing) screens.SaveableStateProvider("logger") {
         key(session.row.id) { LoggerScreen(session, vm, coachNotes, { now }, overrides) { editing = true } }
-    } else Scaffold(bottomBar = {
+    } else Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface, bottomBar = {
         if (session != null && !editing) SessionActions(session, vm)
         if (session != null && editing) RestStrip(session, vm, { now }, overrides)
-        if (preview != null && !editing) Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 3.dp) {
+        if (preview != null && !editing) Surface(Modifier.barEdge(), color = BarTint, contentColor = MaterialTheme.colorScheme.onSurface) {
             Button(onClick = { vm.startPreview(preview) }, modifier = Modifier.fillMaxWidth()
                 .padding(horizontal = 18.dp, vertical = 12.dp)) {
                 Text(stringResource(R.string.start_workout))
@@ -293,7 +295,7 @@ private fun RestStrip(session: WorkoutUiState.Session, vm: WorkoutViewModel, now
     // Read the clock only here, so the rest of the footer does not tick.
     val rest = restState(now(), session.row.status, session.exercises.flatMap { it.sets })
     if (rest != null && session.exercises.any { it.row.id == rest.sessionExerciseId }) {
-        Surface(Modifier.imePadding(), color = MaterialTheme.colorScheme.surface) {
+        Surface(Modifier.imePadding().barEdge(), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
             Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 4.dp)) {
                 RestLine(session, vm, now, overrides)
             }
@@ -301,9 +303,10 @@ private fun RestStrip(session: WorkoutUiState.Session, vm: WorkoutViewModel, now
     }
 }
 
+// No tint here or on the rest strip: they end above the system bar inset, where a tinted band would stop short.
 @Composable
 private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel) {
-    Surface(color = MaterialTheme.colorScheme.surface) {
+    Surface(Modifier.barEdge(), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
             FinishSection(session.row, vm)
         }

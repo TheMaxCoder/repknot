@@ -10,12 +10,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.repknot.app.ui.*
+import com.repknot.app.ui.theme.BarTint
+import com.repknot.app.ui.theme.GlassSurface
+import com.repknot.app.ui.theme.barEdge
 
 @Composable
 fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
@@ -74,8 +78,10 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
     }
     // The in-progress logger draws behind the system bars and insets its own content.
     val fullScreen = showingLogger && session.row.status == "in_progress"
-    Scaffold(contentWindowInsets = if (fullScreen) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets, bottomBar = {
-        if (!showingLogger && !keyboardVisible && route != "coach-notes") NavigationBar {
+    Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface,
+        contentWindowInsets = if (fullScreen) WindowInsets(0) else ScaffoldDefaults.contentWindowInsets, bottomBar = {
+        if (!showingLogger && !keyboardVisible && route != "coach-notes") NavigationBar(Modifier.barEdge(), containerColor = BarTint,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant, tonalElevation = 0.dp) {
             RootTab.entries.forEach { tab -> NavigationBarItem(selected = nav.selected == tab, onClick = {
                 if (tab == nav.selected && tab == RootTab.HOME && workoutState is WorkoutUiState.Preview) workout.closePreview()
                 nav = nav.select(tab)
@@ -128,7 +134,7 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                             else -> stringResource(R.string.home_open)
                         }
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                            GlassSurface(androidx.compose.foundation.shape.RoundedCornerShape(8.dp), Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                     Text(session.row.title, style = MaterialTheme.typography.displaySmall)
                                     Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

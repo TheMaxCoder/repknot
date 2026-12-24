@@ -6,7 +6,13 @@ Native Kotlin + Compose, dark-only regardless of system appearance. App ID curre
 `com.repknot.app`; min SDK 26, compile/target SDK 36. These are initial defaults.
 
 Workout UI uses wallpaper-derived dynamic dark colors on Android 12+, with the fixed
-dark palette as fallback. The owner approved this change in task 017. Logging uses the
+dark palette as fallback. The owner approved this change in task 017. One background is drawn
+once at the app root (`ui/theme/Glass.kt`, task 107): a near-black base, soft glows of the
+primary and tertiary containers in two corners, and a faint sheen. Screens and scaffolds are
+transparent over it; cards and bottom bars are tinted glass without elevation. Whatever floats
+(sheets, dialogs, menus, the exercise list, snackbars, a dragged or swiped row) is solid, with
+a light primary tint. Its strengths are constants that `GlassContrastTest` checks for the fixed
+scheme. Logging uses the
 session's prescribed load unit, falling back to the exercise's configured default for
 ad-hoc exercises. Substitutions use the replacement exercise default and do not reuse
 the original start load; editing a saved set preserves its recorded unit. Unit choice is not a
