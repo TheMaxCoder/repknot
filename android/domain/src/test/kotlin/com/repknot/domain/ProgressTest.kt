@@ -137,6 +137,15 @@ class ProgressTest {
         assertEquals(SetDelta.SAME, setDelta(set(null, duration = 34), 0, "x", t))
     }
 
+    @Test fun unloggedSetComparesWithTheSameSetOfTheLastNormalSession() {
+        val history = listOf(session(0, listOf(set(10.0), set(8.0, pos = 1))), session(1, listOf(set(4.0)), light = true))
+        val last = comparisonSets("x", LoadUnit.KG, history)
+        assertEquals(listOf(10.0, 8.0), last.map { it.reps })
+        assertEquals(SetDelta.UP, setDelta(set(9.0), last[1]))
+        assertEquals(SetDelta.NONE, setDelta(set(9.0), null))
+        assertTrue(comparisonSets("x", LoadUnit.LB, history).isEmpty())
+    }
+
     @Test fun boundariesAndOrdering() {
         val two = exp(set(10.0), set(10.0, pos = 1))
         assertEquals(Comparison.WORSE, compare(exp(set(9.0), set(9.0, pos = 1)), two))

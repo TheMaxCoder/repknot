@@ -178,9 +178,17 @@ fun todayTarget(p: Prescription, history: List<PastSession>): TodayTarget? {
 }
 
 enum class SetDelta { UP, SAME, DOWN, NONE }
-fun setDelta(logged: PastSet, index: Int, exerciseId: String, history: List<PastSession>): SetDelta {
-    val prev = lineage(history, exerciseId, logged.unit).lastOrNull { !it.light }?.sets?.getOrNull(index)
-        ?: return SetDelta.NONE
+
+/** The sets today's are compared with, set n with set n: the newest non-light exposure in [unit]. */
+fun comparisonSets(exerciseId: String, unit: LoadUnit, history: List<PastSession>): List<PastSet> =
+    lineage(history, exerciseId, unit).lastOrNull { !it.light }?.sets.orEmpty()
+
+fun setDelta(logged: PastSet, index: Int, exerciseId: String, history: List<PastSession>): SetDelta =
+    setDelta(logged, comparisonSets(exerciseId, logged.unit, history).getOrNull(index))
+
+/** [prev] is the same set last time, in the same unit; also used for a set not logged yet. */
+fun setDelta(logged: PastSet, prev: PastSet?): SetDelta {
+    if (prev == null) return SetDelta.NONE
     val reps = logged.reps != null && prev.reps != null
     val timed = logged.reps == null && prev.reps == null && logged.durationS != null && prev.durationS != null
     if (!reps && !timed || reps && (logged.rir == null || prev.rir == null)) return SetDelta.NONE

@@ -34,7 +34,10 @@ sealed interface WorkoutUiState {
                        val estimate: TimePlan? = null) : WorkoutUiState
 }
 data class ExerciseUi(val row: SessionExerciseRow, val sets: List<SetRow>, val previous: Prefill, val suggestion: SetSuggestion, val previousOn: LocalDate?, val target: TodayTarget?, val deltas: List<SetDelta>, val programRestS: Int?,
-    val cue: ExerciseCue? = null)
+    val cue: ExerciseCue? = null,
+    /** Per unit: every load recorded for this exercise, and last time's sets to compare with. */
+    val knownLoads: Map<LoadUnit, List<Double>> = emptyMap(),
+    val comparison: Map<LoadUnit, List<PastSet>> = emptyMap())
 data class SetSuggestion(val load: Double?, val unit: LoadUnit, val reps: Double?)
 data class PreviewExerciseUi(val prescription: Prescription, val previous: Prefill, val previousOn: LocalDate?, val target: TodayTarget?)
 
@@ -110,8 +113,16 @@ fun sessionState(snapshot: SessionSnapshot, history: List<PastSession>, exercise
             set.unit?.let { setDelta(PastSet(set.position, set.load, parseUnit(it), set.reps, set.durationS, set.rir), index, row.exerciseId, previousHistory) }
                 ?: SetDelta.NONE
         }
-        ExerciseUi(row, logged, previous, suggestionFor(previous, logged.size, inputRow, prescription.unit), previousDate(previous, previousHistory), target, deltas,
-            programRestS(snapshot.row.programWorkoutKey, snapshot.row.programId, workouts, prescriptions, row.substitutedFor ?: row.exerciseId), cue)
+        val suggestion = suggestionFor(previous, logged.size, inputRow, prescription.unit)
+        val units = (logged.mapNotNull { it.unit?.let(::parseUnit) } + suggestion.unit).toSet()
+        val loggedLoads = logged.mapNotNull { set -> set.load?.let { load -> set.unit?.let { parseUnit(it) to load } } }
+        ExerciseUi(row, logged, previous, suggestion, previousDate(previous, previousHistory), target, deltas,
+            programRestS(snapshot.row.programWorkoutKey, snapshot.row.programId, workouts, prescriptions, row.substitutedFor ?: row.exerciseId), cue,
+            units.associateWith { unit ->
+                (knownLoads(row.exerciseId, unit, previousHistory) + loggedLoads.filter { it.first == unit }.map { it.second })
+                    .distinct().sorted()
+            },
+            units.associateWith { comparisonSets(row.exerciseId, it, previousHistory) })
     }, exercises)
 }
 
