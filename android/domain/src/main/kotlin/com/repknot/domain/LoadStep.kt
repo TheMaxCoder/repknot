@@ -18,10 +18,11 @@ fun stepLoad(from: Double, steps: Int, known: Collection<Double>, unit: LoadUnit
 
 private fun oneLoadStep(from: Double, up: Boolean, known: Collection<Double>, unit: LoadUnit): Double {
     val step = when (unit) { LoadUnit.PLATES, LoadUnit.LB -> 1.0; else -> 0.5 }
-    val plain = if (up) from + step else from - step
+    // Only computed steps are rounded: a rounded known weight would no longer match itself.
+    val plain = ((if (up) from + step else from - step).coerceAtLeast(0.0) * 100).roundToLong() / 100.0
     val lightest = known.minOrNull()
     val heaviest = known.maxOrNull()
-    val next = when {
+    return when {
         unit == LoadUnit.PLATES || lightest == null || heaviest == null -> plain
         up && from < lightest -> minOf(plain, lightest)
         up && from >= heaviest -> plain
@@ -30,5 +31,4 @@ private fun oneLoadStep(from: Double, up: Boolean, known: Collection<Double>, un
         from <= lightest -> plain
         else -> known.filter { it < from }.max()
     }
-    return (next.coerceAtLeast(0.0) * 100).roundToLong() / 100.0
 }

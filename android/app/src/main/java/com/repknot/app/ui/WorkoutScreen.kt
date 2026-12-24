@@ -327,14 +327,11 @@ internal fun FinishDialog(session: WorkoutUiState.Session, vm: WorkoutViewModel,
 private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel) {
     var menuOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
     var notesOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
-    var confirmDiscard by rememberSaveable(session.row.id) { mutableStateOf(false) }
     IconButton(onClick = { menuOpen = true }) {
         Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.workout_menu))
     }
     if (menuOpen) WorkoutOptionsSheet(session, vm,
-        onNotes = { menuOpen = false; notesOpen = true },
-        onDiscard = { menuOpen = false; confirmDiscard = true }) { menuOpen = false }
-    if (confirmDiscard && session.row.discardable()) DiscardDialog(vm) { confirmDiscard = false }
+        onNotes = { menuOpen = false; notesOpen = true }) { menuOpen = false }
     if (notesOpen) SessionNotesDialog(session.row, vm) { notesOpen = false }
 }
 
@@ -584,16 +581,12 @@ internal fun MenuItem(icon: Int, text: String, onClick: () -> Unit, supporting: 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WorkoutOptionsSheet(session: WorkoutUiState.Session, vm: WorkoutViewModel,
-                                onNotes: () -> Unit, onDiscard: () -> Unit, onDismiss: () -> Unit) {
+                                onNotes: () -> Unit, onDismiss: () -> Unit) {
     val row = session.row
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
             MenuItem(R.drawable.ic_notes, stringResource(R.string.session_notes), onNotes, supporting = row.notes?.takeIf { it.isNotBlank() })
             LightDayItem(row, vm)
-            if (row.discardable()) {
-                HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-                MenuItem(R.drawable.ic_delete, stringResource(R.string.discard_workout), onDiscard, color = MaterialTheme.colorScheme.error)
-            }
         }
     }
 }
