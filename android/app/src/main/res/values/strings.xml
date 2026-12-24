@@ -269,7 +269,6 @@
     <string name="sheet_set">Set</string>
     <string name="sheet_last_time">Last time</string>
     <string name="workout_position">Exercise %1$d of %2$d</string>
-    <string name="exercise_segments">%1$d of %2$d sets</string>
     <string name="table_last_age">Last, %1$s</string>
     <string name="table_rir">%1$s RIR</string>
     <string name="sets_done">Done</string>

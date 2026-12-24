@@ -27,7 +27,9 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 - `app/ui/LoggerTableView.kt` — the logger's plan line and set rows
 - `app/ui/RestButton.kt` — the logger's button, which is also the rest timer
 - `app/ui/LoggerControls.kt` — swipeable weight, reps and RIR row, the typing dialog, Up next and all done
-- `app/ui/LoggerSheets.kt` — the logger's exercise and workout sheets
+- `app/ui/LoggerSheets.kt` — the logger's exercise sheet and the dialogs behind it and the list
+- `app/ui/ExerciseList.kt` — the exercise list that pulls down from the progress line
+- `app/ui/LoggerGestures.kt` — pull-down and sideways swipe on the logger's header and table
 - `app/ui/theme/LoggerColors.kt` — fixed up, down and overtime tones
 - `app/ui/WorkoutEditor.kt` — full-list editor: reorder, add, replace, remove
 - `data/ExerciseOrder.kt` — the editor's moves, inserts, removals and substitutions in storage

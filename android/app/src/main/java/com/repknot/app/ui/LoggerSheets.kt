@@ -1,9 +1,7 @@
 package com.repknot.app
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,7 +15,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.repknot.app.ui.coachNoteStyle
 import com.repknot.data.SetRow
@@ -25,18 +22,15 @@ import com.repknot.domain.PastSet
 import com.repknot.domain.Prefill
 import java.time.LocalDate
 
-enum class LoggerSheet { EXERCISE, WORKOUT }
-
 /** The dialogs a sheet leads to; hoisted, since an open one holds back the automatic switch. */
 enum class LoggerDialog { NOTES, DISCARD }
 
-/** The exercise and workout sheets, and the dialogs they lead to. */
+/** The exercise sheet, and the dialogs it and the exercise list lead to. */
 @Composable
 fun LoggerSheets(
-    sheet: LoggerSheet?, session: WorkoutUiState.Session, exercise: ExerciseUi?, selectedId: String?,
+    open: Boolean, session: WorkoutUiState.Session, exercise: ExerciseUi?,
     vm: WorkoutViewModel, notes: CoachNotesUiState, now: () -> Long,
-    close: () -> Unit, open: (String) -> Unit, editSet: (SetRow) -> Unit, undoLastSet: (ExerciseUi) -> Unit,
-    editWorkout: () -> Unit, finish: () -> Unit,
+    close: () -> Unit, editSet: (SetRow) -> Unit, undoLastSet: (ExerciseUi) -> Unit,
     dialog: LoggerDialog?, show: (LoggerDialog?) -> Unit,
     /** The exercise row being swapped. */
     swap: String?, swapping: (String?) -> Unit,
@@ -44,12 +38,9 @@ fun LoggerSheets(
     // Typed but unsaved exercise notes, by exercise row; kept here because closing the sheet drops its state.
     var noteDrafts by rememberSaveable { mutableStateOf(emptyMap<String, String>()) }
 
-    if (sheet == LoggerSheet.EXERCISE && exercise != null) ExerciseSheet(session, exercise, vm, notes, now, close,
+    if (open && exercise != null) ExerciseSheet(session, exercise, vm, notes, now, close,
         editSet, undoLastSet, noteDrafts[exercise.row.id], { noteDrafts = noteDrafts + (exercise.row.id to it) },
         swap = { close(); swapping(exercise.row.id) }, sessionNotes = { close(); show(LoggerDialog.NOTES) })
-    if (sheet == LoggerSheet.WORKOUT) WorkoutSheet(session, selectedId, vm, now, close, open,
-        editWorkout = { close(); editWorkout() }, sessionNotes = { close(); show(LoggerDialog.NOTES) },
-        discard = { close(); show(LoggerDialog.DISCARD) }, finish = { close(); finish() })
 
     swap?.let { id ->
         ExercisePicker(session.choices, session.exercises.map { it.row.exerciseId }.toSet(), onDismiss = { swapping(null) }) {
@@ -197,38 +188,5 @@ private fun SetActions(index: Int, edit: () -> Unit, delete: () -> Unit) {
             DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, onClick = { open = false; edit() })
             DropdownMenuItem(text = { Text(stringResource(R.string.delete)) }, onClick = { open = false; delete() })
         }
-    }
-}
-
-@Composable
-private fun WorkoutSheet(session: WorkoutUiState.Session, selectedId: String?, vm: WorkoutViewModel, now: () -> Long,
-                         close: () -> Unit, open: (String) -> Unit, editWorkout: () -> Unit, sessionNotes: () -> Unit,
-                         discard: () -> Unit, finish: () -> Unit) = LoggerBottomSheet(close) {
-    val row = session.row
-    Column(Side.padding(bottom = 8.dp)) {
-        Text(row.title, style = MaterialTheme.typography.titleLarge)
-        ElapsedText(row, now)
-    }
-    session.exercises.forEachIndexed { index, exercise ->
-        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open(exercise.row.id) }.heightIn(min = 52.dp)
-            .padding(horizontal = 24.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(14.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("${index + 1}. ${exercise.row.exerciseName}",
-                    fontWeight = if (exercise.row.id == selectedId) FontWeight.Bold else FontWeight.Normal)
-                Prescription(exercise.row)
-            }
-            val done = stringResource(R.string.exercise_segments, exercise.sets.size, exercise.row.plannedSets ?: exercise.sets.size)
-            SetSegments(exercise.sets.size, exercise.row.plannedSets, Modifier.width(60.dp).semantics { contentDescription = done }, 6)
-        }
-    }
-    HorizontalDivider(Side.padding(vertical = 8.dp))
-    MenuItem(R.drawable.ic_reorder, stringResource(R.string.edit_workout), editWorkout)
-    MenuItem(R.drawable.ic_notes, stringResource(R.string.session_notes), sessionNotes, supporting = row.notes?.takeIf { it.isNotBlank() })
-    LightDayItem(row, vm)
-    if (row.discardable()) MenuItem(R.drawable.ic_delete, stringResource(R.string.discard_workout), discard,
-        color = MaterialTheme.colorScheme.error)
-    Button(onClick = finish, modifier = Side.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
-        Text(stringResource(R.string.finish_workout))
     }
 }

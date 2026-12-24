@@ -121,6 +121,7 @@ class LoggerTableTest {
     @Test fun namesInsideASentence() {
         assertEquals("incline press", midSentence("Incline press"))
         assertEquals("RDL", midSentence("RDL"))
+        assertEquals("Romanian deadlift", midSentence("Romanian deadlift"))
     }
 
     @Test fun upNextAndListSummaries() {
@@ -135,5 +136,25 @@ class LoggerTableTest {
         val added = SessionExerciseRow("r", "s", 0, "e", "Added")
         assertEquals("", upNextText(added))
         assertEquals("", listPlanText(added))
+    }
+
+    private fun listed(id: String, plannedSets: Int?, logged: Int) = ExerciseUi(planned.copy(id = id, plannedSets = plannedSets),
+        List(logged) { logged(it) }, Prefill.StartLoad(null, LoadUnit.KG), SetSuggestion(null, LoadUnit.KG, null), null, null,
+        List(logged) { SetDelta.NONE }, null)
+
+    @Test fun exerciseListMarksFinishedCurrentAndTheRest() {
+        val rows = exerciseListRows(listOf(listed("a", 2, 2), listed("b", 3, 1), listed("c", 3, 0)), "b")
+        assertEquals(listOf("9  9", "2 sets left", "3 sets, 20 kg"), rows.map { it.summary })
+        assertEquals(listOf(true, false, false), rows.map { it.finished })
+        assertEquals(listOf(true, false, false), rows.map { it.dividerAfter })
+        assertEquals("1. Press, done, 9  9", rows[0].spoken)
+        assertEquals("2. Press, current, 2 sets left", rows[1].spoken)
+        assertEquals("3. Press, 3 sets, 20 kg", rows[2].spoken)
+    }
+
+    @Test fun noLineWhenFinishedOnesDoNotAllComeFirst() {
+        val rows = exerciseListRows(listOf(listed("a", 1, 1), listed("b", 3, 0), listed("c", 1, 1)), "b")
+        assertEquals(listOf(false, false, false), rows.map { it.dividerAfter })
+        assertEquals(listOf(false), exerciseListRows(listOf(listed("a", 1, 1)), "a").map { it.dividerAfter })
     }
 }

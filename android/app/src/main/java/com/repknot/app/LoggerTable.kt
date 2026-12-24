@@ -137,9 +137,15 @@ internal fun lastAge(date: LocalDate?, today: LocalDate): String? {
     }
 }
 
-/** An exercise name inside a sentence: "Go to incline press", but "Go to RDL". */
+/** First words of exercise names that are proper names or adjectives. */
+private val properWords = setOf("Arnold", "Bulgarian", "Copenhagen", "Cuban", "Jefferson", "Nordic", "Pallof", "Pendlay",
+    "Romanian", "Russian", "Smith", "Spanish", "Turkish", "Zercher", "Zottman")
+
+/** An exercise name inside a sentence: "Go to incline press", but "Go to RDL" and "Go to Romanian deadlift". */
 internal fun midSentence(name: String): String =
-    if (name.length > 1 && name[1].isLowerCase()) name.replaceFirstChar { it.lowercase(Locale.ROOT) } else name
+    if (name.length > 1 && name[1].isLowerCase() && name.takeWhile { it.isLetter() } !in properWords)
+        name.replaceFirstChar { it.lowercase(Locale.ROOT) }
+    else name
 
 /** The load the plan asks for, with its unit; a substitute's slot load belongs to the replaced exercise. */
 private fun prescribedLoad(row: SessionExerciseRow): String? {
@@ -166,3 +172,31 @@ internal fun upNextText(row: SessionExerciseRow): String {
 /** "3 sets, 20 kg" in the exercise list. */
 internal fun listPlanText(row: SessionExerciseRow): String =
     listOfNotNull(row.plannedSets?.takeIf { it > 0 }?.let(::sets), prescribedLoad(row)).joinToString(", ")
+
+/** One exercise in the pull-down list. [dividerAfter] marks the end of the finished run. */
+internal data class ExerciseListRow(val id: String, val number: Int, val name: String, val finished: Boolean,
+    val current: Boolean, val summary: String, val dividerAfter: Boolean) {
+    val spoken: String get() = listOfNotNull("$number. $name", "done".takeIf { finished }, "current".takeIf { current },
+        summary.ifEmpty { null }).joinToString(", ")
+}
+
+/** Every exercise in workout order; the line is drawn only when all finished ones come first. */
+internal fun exerciseListRows(exercises: List<ExerciseUi>, currentId: String?): List<ExerciseListRow> {
+    val finished = exercises.map { it.sets.size >= (it.row.plannedSets ?: 1) }
+    val run = finished.takeWhile { it }.size
+    val divider = if (run > 0 && run < exercises.size && finished.drop(run).none { it }) run - 1 else -1
+    return exercises.mapIndexed { index, exercise ->
+        val row = exercise.row
+        val current = row.id == currentId
+        val planned = row.plannedSets ?: 0
+        val summary = when {
+            finished[index] -> exercise.sets.joinToString("  ") { set ->
+                set.reps?.let(::loggerNumber) ?: set.durationS?.let { "${it}s" } ?: EMPTY
+            }
+            !current -> listPlanText(row)
+            planned > 0 -> "${sets(planned - exercise.sets.size)} left"
+            else -> "${sets(exercise.sets.size)} logged"
+        }
+        ExerciseListRow(row.id, index + 1, row.exerciseName, finished[index], current, summary, index == divider)
+    }
+}

@@ -16,7 +16,7 @@ app/HistoryMapping.kt	class HistoryExercise
 app/HistoryViewModel.kt	class HistoryUiState, class HistoryViewModel
 app/LocalWorkoutReviewOwner.kt	class LocalReviewState, class LocalWorkoutReviewOwner
 app/LoggerDraft.kt	class ActionGuard, class LoggerValues
-app/LoggerTable.kt	class LoggerPlan, class LoggerSet, class LoggerTable, class LoggerTableRow
+app/LoggerTable.kt	class ExerciseListRow, class LoggerPlan, class LoggerSet, class LoggerTable, class LoggerTableRow
 app/MainActivity.kt	class MainActivity
 app/NavigationState.kt	class LoggerFocus, class NavigationState, class RootTab
 app/NetworkValidation.kt	class NetworkValidation
@@ -42,12 +42,14 @@ app/standard/CoachLab.kt
 app/ui/CoachNoteStyle.kt	class NoteStyle
 app/ui/CoachNotesCard.kt	
 app/ui/CompletionFeedback.kt	
+app/ui/ExerciseList.kt	class PullDownState
 app/ui/HistoryScreen.kt	
 app/ui/HomeScreen.kt	
 app/ui/LocalWorkoutReview.kt	
 app/ui/LoggerControls.kt	class ControlSpec, class Field
+app/ui/LoggerGestures.kt	class SlideState
 app/ui/LoggerScreen.kt	
-app/ui/LoggerSheets.kt	class LoggerDialog, class LoggerSheet
+app/ui/LoggerSheets.kt	class LoggerDialog
 app/ui/LoggerTableView.kt	
 app/ui/LoggerTop.kt	interface HeaderEnd
 app/ui/ProgressScreen.kt	
