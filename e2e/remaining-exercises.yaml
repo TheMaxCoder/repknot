@@ -5,6 +5,7 @@ appId: com.repknot.app
 - runFlow: common/start-at-home.yaml
 - tapOn: "Start"
 - tapOn: "Show all exercises"
+- assertVisible: "Push|Pull|Legs"
 - assertVisible: "1\\. .*, current, .*"
 - copyTextFrom: "2\\. .*"
 - evalScript: ${output.second = maestro.copiedText.slice(3).split(',')[0]}

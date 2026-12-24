@@ -3,6 +3,8 @@ package com.repknot.app
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -10,6 +12,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,7 +32,7 @@ private val SetColumn = 36.dp
 
 /**
  * The plan line, column heads and one large row per set. Rows share the height left, between 48 and
- * 100 dp each, and scroll only when 48 dp rows do not fit. [next] is the row the next set lands in.
+ * 100 dp each, and scroll only when 48 dp rows do not fit. [next] is the row the next set lands in; it is kept in view.
  */
 @Composable
 internal fun LoggerTableView(table: LoggerTable, age: String?, next: Int?, scroll: ScrollState, modifier: Modifier = Modifier) {
@@ -53,13 +57,15 @@ internal fun LoggerTableView(table: LoggerTable, age: String?, next: Int?, scrol
             Text(stringResource(R.string.table_today), Modifier.weight(1f), color = dim, fontSize = 13.sp)
         }
         HorizontalDivider(color = line)
+        val nextRow = remember { BringIntoViewRequester() }
+        LaunchedEffect(next, table.rows.size) { if (next != null && next < table.rows.size) nextRow.bringIntoView() }
         BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth()) {
             val height = (maxHeight / table.rows.size).coerceIn(48.dp, 100.dp)
             Column(Modifier.fillMaxWidth().verticalScroll(scroll)) {
                 table.rows.forEachIndexed { index, row ->
                     if (index > 0) HorizontalDivider(color = line)
-                    val tint = if (index == next) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-                        RoundedCornerShape(12.dp)) else Modifier
+                    val tint = if (index == next) Modifier.bringIntoViewRequester(nextRow)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(12.dp)) else Modifier
                     Row(Modifier.fillMaxWidth().heightIn(min = height - 1.dp).then(tint).padding(horizontal = 4.dp)
                         .clearAndSetSemantics { contentDescription = row.spoken }, verticalAlignment = Alignment.CenterVertically) {
                         Text("${index + 1}", Modifier.width(SetColumn), color = dim, fontSize = 15.sp)

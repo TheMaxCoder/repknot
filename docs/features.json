@@ -904,5 +904,19 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F062",
+    "area": "workout",
+    "description": "Every screen sits on one dark background tinted with the wallpaper's colours, and text on it and on its cards stays readable",
+    "steps": [
+      "Open Home, History, Progress, Settings and a workout: the same dark glow is behind each",
+      "Change the wallpaper on Android 12 or later and reopen the app: the glow follows it"
+    ],
+    "check": "test:app:com.repknot.app.ui.theme.GlassContrastTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]
