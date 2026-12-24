@@ -187,7 +187,7 @@ personal health exports out of Git and privileged keys out of clients.
 
 Early security is intentionally lightweight for synthetic development. Record temporary
 relaxations and revisit them before real health data. Run relevant checks, inspect the
-diff, and report limitations. Tests and check scripts may evolve; don't weaken them to
-hide failures. No mandatory CI or approval for every plan. The privacy gates above are the
+diff, and report limitations. Tests and check scripts may evolve, but only the
+owner loosens or removes a check; never weaken one to hide failures. No mandatory CI or approval for every plan. The privacy gates above are the
 one deliberate blocking guard (task 036); add no other command-blocking hooks (the pre-push
 review reminder only prints).

@@ -2,7 +2,7 @@
 
 The harness's feedback loop (task 049): when an agent repeats a mistake or a gap in the harness
 shows, add a guide (instructions, scaffolding) or a sensor (a check), as code where possible,
-then confirm it fires. Three lines per entry; newest first. [Verification](verification.md) says when to
+then confirm it fires. Keep entries short, newest first. [Verification](verification.md) says when to
 add one and which fix to prefer. `Gap:`, `Added:` and `Fires:` are required; write `Fires: not yet` until
 the check has been seen failing. A returning mistake names the old entry ("again: 2026-12-23").
 Worker-specific misses stay in `docs/delegation/README.md` (miss log).

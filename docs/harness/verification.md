@@ -64,7 +64,7 @@ Leads and workers use it instead of driving the emulator and reading screenshots
 In the report's Triage, every finding gets a `Prevent:` line: the test or check that now catches it at
 the lowest step that can, or `one-off` and why. `scripts/check-docs` counts them.
 
-Add an entry to the [steering log](steering-log.md) when a mistake happens a second time, reaches
+Add an entry to the [steering log](steering-log.md) when a mistake or bug happens a second time, reaches
 the owner's phone, or shows a gap in these rules. Prefer the strongest practical fix: make the
 mistake impossible, then a compiler or build rule, then a script or lint, then a test, then words. If
 a logged mistake returns, words were not enough: move it up, or say why it cannot move.
