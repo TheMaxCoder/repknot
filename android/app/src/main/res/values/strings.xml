@@ -261,6 +261,7 @@
     <string name="table_today">Today</string>
     <string name="table_load">Load</string>
     <string name="rest_target">Target %1$s</string>
+    <string name="rest_of_exercise">%1$s · %2$s</string>
     <string name="rest_over">%1$s over</string>
     <string name="rest_target_change">Change rest target</string>
     <string name="sets_all_done">sets, all done</string>

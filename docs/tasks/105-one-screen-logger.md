@@ -50,7 +50,8 @@ Out (do not modify): Home, preview, `WorkoutEditor`, History, Progress, Room sch
 - Rest wave: fills the whole screen behind the content from the bottom, `restProgress` high, wavy top
   edge, full at the target. Reuse the phase approach in `WavyProgress.kt` (stops with animations off).
 - Clock: elapsed `restText`, about 44 sp, light weight, smaller than reps. Under it a bell and
-  `Target 3:00`; a tap calls the existing `toggleRestTarget` for the rested exercise.
+  `Target 3:00`; a tap calls the existing `toggleRestTarget` for the rested exercise. When another
+  exercise is on screen, the line names the rested one: `Bench press · Target 3:00`.
 - Past the target it keeps counting, turns warm and says `0:20 over`.
 - Notification, chime, extension and the 15 minute cut-off are unchanged. No rest: no clock.
 - The one-line slot above the clock: the active coach note, else the existing exercise comparison with

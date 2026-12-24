@@ -191,7 +191,7 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
                     else Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         NoteLine(exercise, notes, exercise.row.id in dismissedCues,
                             dismiss = { dismissedCues = dismissedCues + exercise.row.id }) { sheet = LoggerSheet.EXERCISE }
-                        RestClock(session, vm, now, overrides)
+                        RestClock(session, exercise.row.id, vm, now, overrides)
                     }
                     if (exercise == null) Spacer(Modifier)
                     else Controls(exercise, values, unit, draft != null || editing != null, prefill, editing,
@@ -237,7 +237,7 @@ private fun LoggerWave(session: WorkoutUiState.Session, allDone: Boolean, now: (
 }
 
 @Composable
-private fun RestClock(session: WorkoutUiState.Session, vm: WorkoutViewModel, now: () -> Long, overrides: Map<String, Int>) {
+private fun RestClock(session: WorkoutUiState.Session, shownId: String, vm: WorkoutViewModel, now: () -> Long, overrides: Map<String, Int>) {
     val rest = restState(now(), session.row.status, session.exercises.flatMap { it.sets }) ?: return
     val rested = session.exercises.firstOrNull { it.row.id == rest.sessionExerciseId } ?: return
     val target = restTargetS(rested.row.exerciseId, rested.programRestS, overrides)
@@ -251,8 +251,11 @@ private fun RestClock(session: WorkoutUiState.Session, vm: WorkoutViewModel, now
             .heightIn(min = 48.dp).padding(horizontal = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.ic_bell), contentDescription = null, Modifier.size(16.dp), tint = dim)
-            Text(if (over) stringResource(R.string.rest_over, restText(rest.elapsedS - target))
-                else stringResource(R.string.rest_target, restText(target.toLong())), color = dim, fontSize = 14.sp)
+            val label = if (over) stringResource(R.string.rest_over, restText(rest.elapsedS - target))
+                else stringResource(R.string.rest_target, restText(target.toLong()))
+            // After auto-advance the rest, and the target a tap changes, belong to another exercise.
+            Text(if (rested.row.id == shownId) label else stringResource(R.string.rest_of_exercise, rested.row.exerciseName, label),
+                color = dim, fontSize = 14.sp, maxLines = 2, textAlign = TextAlign.Center)
         }
     }
 }
@@ -396,7 +399,7 @@ private fun Fit(text: String, size: TextUnit, color: Color, align: TextAlign = T
 
 @Composable
 private fun Loads(loads: List<String>, color: Color, weight: FontWeight) =
-    Fit(loads.joinToString(" / "), 16.sp, color, TextAlign.End, weight, lines = if (loads.size > 1) 2 else 1)
+    Fit(loads.joinToString(" / "), 16.sp, color, TextAlign.End, weight, lines = when { loads.size > 4 -> 3; loads.size > 1 -> 2; else -> 1 })
 
 /** One slot per set, so position n lines up between rows. */
 @Composable
