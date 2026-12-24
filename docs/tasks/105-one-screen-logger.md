@@ -118,14 +118,14 @@ Test: a typed value between known weights, both edges, there-and-back, empty `kn
 
 ## Plan
 Commit each step; `scripts/check` passes at each.
-- [ ] 1. Pure logic with JVM tests: `stepLoad`; `setDelta` split so a draft can be compared with a
+- [x] 1. Pure logic with JVM tests: `stepLoad`; `setDelta` split so a draft can be compared with a
       previous `PastSet` (the old signature delegates); `afterLog` and the recreate rule; table model
       (`app/LoggerTable.kt`) for every case under Top. Extend `ExerciseUi` with plain data only.
-- [ ] 2. Logger screen: `ui/LoggerScreen.kt`, `ui/LoggerControls.kt`, `ui/RestWave.kt`. The view model
+- [x] 2. Logger screen: `ui/LoggerScreen.kt`, `ui/LoggerControls.kt`, `ui/RestWave.kt`. The view model
       reports the stored set (id, exercise, draft values) so Undo and advance wait for the save.
-- [ ] 3. `ui/LoggerSheets.kt`; remove what the logger no longer uses, with its strings.
-- [ ] 4. e2e: update the flows below, add `e2e/logger-advance-undo.yaml`.
-- [ ] 5. Docs: `architecture.md`, `decisions/navigation.md` §2, code map (`--confirm`).
+- [x] 3. `ui/LoggerSheets.kt`; remove what the logger no longer uses, with its strings.
+- [x] 4. e2e: update the flows below, add `e2e/logger-advance-undo.yaml`.
+- [x] 5. Docs: `architecture.md`, `decisions/navigation.md` §2, code map (`--confirm`).
 
 Colours: the wave uses `primaryContainer`, Log uses `onPrimaryContainer` with `primaryContainer` text.
 Up, down and overtime are fixed light tones in `ui/theme`, since a dynamic palette cannot promise them.
@@ -144,7 +144,39 @@ Last shows the most recent session even if it was a light day; arrows compare wi
 one. Existing behaviour, kept.
 
 ## Progress and discoveries
-(none yet)
+Steps 1–5 are built. Choices made for gaps the task left open:
+- Steps 2 and 3 are one commit: the screen needs its sheets and the old card to go together.
+- Auto-advance happens as soon as the set is on screen (the mock-up waits about 0.5 s).
+- The table's header unit is the unit of the next set (`Load` for bodyweight). Other units carry
+  their own, `?` marks a load with no recorded unit, and added bodyweight shows as `BW+n`.
+- A draft is dropped when the exercise's set count or the prefill's unit changes. An edit in
+  progress stays with its set if another exercise is opened. `Update set` with unchanged values
+  just ends the edit.
+- Undo last set (sheet) also restores that set's values into the controls.
+- The reps, clock and all-done numbers grow with the font setting only up to 1.2.
+- A typed dialog accepts OK only for a valid value (the old fields failed at Log time).
+- The finished screen picks the newest logged exercise; its selection is no longer shared with
+  the logger.
+- Label and Reps columns are 20% and 32% (mock-up 18% and 34%) so `Today` fits at large fonts.
+- Coach-note layout was checked with a temporary local note on the synthetic emulator (removed
+  afterwards); the synthetic account has none.
+- Landscape keeps the table, Log and line, and scrolls the controls in the little space left.
+  Not a target; noted for the lead.
+- A saved rest target on the emulator changes the time-budget estimate, so `time-budget.yaml`
+  fails if one is left set (seen once after manual testing; cleared, then passed).
+
+## Verification run (worker)
+- `scripts/check`: BUILD SUCCESSFUL (new JVM tests: LoadStep, LoggerTable, LoggerDraft, afterLog
+  and recreate rule, comparison of an unlogged set).
+- `scripts/e2e`, per flow, all pass: current-rest, edit-during-rest, logged-set-survives-kill,
+  quick-input, replace-draft, remaining-exercises, workout-review, time-budget,
+  start-and-discard-workout, logger-advance-undo. The full suite was not run.
+- Emulator by hand: swipe on each control, vertical drag and cancelled swipe, chevrons, auto-advance,
+  double tap on the last planned set, Undo, edit, draft across exercise switch, Home and rotation,
+  relaunch after the last planned set and when all done, rest and overtime, 320 dp and font 1.5.
+- Not checked: haptics, TalkBack, animations switched off, the chime, a physical phone.
 
 ## Handoff
-Next: step 1.
+Next (lead): full `scripts/e2e` on the final commit, `scripts/check`, change review, feature
+entries. Look at: `WorkoutViewModel.logSet`/`report`/`undoLogged` (tap guard and Undo deleting a
+set), draft and edit state in `LoggerScreen.kt`, and the swipe gesture in `LoggerControls.kt`.

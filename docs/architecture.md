@@ -12,17 +12,34 @@ ad-hoc exercises. Substitutions use the replacement exercise default and do not 
 the original start load; editing a saved set preserves its recorded unit. Unit choice is not a
 per-set logging control. Bodyweight inputs omit load; no conversions are inferred.
 
-The active workout uses a flat focused logger with Plan/Last comparison, saved-set rows,
-filled load/reps entry and RIR controls. The session header's ⋯ offers Edit workout, Replace
-current, Session notes, Light day and Discard. The full-list editor moves, inserts, replaces and
-removes rows immediately; unlogged removals offer undo, and logged removals need confirmation.
-Moves retain row identity and associated sets. An unfinished set follows that row through
-the editor only for the same exercise. Timer writes do not end an open set correction. Structural DAO writes only apply in progress and
-bump the session revision once per change. The editor is also available before Start on an
-in-memory preview draft; closing preview discards it, while Start creates the session from it and
-starts the clock. A draft is lost on process death. The rest strip remains visible during editing;
-the normal footer holds the rest timer and Finish action. Session headers omit date and global
-navigation; selection/preview retain their navigation.
+The active workout is one full screen (task 105, `LoggerScreen.kt`). On top: the exercise name,
+the set position and a Plan / Last / Today table (`LoggerTable.kt`) where position n is set n and
+Today holds saved sets only. In the middle: the rest clock over a wave that fills the screen as the
+rest passes its target, and until the first set one line with the coach note or exercise
+comparison. Below: reps, weight and RIR as swipeable controls (tap the number to type it), the Log
+button and a workout line with one segment per exercise. Only the middle and controls scroll, and
+only when they cannot fit. Weight steps through the loads recorded for that exercise and unit,
+with 0.5 kg (1 lb) outside them; plates step by 1 (`LoadStep.kt`).
+The exercise sheet (tap the name) holds the plan, coach notes, per-set Edit and Delete, Undo last
+set or Swap exercise, the exercise note and Quick input. The workout sheet (tap or, for the
+neighbouring exercise, swipe the line) lists every exercise and holds Edit workout, Session notes,
+Light day, Discard and Finish.
+
+After the last planned set the logger opens the next unfinished exercise, wrapping round; when
+none is left it shows all done with Finish (`ExerciseSelection.kt`; a recreated screen applies the
+same rule to the newest logged set). Undo is offered for 7 s and deletes that set and restores the
+values. Log ignores taps until the set is on screen and for 400 ms more. Unlogged values are kept
+per exercise across switching, the editor, rotation and Home, do not follow a replacement, and are
+lost on process death.
+
+The full-list editor moves, inserts, replaces and removes rows immediately; unlogged removals offer
+undo, and logged removals need confirmation. Moves retain row identity and associated sets. Timer
+writes do not end an open set correction. Structural DAO writes only apply in progress and bump the
+session revision once per change. The editor is also available before Start on an in-memory preview
+draft; closing preview discards it, while Start creates the session from it and starts the clock.
+The rest strip remains visible during editing. The finished, pushed and conflicted workout keeps a
+scrolling, read-only screen. Session headers omit date and global navigation; selection/preview
+retain their navigation.
 
 Preview prepares optional 20, 30 and 45 minute estimates from a local snapshot
 (task 058). Preparation runs off the main thread and can
@@ -90,7 +107,8 @@ Opening it records the seen brief ID. Checkmarks retain device-local done state 
 completed notes below a divider. Unchecking restores the note to its priority group. Returning
 Home reflects the new cue.
 Task 035: completed notes are hidden in the logger and preview; the
-logger shows an exercise's notes under its title, and Up next/preview show a one-line marker.
+logger shows the first one as a line above the clock until the exercise's first set and all of them in
+the exercise sheet, and preview shows a one-line marker.
 
 History is read-only and reactive to session/exercise/set changes, loading consistent
 Room snapshots through a ViewModel. It includes finished, pushed and conflicted records,
@@ -111,8 +129,8 @@ workout as plain text to the device clipboard, without updating sync state or in
 hidden import notes.
 
 Workout timing (task 027): sessions record `startedAt`/`finishedAt` and sets `loggedAt`
-(phone millis, server `timestamptz`; writers that omit them keep stored values). The session
-footer shows a rest timer derived from the newest `loggedAt` (every Log restarts it, hidden
+(phone millis, server `timestamptz`; writers that omit them keep stored values). The logger
+shows a rest timer derived from the newest `loggedAt` (every Log restarts it, hidden
 after 15 min) with a 2:00/3:00 target from the program's `rest_s_max`, overridable per
 exercise on the device; it vibrates once at the target while the app is in the foreground.
 A tap replaces earlier overrides for that exercise, and the one saved target applies on
@@ -125,8 +143,8 @@ on the initiating set. Default changes, extension and undo affect only the uniqu
 ordinary set edits keep its settings. The fields travel with explicit workout upload, never
 with a Quick input message. Missing values stay unknown. Neither a target nor the time
 between log taps measures rest.
-Log set closes the keyboard; while typing during a rest, a rest strip with progress sits above
-the keyboard instead of the hidden footer (task 035).
+The logger's values are typed in dialogs, so no keyboard covers it; the editor keeps the rest
+strip with progress (task 035).
 
 Check-in reminder (task 039): an exact alarm posts a notification Mon/Wed/Fri at 08:00 local
 time unless a check-in dated today exists (a check-in saved today clears it); the tap opens
@@ -182,8 +200,8 @@ and the signed-in user's session; RLS restricts every table to its owner. Schema
   the phone and refreshed before sessions. Confirming Finish requests the upload
   (task 095; [sync decisions](decisions/sync-and-data.md) 4). While it runs, the status under
   the title shows `SessionSync.step` (account, reference, history, check-ins, workouts) with a
-  animated wavy step bar (tasks 041 and 043). The rest timer uses the same custom indicator,
-which respects system animation duration settings. History includes
+  animated wavy step bar (tasks 041 and 043). The editor's rest strip uses the same custom
+indicator; it and the logger's wave respect system animation duration settings. History includes
   those local completed records. Refresh still downloads independently.
 - Check-ins: the phone caches the server's check-ins (replaced on refresh) and keeps
   phone-added ones `pending`; saving one requests a sync, which upserts every pending row by
@@ -347,11 +365,11 @@ load, unit and set counts agree. Task 064 keeps
 disputed sessions and exercises with omitted sets in history but blocks the
 comparison if either selected exposure is affected. It never substitutes an
 older match. Active exercise notes take precedence.
-Dismissal stays in the exercise card’s saved UI state. No session write,
+Dismissal stays in the logger's saved UI state. No session write,
 target adjustment or provider call is involved.
 
-Task 062 adds Quick input to the active workout
-menu. Explicit category selection routes text. Exercise questions retain the
+Task 062 adds Quick input to the active workout,
+opened from the exercise sheet. Explicit category selection routes text. Exercise questions retain the
 session and exercise references and can be revisited by exercise. App ideas
 use a separate device-wide inbox with no workout metadata. Both stay in app
 private storage outside backup, Room, sync and the workout log. Like local

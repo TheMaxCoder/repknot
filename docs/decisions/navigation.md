@@ -1,6 +1,6 @@
 # Decisions: navigation and history screens
 
-Status: current · Updated: 2026-12-20
+Status: current · Updated: 2026-12-24
 
 What holds now for how the app is navigated and how recorded history is shown, with the
 reasons. How it is built: [architecture](../architecture.md). Change a decision here in the
@@ -33,9 +33,18 @@ in-progress workout keeps the draft and its unsaved input; Home offers to resume
 finished workout's screen offers only Done once its upload is requested (or Upload for a
 legacy unrequested one).
 
-**Why.** Logging is a focused task; global navigation inside it invites mis-taps.
+The in-progress logger is one screen with no menu or footer (task 105): the exercise name opens
+that exercise's sheet (sets, notes, swap, Quick input), the workout line at the bottom opens the
+workout's sheet (exercise list, editor, Light day, Discard, Finish) and a swipe on it changes
+exercise. A finished exercise advances to the next unfinished one, with Undo. Log stays
+available during rest, and there is no Ready step.
 
-**Rejected.** Logger as a fourth tab.
+**Why.** Logging is a focused task; global navigation inside it invites mis-taps. Between sets
+the owner reads the last and current numbers, and after the chime lifts without touching the
+phone, so those stay visible without scrolling and nothing has to be tapped to get ready.
+
+**Rejected.** Logger as a fourth tab. The scrolling exercise card with a ⋯ menu, Up next, a
+remaining-exercises list and a footer. A Ready step or a rest-locked Log button.
 
 **Consequences.** Home is the way back into a workout.
 
