@@ -141,6 +141,12 @@ class BodyTest {
         assertEquals(WaistStatus(WaistTrend.UNCLEAR), status(weekly(90.0)))
     }
 
+    @Test fun aWeeklyLoggersFlatMonthStaysFlatOnLogDayBeforeLogging() {
+        // Today's reading is not in yet, so the fourth one is exactly four weeks old.
+        val checkIns = fallThenFlat.filter { it.date < today }
+        assertEquals(WaistStatus(WaistTrend.FLAT, 4, today.minusWeeks(4)), status(checkIns))
+    }
+
     @Test fun noWaistTheGoalAndFastLossComeFirst() {
         assertEquals(WaistStatus(WaistTrend.NO_DATA), status(listOf(CheckIn(today, 60.0, null))))
         assertEquals(WaistStatus(WaistTrend.GOAL_REACHED), status(weekly(79.0, 79.2, 79.4, 79.6)))
