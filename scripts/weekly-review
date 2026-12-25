@@ -10,11 +10,11 @@ lands in docs/reviews/YYYY-MM-DD.md for the lead to triage; nothing is committed
 
 The range starts at the "Range:" end of the newest report, or at the last commit older than
 eight days on the first run, unless base-rev is given.
-Env: WEEKLY_REVIEW_MODEL (default openai-codex/gpt-6.1-sol), WEEKLY_REVIEW_THINKING (high).
+Env: WEEKLY_REVIEW_MODEL (default claude/sonnet; other providers run through pi), WEEKLY_REVIEW_THINKING (high).
 """
 import datetime, glob, os, re, subprocess, sys, tempfile
 
-MODEL = os.environ.get("WEEKLY_REVIEW_MODEL", "openai-codex/gpt-6.1-sol")
+MODEL = os.environ.get("WEEKLY_REVIEW_MODEL", "claude/sonnet")
 THINKING = os.environ.get("WEEKLY_REVIEW_THINKING", "high")
 TIMEOUT = 3600
 MAX_DIFF = 200_000
@@ -108,12 +108,21 @@ def main(argv):
                 if previous:
                     f.write(f"\n# Previous report ({os.path.basename(previous)})\n\n" + open(previous, encoding="utf-8").read())
             print(f"weekly-review: {commits} commit(s) {base[:7]}..{head[:7]}, reviewer {MODEL} ({THINKING})", file=sys.stderr)
-            cmd = ["pi", "-p", "--no-session", "--tools", "read,grep,find,ls", "--no-extensions", "--no-skills",
-                   "--no-context-files", "--no-mcp", "--no-prompt-templates", "-na",
-                   "--model", MODEL, "--thinking", THINKING, "--system-prompt", SYSTEM,
-                   f"@{context}", "Review the repository in your working directory, focusing on the attached range."]
+            if MODEL.startswith("claude/"):
+                cmd = ["claude", "-p", "--model", MODEL.split("/", 1)[1], "--effort", THINKING,
+                       "--tools", "Read,Grep,Glob", "--strict-mcp-config", "--disable-slash-commands",
+                       "--no-session-persistence", "--system-prompt", SYSTEM]
+                prompt = open(context, encoding="utf-8").read() + \
+                    "\n\nReview the repository in your working directory, focusing on the attached range."
+            else:
+                prompt = None
+                cmd = ["pi", "-p", "--no-session", "--tools", "read,grep,find,ls", "--no-extensions", "--no-skills",
+                       "--no-context-files", "--no-mcp", "--no-prompt-templates", "-na",
+                       "--model", MODEL, "--thinking", THINKING, "--system-prompt", SYSTEM,
+                       f"@{context}", "Review the repository in your working directory, focusing on the attached range."]
             try:
-                r = subprocess.run(cmd, cwd=checkout, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT)
+                r = subprocess.run(cmd, cwd=checkout, input=prompt, stdin=subprocess.DEVNULL if prompt is None else None,
+                                   capture_output=True, text=True, timeout=TIMEOUT)
             except subprocess.TimeoutExpired:
                 print("weekly-review: reviewer timed out", file=sys.stderr); return 1
         finally:

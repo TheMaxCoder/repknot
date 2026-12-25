@@ -4,15 +4,15 @@
 Usage: scripts/ai-privacy-review <rev-list args>   e.g. origin/main..HEAD, or HEAD --not --remotes
 
 Sends each commit's message and added lines (never the private denylist) to a reviewer
-model through `pi`, with no tools, no project context and no session. The content is about
+model through the claude CLI, with no tools, no project context and no session. The content is about
 to be published anyway. Each finding is HARD (blocks) or SOFT (warning only, also appended to
 .git/privacy-soft-findings.log). Exits 0 only if no chunk has a HARD finding; an unlabeled
 finding counts as HARD, and an error, timeout or unreadable answer blocks (fail closed).
-Env: PUSH_REVIEW_MODEL (default openai-codex/gpt-6.1-sol, not the delegation worker's model), PUSH_REVIEW_THINKING (medium).
+Env: PUSH_REVIEW_MODEL (default sonnet, any claude CLI model), PUSH_REVIEW_THINKING (medium).
 """
 import datetime, os, re, subprocess, sys, tempfile
 
-MODEL = os.environ.get("PUSH_REVIEW_MODEL", "openai-codex/gpt-6.1-sol")
+MODEL = os.environ.get("PUSH_REVIEW_MODEL", "sonnet")
 THINKING = os.environ.get("PUSH_REVIEW_THINKING", "medium")
 CHUNK = 80_000
 TIMEOUT = 900
@@ -97,16 +97,14 @@ def chunks(commits):
 
 
 def review(n, total, text):
+    # An empty directory and safe mode: no project or user instructions reach the reviewer.
     with tempfile.TemporaryDirectory() as tmp:
-        payload = os.path.join(tmp, "outgoing.txt")
-        with open(payload, "w", encoding="utf-8") as f:
-            f.write(text)
-        cmd = ["pi", "-p", "--no-session", "--no-tools", "--no-extensions", "--no-skills",
-               "--no-context-files", "--no-mcp", "--no-prompt-templates", "-na",
-               "--model", MODEL, "--thinking", THINKING, "--system-prompt", SYSTEM,
-               f"@{payload}", "Review the attached outgoing commits."]
+        cmd = ["claude", "-p", "--model", MODEL, "--effort", THINKING, "--tools", "", "--safe-mode",
+               "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
+               "--system-prompt", SYSTEM]
         try:
-            r = subprocess.run(cmd, cwd=tmp, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=TIMEOUT)
+            r = subprocess.run(cmd, cwd=tmp, input="Review these outgoing commits.\n\n" + text,
+                               capture_output=True, text=True, timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
             return False, [f"chunk {n}/{total}: reviewer timed out"], []
     answer = r.stdout.strip()

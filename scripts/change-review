@@ -10,12 +10,12 @@ plus plans that look wrong. It also gives the feature verdicts for docs/features
 the only way a feature's `passes` flag changes. The report lands in
 docs/reviews/push/YYYY-MM-DD-<head>.md for the lead to triage (and `scripts/features apply`)
 before asking to push; nothing is committed here.
-Env: CHANGE_REVIEW_MODEL (default openai-codex/gpt-6.1-sol, run through pi; claude/<model>, e.g.
-claude/sonnet, runs the claude CLI with the same read-only tools), CHANGE_REVIEW_THINKING (high).
+Env: CHANGE_REVIEW_MODEL (default claude/sonnet, the claude CLI with read-only tools; another
+provider/model name runs through pi), CHANGE_REVIEW_THINKING (high).
 """
 import datetime, glob, os, subprocess, sys, tempfile
 
-MODEL = os.environ.get("CHANGE_REVIEW_MODEL", "openai-codex/gpt-6.1-sol")
+MODEL = os.environ.get("CHANGE_REVIEW_MODEL", "claude/sonnet")
 THINKING = os.environ.get("CHANGE_REVIEW_THINKING", "high")
 TIMEOUT = 3600
 MAX_DIFF = 200_000

@@ -18,7 +18,7 @@ gate() {  # rev-list args
     echo "push-gate: AI review skipped by override (logged in .git/push-gate-overrides.log)" >&2
     return 0
   fi
-  command -v pi >/dev/null || { echo "push-gate: pi not installed; cannot run the AI review (blocked)" >&2; return 1; }
+  command -v claude >/dev/null || { echo "push-gate: claude not installed; cannot run the AI review (blocked)" >&2; return 1; }
   "$root/scripts/ai-privacy-review" "$@"
 }
 

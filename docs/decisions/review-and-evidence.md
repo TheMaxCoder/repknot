@@ -12,8 +12,8 @@ here in the same commit as the scripts; the commit message says what changed and
 commits not on the remote. A model that wrote none of the code reads them read-only in a clean
 temporary checkout and reports at most 5 regressions, wrong-spec results or correctness bugs,
 each with a before/after scenario, plus the feature verdicts (3). Default reviewer
-`openai-codex/gpt-6.1-sol` through pi; `CHANGE_REVIEW_MODEL=claude/<model>` runs the claude CLI
-with the same prompt and read-only tools. Reports go to `docs/reviews/push/`; the lead marks
+`claude/sonnet` through the claude CLI with read-only tools, in a session of its own; the privacy
+gate and the weekly review run on Claude too (owner decision, 2026-12-25: no pi). Reports go to `docs/reviews/push/`; the lead marks
 each finding fixed (commit), task (link) or dismissed (reason), adds a `Prevent:` line (what catches it
 next time, at the [lowest step](../harness/verification.md) that can) and commits the report. The reviewer
 also gets the steering log, so it can say a mistake was seen before, and questions the task's risk table.
@@ -54,7 +54,7 @@ that skipped the full suite breaks another screen.
 ## 2. Weekly fresh-eyes review (ADR 007)
 
 **Decision.** Once a week `scripts/weekly-review` has a model that wrote none of the code
-(default `openai-codex/gpt-6.1-sol`) read AGENTS.md, the architecture notes, the decision files
+(default `claude/sonnet`) read AGENTS.md, the architecture notes, the decision files
 and the commits since the last review, read-only in a clean checkout, and report at most 10
 findings to `docs/reviews/YYYY-MM-DD.md`: drift between docs and code (including a decision
 file the code contradicts), duplicated rules, boundary leaks, paths that can strand data. The
@@ -65,8 +65,8 @@ lead triages each finding in the same session. It is advisory and blocks nothing
 shares the blind spots of the plans it wrote.
 
 **Rejected.** Pull requests for every change (the owner would approve their own work); a
-scheduled job (needs the machine awake and the reviewer signed in); a reviewer from the lead's
-own model family by default (less independent).
+scheduled job (needs the machine awake and the reviewer signed in). A reviewer from another model
+family is more independent; the owner chose Claude only (2026-12-25).
 
 **Consequences.** Reports are public and pass the privacy gate. The read tools are not
 sandboxed; the prompt keeps the reviewer inside its checkout.
