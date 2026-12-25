@@ -14,10 +14,9 @@ owner both results (they decide whether it joins the harness guide), then delete
 Expires: 2027-01-31.
 
 ## Open work
-- App: [108 — Strip by sets, coach note, carried weight](tasks/108-logger-strip-note-weight.md) (built, reviewed and on the phone; the owner's gym check and push pending).
-- App: [106 — Timer in the Log button](tasks/106-logger-timer-button.md) (built, reviewed and on the phone; the owner's gym check and push pending).
-- App: [107 — Glossy dark background](tasks/107-glossy-background.md) (built, reviewed and on the phone; the owner's look and push pending).
-- App: [105 — One-screen logger](tasks/105-one-screen-logger.md) (built, reviewed and on the phone; push and the owner's gym check pending).
+- App: tasks 105–108 (one-screen logger, timer button, background, strip and coach note) are pushed
+  (2026-12-25) and on the phone. The owner's gym check is pending: swipe feel, readability, the chime,
+  dumbbell weight steps, the background, a real coach note, the strip and a changed weight carrying.
 - App: [099 — A changed rest target applies on every day and stays](tasks/099-rest-target-every-day.md) (F045 passed review; owner's phone check pending).
 - App: [100 — Prove the waiting-to-upload row; a way out for a refused workout](tasks/100-upload-row-proof.md) (B built; screen proof left for F043 and F049–F051).
 - App: 101 — Two logger fixes (built; F048 check left).
