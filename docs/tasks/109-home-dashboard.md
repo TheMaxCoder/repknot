@@ -1,6 +1,6 @@
 # 109 — Home as a dashboard, no bottom tabs
 
-Status: in progress · Starting commit: `379bcab` · Branch: `home-dashboard`
+Status: in progress (owner's phone check pending) · Starting commit: `379bcab` · Branch: `home-dashboard`
 
 ## Outcome
 The screens around the logger are redesigned as the owner approved on 2026-12-25: one Home that
@@ -141,7 +141,8 @@ still hold.
   - [x] Flows, `scripts/witness`, decisions, architecture, code map, README
   - [ ] Feature list (lead)
 - [x] Lead: checks, screens, change review, full suite, merge
-- [ ] Lead: install on the phone, then the owner's check there
+- [x] Lead: install on the phone
+- [ ] Owner's check on the phone
 
 ## Decisions and discoveries
 - The waist status the app had ("On track" / "Stalled") uses the 12-week trend only, so a flat
@@ -213,9 +214,8 @@ review (`docs/reviews/push/2026-12-25-2f39a41.md`) and the review of its fixes
 (`2026-12-25-21d5129.md`) are triaged. Home, the finished workout and Body looked at with synthetic data.
 
 ## Handoff
-Built, reviewed and merged into `main`; not pushed. Exact next action: connect the phone and run
-`scripts/install-phone` from the `home-dashboard` worktree, which holds the full-suite results
-(a checkout without them refuses; `scripts/e2e --final` there takes about 30 minutes). Then
-the worktree and its branch can go. README lost its screenshots of the removed screens; new ones
-from the synthetic account are the owner's call. Before any push, `scripts/ai-privacy-review`
-needs a Claude reviewer (the owner no longer wants pi; it has no other path).
+Built, reviewed, merged into `main` and installed on the owner's phone (2026-12-25); not pushed.
+Exact next action: the owner uses it and says what to fix. README lost its screenshots of the
+removed screens; new ones from the synthetic account are the owner's call. Before any push,
+`scripts/ai-privacy-review` needs a Claude reviewer (the owner no longer wants pi; it has no other
+path).
