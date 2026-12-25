@@ -161,9 +161,9 @@
       "Home shows the check-in as due"
     ],
     "check": "test:app:com.repknot.app.CheckInReminderTest",
-    "passes": false,
-    "verified_at": "2f39a4157497a6944980ed8bf1af8d84bd724421",
-    "verified_by": "docs/reviews/push/2026-12-25-2f39a41.md",
+    "passes": true,
+    "verified_at": "21d512971f1fff57666bb39e2737b5e648c60299",
+    "verified_by": "docs/reviews/push/2026-12-25-21d5129.md",
     "owner_check": "pending"
   },
   {
@@ -1041,9 +1041,9 @@
       "The waist card says Flat for N weeks"
     ],
     "check": "test:domain:com.repknot.domain.BodyTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "21d512971f1fff57666bb39e2737b5e648c60299",
+    "verified_by": "docs/reviews/push/2026-12-25-21d5129.md",
     "owner_check": "pending"
   },
   {
