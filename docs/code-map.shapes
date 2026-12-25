@@ -11,6 +11,7 @@ app/CoachNotesViewModel.kt	class CoachNoteUi, class CoachNotesUiState, class Coa
 app/CurrentRest.kt	class CurrentRestAction, class CurrentRestKey
 app/CurrentRestStore.kt	class CurrentRest, class CurrentRestStore
 app/CurrentSession.kt	class PrefsCurrentSession, interface CurrentSession
+app/ExercisePageModel.kt	class AtLoad, class ChartPoint, class ChartValue, class ExerciseChart, class ExerciseSession, class SetLine, class TopSetParts
 app/ExerciseSelection.kt	class ExerciseCompletion, class Hold, class LoggerPosition
 app/HistoryMapping.kt	class HistoryExercise
 app/HistoryViewModel.kt	class HistoryUiState, class HistoryViewModel
@@ -24,6 +25,7 @@ app/MainActivity.kt	class MainActivity
 app/NavigationState.kt	class LoggerFocus, class NavigationState
 app/NetworkValidation.kt	class NetworkValidation
 app/OnDeviceVoice.kt	class OnDeviceVoice
+app/PastWeeks.kt	class PastWeek, class PastWorkout, class UploadState
 app/PreviousSummary.kt	
 app/ProgressText.kt	class ProgressGroup
 app/ProgressViewModel.kt	class ProgressUiState, class ProgressViewModel
@@ -31,9 +33,11 @@ app/RepknotApplication.kt	class RepknotApplication
 app/RestAlert.kt	class RestAlertReceiver, object RestAlert
 app/RestCountdown.kt	class RestCountdownService, object RestCountdown
 app/SetInput.kt	class SetInput
+app/StrengthList.kt	class StrengthGroup, class StrengthRow
 app/TargetText.kt	
 app/UploadRunner.kt	class PendingUploads, class UploadRunner
 app/VoiceDraft.kt	class VoiceDraft, class VoiceState, interface VoiceCapture
+app/WorkoutPageModel.kt	class PageAction, class PageExercise, class PageNote, class WorkoutPageModel
 app/WorkoutPreviewText.kt	class PreviewValues
 app/WorkoutReview.kt	class WorkoutReview
 app/WorkoutTiming.kt	class RestAlertPlan, class RestState

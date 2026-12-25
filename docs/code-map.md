@@ -62,6 +62,12 @@ starts the upload and never waits for it.
 ## Voice
 - `app/VoiceDraft.kt`, `app/OnDeviceVoice.kt`, `app/ui/VoiceInput.kt` — hold-to-talk dictation; on-device recognizer only, never the default one
 
+## Pages behind Home
+- `app/WorkoutPageModel.kt` — one finished or recorded workout: actions, sets and last time
+- `app/ExercisePageModel.kt` — one lift: time at the load, chart, sessions
+- `app/StrengthList.kt` — every lift, search
+- `app/PastWeeks.kt` — workouts by week
+
 ## History
 - `app/HistoryViewModel.kt`, `app/HistoryMapping.kt`, `app/ui/HistoryScreen.kt` — workout and exercise lists, labels, copy, discarding a refused upload
 - `data/CompleteDownload.kt` — paged, count-checked downloads (history, check-ins, exercises, programs); recheck multi-page snapshots before replacing local rows
