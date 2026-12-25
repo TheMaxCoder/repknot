@@ -136,7 +136,7 @@ still hold.
 - [x] 2. Home, navigation and the draft; remove preview, sheet, tabs, time budget
   - [x] State, draft, check-in card logic, one back stack, removals
   - [x] The new Home screen
-- [ ] 3. Body, Strength, Exercise, Past weeks, Workout pages; logger sheet link
+- [x] 3. Body, Strength, Exercise, Past weeks, Workout pages; logger sheet link
 - [ ] 4. Flows, feature list, decisions, architecture, code map
 - [ ] Lead: checks, screens, change review, full suite, merge, install on the phone
 
@@ -169,6 +169,16 @@ still hold.
   them under it.
 - The waist flag's windows include the day N weeks back, so a once-a-week logger keeps 4 readings
   on log day; `bodyTrend` and the verdicts are unchanged.
+- Pages as built, where they differ from the drawings: Done (or Upload) and Body's Check in are
+  pinned under the card, not inside it; the review card sits above the exercises; marks read as on
+  Home ("+1 rep"); group names are Progress's; Body has no "was falling" figure, only the existing
+  rate, goal-date and verdict lines; RIR shows on the Exercise page and in Copy, not on Workout.
+- A refused current workout gets Retry and Done and is discarded from its page after Done, as before.
+- The Exercise chart leaves light days out, as the trend rules do; the list labels them.
+- The verdict now says "keep an eye on your strength" (there are no exercises below), and a change
+  under half a tenth reads 0, not -0.
+- Open for the owner: the review card compares matched sets and can say "steady" where the page's
+  marks say up; a flat 4-week flag can sit beside "On track" from the 12-week verdict.
 
 ## Verification
 Step 2: `scripts/check` passes; `HomeDraftRefreshTest` and `RestOverrideTest` pass on an emulator.
@@ -177,8 +187,14 @@ card state, the check-in card (swipe, typing, save, midnight, reminder tap), Bac
 six boxes, a six-workout Sunday, and 130%, 150% and 200% text. No Maestro flow covers it yet
 (step 4).
 
+Step 3: `scripts/check` passes. Every page checked on an emulator against the drawings with invented
+history, offline and wiped afterwards, also at 150% text; the logger link keeps unlogged reps. Not
+tried there: a refused upload, Keep mine and Take theirs, TalkBack.
+
 ## Handoff
-Exact next action: step 3, the pages. `ui/Charts.kt` (`TrendChart`) is ready for Body, and
-`domain.moved` for the Workout screen's marks. Step 4 must also update `scripts/witness`, which
-finds Home by the removed text "Next in rotation". `checkInDue` (`CheckInReminder.kt`) is now used
-only by its test.
+Exact next action: step 4. Flows to change: `common/start-at-home` and `common/discard-workout`
+("Next in rotation", the Home tab), `history-opens-workout` (the past weeks link),
+`delete-synced-check-in` (Body from the waist card, swipe), `workout-review` (no "Workout menu" or
+numbered set lines, no Start after Done), `edit-from-all-done` (no Preview); `time-budget` goes.
+Step 4 must also update `scripts/witness`, which finds Home by "Next in rotation". `checkInDue`
+(`CheckInReminder.kt`) is now used only by its test.
