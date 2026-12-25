@@ -16,6 +16,7 @@ app/HistoryMapping.kt	class HistoryExercise
 app/HistoryViewModel.kt	class HistoryUiState, class HistoryViewModel
 app/HomeDraft.kt	class HomeChoice
 app/HomeState.kt	class DoneExercise, class DoneToday, class HomeCard, class HomeExercise, class HomeWeek, class HomeWorkout
+app/HomeSummary.kt	class Mark, class MonthPart, class NextSet, class Since, class Strength, class WaistCard, class WaistTag, class WeekBox, interface DoneRow, interface WaistAdvice
 app/LocalWorkoutReviewOwner.kt	class LocalReviewState, class LocalWorkoutReviewOwner
 app/LoggerDraft.kt	class ActionGuard, class LoggerValues
 app/LoggerTable.kt	class ExerciseListRow, class LoggerPlan, class LoggerSet, class LoggerTable, class LoggerTableRow
@@ -24,7 +25,7 @@ app/NavigationState.kt	class LoggerFocus, class NavigationState
 app/NetworkValidation.kt	class NetworkValidation
 app/OnDeviceVoice.kt	class OnDeviceVoice
 app/PreviousSummary.kt	
-app/ProgressText.kt	
+app/ProgressText.kt	class ProgressGroup
 app/ProgressViewModel.kt	class ProgressUiState, class ProgressViewModel
 app/RepknotApplication.kt	class RepknotApplication
 app/RestAlert.kt	class RestAlertReceiver, object RestAlert
@@ -40,11 +41,14 @@ app/WorkoutViewModel.kt	class ExerciseUi, class LoggedSet, class SetSuggestion, 
 app/coachLab/CoachLab.kt	
 app/debug/DebugRestAlertReceiver.kt	class DebugRestAlertReceiver
 app/standard/CoachLab.kt	
+app/ui/Charts.kt	
+app/ui/CheckInCard.kt	
 app/ui/CoachNoteStyle.kt	class NoteStyle
-app/ui/CoachNotesCard.kt	
+app/ui/CoachNotesScreen.kt	
 app/ui/CompletionFeedback.kt	
 app/ui/ExerciseList.kt	class PullDownState
 app/ui/HistoryScreen.kt	
+app/ui/HomeCards.kt	
 app/ui/HomeScreen.kt	
 app/ui/LocalWorkoutReview.kt	
 app/ui/LoggerControls.kt	class ControlSpec, class Field
@@ -81,7 +85,7 @@ data/coachLab/LabCoach.kt	class LabCoach
 domain/Body.kt	class BodySummary, class BodyTrend, class BodyVerdict, class CheckIn, class WaistStatus, class WaistTrend
 domain/CoachNotes.kt	class CoachNoteGroups, class CoachNoteItem
 domain/ExerciseCue.kt	class ExerciseCue
-domain/ExerciseTrend.kt	class ExerciseTrend, class TopSet
+domain/ExerciseTrend.kt	class ExerciseTrend, class TopSet, interface Moved
 domain/LoadStep.kt	
 domain/Program.kt	class LoadUnit, class PastExercise, class PastSession, class PastSet, class Prescription, class Program, class ProgramWorkout, interface Prefill
 domain/Progress.kt	class Comparison, class DipAlert, class DipAlertKind, class DipState, class DipStatus, class ExerciseProgress, class Exposure, class ProgressStatus, class SessionDip, class SetDelta, interface ProgressReason, interface TodayTarget

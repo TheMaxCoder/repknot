@@ -1,6 +1,5 @@
 package com.repknot.app
 
-import com.repknot.domain.CoachNoteGroups
 import com.repknot.domain.CoachNoteItem
 import java.text.BreakIterator
 import java.time.LocalDate
@@ -32,13 +31,6 @@ internal fun coachNoteLines(text: String): Pair<String, String> {
     val end = minOf(firstLineEnd, firstSentenceEnd)
     return clean.substring(0, end).trimEnd() to clean.substring(end).trimStart()
 }
-
-/** Do not put a cue for another workout on the current workout’s Home card. */
-internal fun coachHomeCueItem(groups: CoachNoteGroups): CoachNoteItem? =
-    groups.forWorkout.firstOrNull() ?: groups.general.firstOrNull()
-
-internal fun coachHomeCue(groups: CoachNoteGroups): String? =
-    coachHomeCueItem(groups)?.text?.let { coachNoteLines(it).first }
 
 internal fun coachCueExercise(item: CoachNoteItem, names: Map<String, String>): String? =
     item.exerciseId?.let { names[it] }

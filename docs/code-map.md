@@ -19,7 +19,9 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 - `app/ui/theme/` — dark theme, wallpaper colors on Android 12+
 
 ## Home
-- `app/ui/HomeScreen.kt` — week boxes, today's card, current workout, attention rows
+- `app/ui/HomeScreen.kt`, `app/ui/HomeCards.kt`, `app/ui/CheckInCard.kt` — Home's layout, cards and check-in dials
+- `app/ui/Charts.kt` — trend chart, for Home and Body
+- `app/HomeSummary.kt` — what Home's cards say, as data
 - `app/HomeState.kt` — week, workout card, done today, main card choice, cloud mark
 - `app/HomeDraft.kt` — tapped box and reordered rows before Start; Start's guard
 - `domain/WeekPlan.kt` — done, suggested and planned workouts, Monday to Sunday
@@ -71,12 +73,12 @@ starts the upload and never waits for it.
 - `app/CheckInReminder.kt` — check-in reminder and its alarm
 - `domain/Progress.kt` — per-exercise status, readiness, dip alerts
 - `domain/Body.kt` — waist and weight trends, goal date, waist flag, chart points
-- `domain/ExerciseTrend.kt` — one exercise: top sets, best, sessions at a load
+- `domain/ExerciseTrend.kt` — one exercise: top sets, best, sessions at a load, what moved
 - `domain/ExerciseCue.kt` — rep comparison with earlier sessions
 - `app/WorkoutReview.kt`, `app/ui/CompletionFeedback.kt` — comparison card after Finish
 
 ## Coach
-- `app/CoachNotesViewModel.kt`, `app/CoachNotesText.kt`, `app/ui/CoachNotesCard.kt`, `app/ui/CoachNoteStyle.kt` — Home brief card, full checklist, wording and icons
+- `app/CoachNotesViewModel.kt`, `app/CoachNotesText.kt`, `app/ui/CoachNotesScreen.kt`, `app/ui/CoachNoteStyle.kt` — full checklist, wording and icons
 - `domain/CoachNotes.kt` — groups notes: workout, general, other, done
 - `data/CoachNotesStore.kt` — latest coach note in Room
 - `data/CoachDelivery.kt`, `data/CoachReceiver.kt` — coach request and reply slots, file-backed inbox

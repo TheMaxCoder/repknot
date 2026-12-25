@@ -14,14 +14,22 @@ private fun load(value: Double?, unit: LoadUnit): String? = when {
     else -> "${number(value)} ${unit.name.lowercase(Locale.ROOT)}"
 }
 
-fun groupLabel(p: ExerciseProgress): String = when {
-    p.daysSinceLast > 14 -> "Not trained recently"
-    p.status == ProgressStatus.POSSIBLE_DECLINE -> "Needs a look"
-    p.readyStreak >= 2 -> "Ready to move up"
-    p.status == ProgressStatus.IMPROVING -> "Improving"
-    p.status == ProgressStatus.MAINTAINING -> "Holding steady"
-    else -> "Not enough data yet"
+/** The heading an exercise sits under; Home's "go up" and "slipping" marks are two of them. */
+internal enum class ProgressGroup(val label: String) {
+    NOT_RECENT("Not trained recently"), NEEDS_A_LOOK("Needs a look"), READY("Ready to move up"),
+    IMPROVING("Improving"), HOLDING("Holding steady"), NOT_ENOUGH("Not enough data yet")
 }
+
+internal fun progressGroup(p: ExerciseProgress): ProgressGroup = when {
+    p.daysSinceLast > 14 -> ProgressGroup.NOT_RECENT
+    p.status == ProgressStatus.POSSIBLE_DECLINE -> ProgressGroup.NEEDS_A_LOOK
+    p.readyStreak >= 2 -> ProgressGroup.READY
+    p.status == ProgressStatus.IMPROVING -> ProgressGroup.IMPROVING
+    p.status == ProgressStatus.MAINTAINING -> ProgressGroup.HOLDING
+    else -> ProgressGroup.NOT_ENOUGH
+}
+
+fun groupLabel(p: ExerciseProgress): String = progressGroup(p).label
 
 fun reasonText(r: ProgressReason): String = when (r) {
     is ProgressReason.BackAfterGap -> "Back after ${r.days} days — judged again after 2 sessions"

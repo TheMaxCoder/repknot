@@ -2,12 +2,8 @@
     <string name="coach_notes">Coach notes</string>
     <string name="coach_expanded">Expanded</string>
     <string name="coach_collapsed">Collapsed</string>
-    <string name="coach_read_brief">Read full brief</string>
     <string name="coach_brief_unavailable">No coach notes yet.</string>
-    <string name="coach_brief_all_done">All coach notes done.</string>
-    <string name="coach_brief_no_more_here">No more notes for this workout.</string>
     <string name="coach_not_done">Not done</string>
-    <plurals name="coach_notes_to_try"><item quantity="one">%d to try</item><item quantity="other">%d to try</item></plurals>
     <string name="coach_based_on">Based on workouts through %1$s</string>
     <string name="coach_progress">Go up</string>
     <string name="coach_hold">Hold</string>
@@ -179,7 +175,6 @@
     <string name="checkin_channel_description">Mon, Wed and Fri at 8:00 unless today\'s check-in is already logged.</string>
     <string name="checkin_reminder_title">Morning check-in</string>
     <string name="checkin_reminder_text">After the toilet, before eating: log weight and navel waist.</string>
-    <string name="coach_new">New</string>
     <string name="rest_countdown_channel_name">Rest countdown</string>
     <string name="rest_countdown_channel_description">Shows the countdown between sets.</string>
     <string name="rest_countdown_label">Rest · %1$s</string>
@@ -192,8 +187,7 @@
     </plurals>
     <string name="finish">Finish</string>
     <string name="resume_workout">Resume workout</string>
-    <string name="home_start">Start</string>
-    <string name="home_week_done">%1$d of %2$d done</string>
+    <string name="home_start">Start %1$s</string>
     <string name="home_reorder">Reorder</string>
     <string name="home_reset">Reset</string>
     <string name="home_usual_minutes">about %1$d min</string>
@@ -203,12 +197,8 @@
     <string name="home_tomorrow">Tomorrow: %1$s</string>
     <string name="strength">Strength</string>
     <string name="past_weeks">Past weeks</string>
-    <string name="home_check_in_due">Weight &amp; waist check-in due</string>
-    <string name="home_in_progress">In progress</string>
     <string name="home_needs_decision">Needs a decision</string>
     <string name="home_resume">Resume</string>
-    <string name="home_review_upload">Review &amp; upload</string>
-    <string name="home_open">Open</string>
     <plurals name="home_conflicts">
         <item quantity="one">%1$d workout needs a decision</item>
         <item quantity="other">%1$d workouts need a decision</item>
@@ -224,10 +214,6 @@
     <plurals name="home_uploads_running">
         <item quantity="one">Uploading %1$d workout…</item>
         <item quantity="other">Uploading %1$d workouts…</item>
-    </plurals>
-    <plurals name="home_declines">
-        <item quantity="one">%1$d exercise needs a look</item>
-        <item quantity="other">%1$d exercises need a look</item>
     </plurals>
     <string name="coach_done">Done</string>
     <string name="coach_mark_done">Mark done</string>
@@ -272,4 +258,122 @@
     <string name="all_sets_done">All sets done</string>
     <string name="rest_spoken">rest %1$s, target %2$s</string>
     <string name="rest_spoken_over">rest %1$s, %2$s over</string>
+    <!-- Home (task 109) -->
+    <string name="home_header_done">%1$s, %2$d of %3$d done</string>
+    <string name="home_past_weeks_link">past weeks ›</string>
+    <string name="home_coach">Coach note</string>
+    <string name="home_coach_new">Coach note, new</string>
+    <string name="home_cloud_done">Everything is uploaded</string>
+    <string name="home_box_today">Today</string>
+    <string name="home_box_done">%1$s ✓</string>
+    <string name="home_waist">Waist</string>
+    <string name="home_cm">cm</string>
+    <string name="home_above_goal">%1$s cm above goal</string>
+    <string name="home_chart_goal">goal %1$s</string>
+    <string name="home_no_waist">No waist measurement yet</string>
+    <string name="home_waist_chart">Waist over 12 weeks, from %1$s to %2$s cm</string>
+    <string name="home_waist_chart_goal">goal %1$s cm</string>
+    <string name="home_weight">Weight</string>
+    <string name="home_weight_rate">%1$s a week</string>
+    <string name="home_logged_today">logged today ✓</string>
+    <string name="home_check_in">Check in</string>
+    <string name="home_tag_up">Up</string>
+    <plurals name="home_tag_flat">
+        <item quantity="one">Flat for %d week</item>
+        <item quantity="other">Flat for %d weeks</item>
+    </plurals>
+    <string name="home_tag_down">Going down</string>
+    <string name="home_tag_goal">Goal reached</string>
+    <string name="home_tag_too_fast">Too fast</string>
+    <string name="home_since_early">early %1$s</string>
+    <string name="home_since_mid">mid-%1$s</string>
+    <string name="home_since_late">late %1$s</string>
+    <string name="home_advice_flat_since">No change since %1$s. Consider eating a little less.</string>
+    <plurals name="home_advice_flat_weeks">
+        <item quantity="one">No change for %d week. Consider eating a little less.</item>
+        <item quantity="other">No change for %d weeks. Consider eating a little less.</item>
+    </plurals>
+    <string name="home_advice_up_since">Up since %1$s. Consider eating a little less.</string>
+    <string name="home_advice_up">The long trend is up. Consider eating a little less.</string>
+    <string name="home_advice_on_course">On course for %1$s cm around %2$s.</string>
+    <string name="home_advice_too_fast">Losing over 1 % of bodyweight a week while strength slips. Consider eating a bit more.</string>
+    <string name="home_advice_goal">Time to set the next phase.</string>
+    <string name="home_advice_no_trend">Not enough recent check-ins for a trend.</string>
+    <string name="home_holding">Holding</string>
+    <string name="home_slipping">Slipping</string>
+    <plurals name="home_ready">
+        <item quantity="one">%d ready to go up</item>
+        <item quantity="other">%d ready to go up</item>
+    </plurals>
+    <string name="home_today">today</string>
+    <string name="home_slipping_one">%1$s slipping</string>
+    <string name="home_slipping_two">%1$s and %2$s slipping</string>
+    <string name="home_slipping_more">%1$s and %2$d others slipping</string>
+    <string name="home_nothing_to_change">Nothing ready to go up or slipping</string>
+    <string name="home_mark_go_up">↑\u00A0go\u00A0up</string>
+    <string name="home_mark_slipping">slipping</string>
+    <string name="home_mark_coach">coach\u00A0note</string>
+    <string name="home_added">added</string>
+    <string name="home_no_load">–</string>
+    <string name="home_sets_progress">%1$d of %2$d sets logged</string>
+    <string name="home_next_set">%1$s, set %2$d of %3$d</string>
+    <string name="home_next_set_extra">%1$s, set %2$d</string>
+    <string name="home_rest">rest %1$s</string>
+    <plurals name="home_sets">
+        <item quantity="one">%d set</item>
+        <item quantity="other">%d sets</item>
+    </plurals>
+    <string name="home_minutes_and_sets">%1$d min, %2$s</string>
+    <string name="home_light_day">Light day</string>
+    <string name="home_not_compared">not compared</string>
+    <plurals name="home_others">
+        <item quantity="one">%d other</item>
+        <item quantity="other">%d others</item>
+    </plurals>
+    <plurals name="home_all_exercises">
+        <item quantity="one">All %d exercise</item>
+        <item quantity="other">All %d exercises</item>
+    </plurals>
+    <string name="home_same">same</string>
+    <string name="home_same_as_last">same as last time</string>
+    <string name="home_first_time">first time</string>
+    <string name="home_change">%1$s%2$s</string>
+    <plurals name="home_change_reps">
+        <item quantity="one">%1$s%2$s rep</item>
+        <item quantity="other">%1$s%2$s reps</item>
+    </plurals>
+    <string name="home_change_seconds">%1$s%2$d s</string>
+    <string name="home_week_complete">week done</string>
+    <string name="home_rest_workouts">Workouts</string>
+    <string name="home_rest_count">%1$d of %2$d</string>
+    <plurals name="home_rest_flat">
+        <item quantity="one">flat, %d week</item>
+        <item quantity="other">flat, %d weeks</item>
+    </plurals>
+    <string name="home_rest_up">up</string>
+    <string name="home_rest_down">going down</string>
+    <string name="home_rest_goal">goal reached</string>
+    <string name="home_rest_too_fast">too fast</string>
+    <string name="home_rest_holding">holding</string>
+    <string name="home_rest_slipping">slipping</string>
+    <string name="home_rest_ready">%1$s, %2$d up</string>
+    <string name="home_rest_coach">Coach\'s weekly note</string>
+    <string name="home_read">Read ›</string>
+
+    <!-- The check-in card on Home (task 109) -->
+    <string name="checkin_card_morning">Morning check-in</string>
+    <string name="checkin_card_later">Check-in</string>
+    <string name="checkin_last">last: %1$s</string>
+    <string name="checkin_last_today">today</string>
+    <string name="checkin_cm_waist">cm waist</string>
+    <string name="checkin_weight">Weight</string>
+    <string name="checkin_waist">Waist</string>
+    <string name="checkin_dial_value">%1$s %2$s %3$s</string>
+    <string name="checkin_dial_empty">%1$s, no value yet</string>
+    <string name="checkin_dial_set">Set</string>
+    <string name="checkin_dial_unset">Not set</string>
+    <string name="checkin_hint">Swipe a number to change it, tap to type</string>
+    <string name="checkin_saved">Saved ✓</string>
+    <string name="checkin_other">Other date or a note</string>
+    <string name="checkin_close">Close</string>
 </resources>

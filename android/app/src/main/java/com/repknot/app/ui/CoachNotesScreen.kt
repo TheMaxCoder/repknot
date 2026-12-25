@@ -11,16 +11,13 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.repknot.app.CoachNotesUiState
 import com.repknot.app.R
-import com.repknot.app.coachHomeCueItem
 import com.repknot.app.coachCueExercise
 import com.repknot.app.briefHeadline
 import com.repknot.app.coachDate
@@ -30,46 +27,6 @@ import com.repknot.domain.groupCoachNotes
 import java.time.LocalDate
 import java.time.ZoneId
 import com.repknot.app.ui.theme.GlassSurface
-
-@Composable
-fun CoachNotesCard(state: CoachNotesUiState, exerciseIds: Set<String>, open: () -> Unit) {
-    val note = state.note ?: return
-    val groups = groupCoachNotes(note.items, exerciseIds, state.done)
-    val cue = coachHomeCueItem(groups)
-    val remaining = note.items.size - groups.done.size
-    GlassSurface(RoundedCornerShape(16.dp), Modifier.fillMaxWidth(), open) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.coach_notes), style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary)
-                // A replaced brief can keep the same first cue, so flag it until the brief is opened.
-                if (state.unseen) Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.primary) {
-                    Text(stringResource(R.string.coach_new), Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall)
-                }
-                Spacer(Modifier.weight(1f))
-                if (remaining > 0) Text(pluralStringResource(R.plurals.coach_notes_to_try, remaining, remaining),
-                    style = MaterialTheme.typography.labelMedium)
-            }
-            cue?.let { item ->
-                coachCueExercise(item, state.exerciseNames)?.let { name ->
-                    Text(name, style = MaterialTheme.typography.labelMedium,
-                        color = LocalContentColor.current.copy(alpha = .8f))
-                }
-            }
-            Text(
-                cue?.let { coachNoteLines(it.text).first } ?: when {
-                    note.items.isEmpty() -> note.headline.ifBlank { stringResource(R.string.coach_read_brief) }
-                    remaining == 0 -> stringResource(R.string.coach_brief_all_done)
-                    else -> stringResource(R.string.coach_brief_no_more_here)
-                },
-                style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis,
-            )
-            HorizontalDivider(color = LocalContentColor.current.copy(alpha = .24f))
-            Text(stringResource(R.string.coach_read_brief), style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
 
 @Composable
 fun CoachNotesScreen(state: CoachNotesUiState, workoutName: String?, exerciseIds: Set<String>, markSeen: () -> Unit, toggleDone: (Int) -> Unit) {

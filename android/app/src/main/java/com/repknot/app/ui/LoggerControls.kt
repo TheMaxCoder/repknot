@@ -145,7 +145,7 @@ private fun LoggerControl(spec: ControlSpec, big: Boolean, modifier: Modifier, d
 
 /** A faint ruler that shows the value can be swiped. */
 @Composable
-private fun Ticks(travel: () -> Float, bright: Boolean) {
+internal fun Ticks(travel: () -> Float, bright: Boolean) {
     val color = MaterialTheme.colorScheme.onSurfaceVariant
     val alpha by animateFloatAsState(if (bright) 1f else 0.32f, label = "ticks")
     Canvas(Modifier.padding(top = 9.dp).size(90.dp, 8.dp)) {
@@ -212,7 +212,7 @@ internal fun TypeField(field: Field, exercise: ExerciseUi, values: LoggerValues,
  * vertically and restores the start value when cancelled. [move] returns false to end the gesture.
  */
 @Composable
-private fun Modifier.stepSwipe(perStep: Dp, value: () -> String, drag: (Float, Boolean) -> Unit,
+internal fun Modifier.stepSwipe(perStep: Dp, value: () -> String, drag: (Float, Boolean) -> Unit,
                                move: (String, Int) -> Boolean): Modifier {
     val latestValue by rememberUpdatedState(value)
     val latestDrag by rememberUpdatedState(drag)

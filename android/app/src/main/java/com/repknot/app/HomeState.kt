@@ -21,6 +21,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
+/** A shorter "usual" says nothing about how long a workout takes. */
+private const val SHORTEST_USUAL_MINUTES = 5
+
 /** The active program's week, on Home with and without a current workout (task 109). */
 data class HomeWeek(
     val programId: String,
@@ -39,7 +42,7 @@ data class HomeWorkout(
     val exercises: List<HomeExercise>,
     /** The editor changed the program's rows; Home then offers Reset. */
     val edited: Boolean,
-    /** Median minutes of its last 4 timed runs; null before the first. */
+    /** Median minutes of its last 4 timed runs; null before the first, or under 5. */
     val usualMinutes: Int?,
 ) {
     val rows: List<SessionExerciseRow> get() = exercises.map { it.row }
@@ -51,8 +54,9 @@ data class HomeExercise(val row: SessionExerciseRow, val unit: LoadUnit, val pre
     val lastLoad: Double? get() = (previous as? Prefill.Previous)?.sets?.mapNotNull { it.load }?.maxOrNull()
 }
 
-/** The latest workout recorded today, for the card that says what moved. */
-data class DoneToday(val sessionId: String, val title: String, val minutes: Int?, val exercises: List<DoneExercise>)
+/** The latest workout recorded today, for the card that says what moved; a [light] one compares nothing. */
+data class DoneToday(val sessionId: String, val title: String, val minutes: Int?, val light: Boolean,
+                     val exercises: List<DoneExercise>)
 
 /** One exercise's [sets] today and [last] time's from before this workout, set n with set n. */
 data class DoneExercise(val exerciseId: String, val name: String, val sets: List<PastSet>, val last: List<PastSet>)
@@ -112,7 +116,7 @@ internal fun shownWorkout(program: Program, week: HomeWeek, choice: HomeChoice?,
         HomeExercise(row, prescription.unit, previous, previousDate(previous, history))
     }
     return HomeWorkout(program.id, date, key, workout.name, exercises, choice?.rows != null && choice.rows != base,
-        usualMinutes(sessions, program.versionIds, key))
+        usualMinutes(sessions, program.versionIds, key)?.takeIf { it >= SHORTEST_USUAL_MINUTES })
 }
 
 internal fun homeState(program: Program, week: HomeWeek, choice: HomeChoice?, history: List<PastSession>,
@@ -141,7 +145,7 @@ internal fun doneToday(sessions: List<SessionRow>, history: List<PastSession>, t
             DoneExercise(id, slots.first().exerciseName.ifBlank { "Exercise" }, sets,
                 comparisonSets(id, sets.first().unit, before))
         }
-    return DoneToday(row.id, row.title, timedMinutes(row), exercises)
+    return DoneToday(row.id, row.title, timedMinutes(row), row.light, exercises)
 }
 
 private fun timedMinutes(row: SessionRow): Int? {

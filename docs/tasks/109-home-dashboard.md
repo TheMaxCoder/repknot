@@ -133,9 +133,9 @@ still hold.
 
 ## Plan
 - [x] 1. Domain rules with JVM tests: week plan, waist status, exercise trend
-- [ ] 2. Home, navigation and the draft (state and navigation done; screen next); remove preview, sheet, tabs, time budget
-  - [x] State, draft, check-in card logic, one back stack, removals (the old Home stands in)
-  - [ ] The new Home screen
+- [x] 2. Home, navigation and the draft; remove preview, sheet, tabs, time budget
+  - [x] State, draft, check-in card logic, one back stack, removals
+  - [x] The new Home screen
 - [ ] 3. Body, Strength, Exercise, Past weeks, Workout pages; logger sheet link
 - [ ] 4. Flows, feature list, decisions, architecture, code map
 - [ ] Lead: checks, screens, change review, full suite, merge, install on the phone
@@ -156,17 +156,23 @@ still hold.
   or the program version. Start rebuilds the card and compares it with the one tapped.
 - "Done this week" and "finished today" go by the session's date, as the history rules do.
 - The check-in card is due on reminder days before noon, also before the 08:00 reminder.
-- Not defined yet: when the Strength card says "Holding" or "Slipping".
+- Home as built, where it differs from the drawing or fills a gap: rows are 48 dp (touch targets)
+  and the chart 84 dp, so five exercises still fit; changes read as the Home rules word them
+  ("+1 rep"); the header button says "Coach note" as drawn. After noon the card is titled
+  "Check-in", has Close, and stays while it holds values. A finished-not-Done workout's box is a
+  done box; once a workout is done today no box says "Today". Exercise names go lower-case inside
+  the strength line, except names of their own.
+- The flag needs 4 readings inside 28 days; with exactly one a week, the reading 28 days old is
+  outside, so on the logging day, before logging, it falls back to the 12-week verdict.
 
 ## Verification
-State half of step 2: the Gradle tasks of `scripts/check` pass (build, lint, unit tests) and so do
-its other rule checks; `HomeDraftRefreshTest` and `RestOverrideTest` pass on the test emulator;
-smoke test there (boxes, editor, Undo, pages and Back, process death, running workout, reminder
-tap, discard). `scripts/check` itself stops at feature validation: F020 names the deleted
-`PreviewDraftTest` and step 4 marks it removed.
+Step 2: `scripts/check` passes; `HomeDraftRefreshTest` and `RestOverrideTest` pass on an emulator.
+Home checked there against the drawings with synthetic rows, offline and wiped afterwards: every
+card state, the check-in card (swipe, typing, save, midnight, reminder tap), Back and tap-again,
+six boxes, and 130% and 200% text. No Maestro flow covers it yet (step 4).
 
 ## Handoff
-Exact next action: build the new Home on `WorkoutUiState.Home`, `HomeState.kt` and
-`CheckInDraft.kt`. Keep `RestAlertEffect` (with no current workout), `CoachLabPanel` and
-`LocalWorkoutReviewButton` in it. Step 4 must also update `scripts/witness`, which finds Home by
-the removed text "Next in rotation".
+Exact next action: step 3, the pages. `ui/Charts.kt` (`TrendChart`) is ready for Body, and
+`domain.moved` for the Workout screen's marks. Step 4 must also update `scripts/witness`, which
+finds Home by the removed text "Next in rotation". `checkInDue` (`CheckInReminder.kt`) is now used
+only by its test.

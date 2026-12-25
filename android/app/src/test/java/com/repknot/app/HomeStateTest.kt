@@ -158,6 +158,17 @@ class HomeStateTest {
         assertNull(usualMinutes(runs, ids, "legs"))
     }
 
+    @Test fun theCardSaysNoUsualLengthUnderFiveMinutes() {
+        fun shown(minutes: Int) = home(monday, listOf(session("short", monday.minusDays(7), minutes = minutes))).workout!!
+        assertNull(shown(4).usualMinutes)
+        assertEquals(5, shown(5).usualMinutes)
+    }
+
+    @Test fun aLightDayIsMarkedOnTheDoneWorkout() {
+        assertFalse(home(monday, listOf(session("heavy", monday))).doneToday!!.light)
+        assertTrue(home(monday, listOf(session("easy", monday, light = true))).doneToday!!.light)
+    }
+
     @Test fun theMainCardGoesByCurrentWorkoutThenTapThenDoneThenSunday() {
         assertEquals(HomeCard.RUNNING, homeCard("in_progress", "push", doneToday = true, sunday = true))
         for (status in listOf("finished", "pushed", "conflict", "conflict_deleted"))

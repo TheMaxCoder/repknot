@@ -1,88 +1,62 @@
 package com.repknot.app.ui
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.repknot.app.CoachLabPanel
-import com.repknot.app.CoachNotesUiState
-import com.repknot.app.HomeCard
-import com.repknot.app.HomeWeek
-import com.repknot.app.HomeWorkout
-import com.repknot.app.LocalWorkoutReviewButton
-import com.repknot.app.PendingUploads
-import com.repknot.app.ProgressUiState
+import androidx.compose.ui.unit.em
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.repknot.app.*
 import com.repknot.app.R
-import com.repknot.app.WorkoutEditor
-import com.repknot.app.WorkoutUiState
-import com.repknot.app.WorkoutViewModel
-import com.repknot.app.RestAlertEffect
-import com.repknot.app.checkInDue
-import com.repknot.app.dipAlertText
-import com.repknot.app.editorPlan
-import com.repknot.app.elapsedWorkoutText
-import com.repknot.app.homeCard
-import com.repknot.app.sessionPlanLoad
-import com.repknot.app.uploadFailureReason
+import com.repknot.app.ui.theme.GlassSurface
 import com.repknot.data.CloudState
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle as DateStyle
+import java.util.Locale
 import kotlinx.coroutines.delay
-import com.repknot.app.ui.theme.GlassSurface
 
-@Composable
-private fun AttentionRows(progress: ProgressUiState, uploads: PendingUploads, openUploads: () -> Unit, openWorkout: (String) -> Unit, openStrength: () -> Unit, openCheckIn: () -> Unit) {
-    // A conflict waits for the owner wherever the workout is, so it has its own row (task 102).
-    uploads.conflictId?.let { id ->
-        AttentionRow(pluralStringResource(R.plurals.home_conflicts, uploads.conflicts, uploads.conflicts), R.drawable.ic_nav_history) { openWorkout(id) }
-    }
-    if (uploads.count > 0) {
-        // Stays until every finished workout has uploaded (task 097); tapping retries the upload.
-        val reason = uploads.failure?.let { uploadFailureReason(it) }
-        val title = when {
-            uploads.running -> pluralStringResource(R.plurals.home_uploads_running, uploads.count, uploads.count)
-            reason != null -> pluralStringResource(R.plurals.home_uploads_failed, uploads.count, uploads.count, reason)
-            else -> pluralStringResource(R.plurals.home_uploads_waiting, uploads.count, uploads.count)
-        }
-        AttentionRow(title, R.drawable.ic_nav_history, openUploads)
-    }
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
-    LaunchedEffect(Unit) { while (true) { now = LocalDateTime.now(); delay(60_000) } }
-    if (!progress.loading && checkInDue(now, progress.checkIns.mapNotNull { runCatching { LocalDate.parse(it.checkedOn) }.getOrNull() }))
-        AttentionRow(stringResource(R.string.home_check_in_due), R.drawable.ic_nav_progress, openCheckIn)
-    val alert = progress.dipAlert?.let { dipAlertText(it, progress.names) }
-        ?: if (progress.declines > 0) pluralStringResource(R.plurals.home_declines, progress.declines, progress.declines) else null
-    if (alert != null) AttentionRow(alert, R.drawable.ic_note_focus, openStrength)
-}
-
-@Composable
-private fun AttentionRow(title: String, icon: Int, onClick: () -> Unit) {
-    GlassSurface(RoundedCornerShape(8.dp), Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(icon), null)
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.rotate(-90f))
-        }
-    }
-}
+private const val SAVED_SHOWN_MS = 1500L
+/** The layout id of the child that fills what the screen leaves. */
+private const val GROWS = "grows"
 
 /**
- * Home (task 109): the week's boxes, one card for today and the ways to the other pages; Reorder
- * shows the editor in its place. [open] pushes a route, [resume] returns to the logger.
+ * Home (task 109): the header, what needs attention, the week, the check-in or the waist, strength,
+ * and one card about today; Reorder shows the editor in its place. [open] pushes a route, [resume]
+ * returns to the logger.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(vm: WorkoutViewModel, state: WorkoutUiState, progress: ProgressUiState,
                addCheckIn: (String, String, String, String) -> Boolean, coachNotes: CoachNotesUiState,
@@ -92,151 +66,253 @@ fun HomeScreen(vm: WorkoutViewModel, state: WorkoutUiState, progress: ProgressUi
     val session = state as? WorkoutUiState.Session
     // With no current workout, no rest alert or countdown may stay scheduled.
     if (home != null || state == WorkoutUiState.NoProgram) RestAlertEffect(null)
+    // Held above the editor, so a visit to it keeps what the dials hold.
+    var heldCheckIn by rememberSaveable { mutableStateOf<CheckInDraft?>(null) }
+    var fullCheckInOn by rememberSaveable { mutableStateOf<String?>(null) }
     if (home?.editing == true) {
         WorkoutEditor(null, home, vm) { vm.closeEditor() }
         return
     }
     val error by vm.error.collectAsState()
+    val unsent by vm.unsentWorkout.collectAsState()
     val week = home?.week ?: session?.week
-    val exerciseIds = (home?.workout?.rows?.map { it.exerciseId } ?: session?.exercises?.map { it.row.exerciseId }).orEmpty().toSet()
-    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(week?.programName.orEmpty(), Modifier.weight(1f), color = MaterialTheme.colorScheme.primary,
-                style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            SettingsButton(account is CloudState.SignedOut) { open("settings") }
+    val card = state.homeCard()
+
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) { now = LocalDateTime.now(); delay(60_000) }
         }
-        error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        if (home != null || state == WorkoutUiState.NoProgram) CoachLabPanel()
-        // While a workout is current the boxes offer no Start: a done one opens its workout.
-        week?.let {
-            val selected = if (state.homeCard() == HomeCard.WORKOUT) home?.workout?.key else session?.row?.programWorkoutKey
-            WeekBoxes(it, selected) { key ->
-                if (session == null) vm.select(key) else it.doneSessions[key]?.let { id -> open("workout:$id") }
-            }
-        }
-        when (state) {
-            WorkoutUiState.Loading -> CircularProgressIndicator()
-            WorkoutUiState.NoProgram -> Text(stringResource(R.string.no_program))
-            is WorkoutUiState.Session -> CurrentCard(state, resume)
-            is WorkoutUiState.Home -> when (state.homeCard()) {
-                HomeCard.DONE_TODAY -> DoneCard(state, open)
-                HomeCard.REST -> RestCard(state)
-                else -> state.workout?.let { WorkoutCard(it, vm, open) }
-            }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { open("body") }) { Text(stringResource(R.string.body)) }
-            OutlinedButton(onClick = { open("strength") }) { Text(stringResource(R.string.strength)) }
-            OutlinedButton(onClick = { open("weeks") }) { Text(stringResource(R.string.past_weeks)) }
-        }
-        CoachNotesCard(coachNotes, exerciseIds) { open("coach-notes") }
-        LocalWorkoutReviewButton()
-        AttentionRows(progress, uploads, openUploads, { open("workout:$it") }, { open("strength") }) { askCheckIn(true) }
     }
-    if (checkInAsked) CheckInDialog(progress, addCheckIn) { askCheckIn(false) }
+    val checkedDates = remember(progress.checkIns) {
+        progress.checkIns.mapNotNull { runCatching { LocalDate.parse(it.checkedOn) }.getOrNull() }.toSet()
+    }
+    val today = progress.today
+    val loggedToday = today in checkedDates
+    val due = checkInCardDue(now, checkedDates)
+    // A card with values on it stays until they are saved or it is closed, past noon too.
+    val holding = heldCheckIn?.let {
+        it.openedOn == today && (it.saved || !loggedToday && (it.weight.set || it.waist.set))
+    } == true
+    val checkInOpen = !progress.loading && (due || checkInAsked || holding)
+    val draft = draftFor(heldCheckIn, today, progress.checkIns)
+    // A closed card starts fresh the next time it opens.
+    LaunchedEffect(checkInOpen) { if (!checkInOpen && !progress.loading) heldCheckIn = null }
+    // "Saved" shows briefly, once the entry is there to count today as logged.
+    LaunchedEffect(heldCheckIn?.saved, loggedToday) {
+        if (heldCheckIn?.saved == true && loggedToday) {
+            delay(SAVED_SHOWN_MS)
+            askCheckIn(false)
+            heldCheckIn = null
+        }
+    }
+    val closeCheckIn = { askCheckIn(false); heldCheckIn = null }
+
+    val picked = home?.picked
+    val unpickable = home != null && canUnpick(picked, home.doneToday != null, home.week.plan.suggestedKey)
+    BackHandler(enabled = unpickable) { picked?.let(vm::unpick) }
+    BackHandler(enabled = checkInOpen && !due) { closeCheckIn() }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val viewport = maxHeight
+        Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())) {
+            FillColumn(viewport - 8.dp, 8.dp, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+                Header(week, coachNotes, cloudDone(account, unsent, progress), account is CloudState.SignedOut, open)
+                error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                if (home != null || state == WorkoutUiState.NoProgram) CoachLabPanel()
+                AttentionRows(uploads, openUploads) { open("workout:$it") }
+                week?.let { shown ->
+                    // Today's box: the running workout, else what Home offers; a finished one is a done box.
+                    val boxToday = if (session != null) session.row.programWorkoutKey.takeIf { session.row.status == "in_progress" }
+                        else todayKey(picked, home?.doneToday != null, shown.plan.suggestedKey)
+                    // While a workout is current the boxes offer no Start: a done one opens its workout.
+                    WeekStrip(weekBoxes(shown.plan, boxToday), { session == null || it in shown.doneSessions }) { key ->
+                        when {
+                            session != null -> shown.doneSessions[key]?.let { open("workout:$it") }
+                            key == picked && unpickable -> vm.unpick(key)
+                            else -> vm.select(key)
+                        }
+                    }
+                }
+                val todaysIds = when (card) {
+                    HomeCard.WORKOUT -> home?.workout?.rows?.map { it.exerciseId }
+                    HomeCard.DONE_TODAY -> home?.doneToday?.exercises?.map { it.exerciseId }
+                    HomeCard.RUNNING, HomeCard.FINISHED -> session?.exercises?.map { it.row.exerciseId }
+                    HomeCard.REST, null -> null
+                }?.toSet()
+                val lifts = strength(progress, todaysIds)
+                if (!progress.loading) {
+                    if (checkInOpen) CheckInCard(draft, checkedDates.filter { it <= today }.maxOrNull(), now.hour < 12,
+                        change = { heldCheckIn = it },
+                        save = { heldCheckIn = draft.save(LocalDate.now(), addCheckIn) },
+                        other = { fullCheckInOn = today.toString() },
+                        close = if (due) null else closeCheckIn)
+                    else WaistSummary(progress, loggedToday, { open("body") }) { heldCheckIn = null; askCheckIn(true) }
+                    StrengthSummary(lifts, progress.names, !todaysIds.isNullOrEmpty()) { open("strength") }
+                }
+                when (card) {
+                    HomeCard.RUNNING -> session?.let { RunningToday(it, resume) }
+                    HomeCard.FINISHED -> session?.let { FinishedToday(it.row, resume) }
+                    HomeCard.DONE_TODAY -> home?.doneToday?.let { done ->
+                        DoneCard(done, home.tomorrow) { open("workout:${done.sessionId}") }
+                    }
+                    HomeCard.REST -> home?.let {
+                        RestDayCard(it.week.plan, waistCard(progress.waistStatus, progress.body), lifts, it.tomorrow,
+                            if (coachNotes.note == null) null else ({ open("coach-notes") }))
+                    }
+                    HomeCard.WORKOUT -> home?.workout?.let { workout ->
+                        WorkoutToday(workout, { marks(it, progress.items, coachNotes.activeItemsFor(it).isNotEmpty()) },
+                            Modifier.layoutId(GROWS), vm::resetDraft, { vm.edit(workout) }, { open("exercise:$it") }) {
+                            vm.start(workout)
+                        }
+                    }
+                    null -> Unit
+                }
+                if (state == WorkoutUiState.Loading) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                if (state == WorkoutUiState.NoProgram) Text(stringResource(R.string.no_program))
+                LocalWorkoutReviewButton()
+            }
+        }
+    }
+    // The full dialog for another date or a note; it belongs to the day it opened on.
+    if (checkInOpen && fullCheckInOn == today.toString()) CheckInDialog(progress, { date, weight, waist, notes ->
+        addCheckIn(date, weight, waist, notes).also { stored -> if (stored) heldCheckIn = draft.savedInDialog(date) }
+    }, draft.entered(CheckInField.WEIGHT), draft.entered(CheckInField.WAIST)) { fullCheckInOn = null }
 }
 
+/** A column at least [minHeight] tall, whose [GROWS] child takes what the others leave; anything
+ *  taller simply runs on, into the scroll around it. */
+@Composable
+private fun FillColumn(minHeight: Dp, spacing: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val gaps = gap * (measurables.size - 1).coerceAtLeast(0)
+        val natural = Constraints(minWidth = constraints.maxWidth, maxWidth = constraints.maxWidth)
+        val others = measurables.map { if (it.layoutId == GROWS) null else it.measure(natural) }
+        val left = (minHeight.roundToPx() - gaps - others.sumOf { it?.height ?: 0 }).coerceAtLeast(0)
+        val placed = measurables.mapIndexed { i, child -> others[i] ?: child.measure(natural.copy(minHeight = left)) }
+        layout(constraints.maxWidth, maxOf(minHeight.roundToPx(), gaps + placed.sumOf { it.height })) {
+            var y = 0
+            placed.forEach { it.placeRelative(0, y); y += it.height + gap }
+        }
+    }
+}
+
+/** The weekday, the date with the week's count and the way to past weeks; then coach, cloud, gear. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WeekBoxes(week: HomeWeek, selected: String?, tap: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.home_week_done, week.plan.done, week.plan.slots.size),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            week.plan.slots.forEach { slot ->
-                FilterChip(selected = slot.key == selected, onClick = { tap(slot.key) },
-                    label = { Text(if (slot.doneOn != null) "${slot.name} ✓" else slot.name) })
+private fun Header(week: HomeWeek?, coach: CoachNotesUiState, allUploaded: Boolean, signedOut: Boolean,
+                   open: (String) -> Unit) {
+    val dim = MaterialTheme.colorScheme.onSurfaceVariant
+    val date = week?.plan?.today ?: LocalDate.now()
+    FlowRow(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically) {
+        // The whole date block is the past weeks link, so the small words get a full touch target.
+        Column(Modifier.heightIn(min = 48.dp)
+            .clickable(onClickLabel = stringResource(R.string.past_weeks), role = Role.Button) { open("weeks") },
+            verticalArrangement = Arrangement.Center) {
+            Text(date.dayOfWeek.getDisplayName(DateStyle.FULL, Locale.ENGLISH),
+                style = homeText(25f, FontWeight.SemiBold).copy(lineHeight = 1.2.em))
+            val day = date.format(DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                Text(if (week == null) day else stringResource(R.string.home_header_done, day, week.plan.done, week.plan.slots.size),
+                    color = dim, style = homeText(13f))
+                Text(stringResource(R.string.home_past_weeks_link), color = MaterialTheme.colorScheme.primary,
+                    style = homeText(13.5f, FontWeight.Medium))
             }
         }
+        // The gear's own padding would set it in from the cards' edge.
+        Row(Modifier.offset(x = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (coach.note != null) CoachChip(coach.unseen) { open("coach-notes") }
+            if (allUploaded) Icon(painterResource(R.drawable.ic_cloud_done), stringResource(R.string.home_cloud_done),
+                Modifier.padding(start = 10.dp).size(20.dp), tint = dim.copy(alpha = 0.75f))
+            SettingsButton(signedOut) { open("settings") }
+        }
+    }
+}
+
+/** Opens the coach's brief; accented while it is unseen. */
+@Composable
+private fun CoachChip(unseen: Boolean, open: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(if (unseen) R.string.home_coach_new else R.string.home_coach)
+    Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = open)
+        .semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
+        Text(stringResource(R.string.home_coach),
+            Modifier.background(if (unseen) colors.primary.copy(alpha = 0.22f) else colors.onSurface.copy(alpha = 0.09f), CircleShape)
+                .padding(horizontal = 10.dp, vertical = 4.dp).clearAndSetSemantics {},
+            color = if (unseen) colors.onPrimaryContainer else colors.onSurfaceVariant, style = homeText(12f, FontWeight.SemiBold))
+    }
+}
+
+/** Workouts that wait for the owner or for the network; only when there are some. */
+@Composable
+private fun AttentionRows(uploads: PendingUploads, openUploads: () -> Unit, openWorkout: (String) -> Unit) {
+    // A conflict waits for the owner wherever the workout is, so it has its own row (task 102).
+    uploads.conflictId?.let { id ->
+        AttentionRow(pluralStringResource(R.plurals.home_conflicts, uploads.conflicts, uploads.conflicts)) { openWorkout(id) }
+    }
+    if (uploads.count > 0) {
+        // Stays until every finished workout has uploaded (task 097); tapping retries the upload.
+        val reason = uploads.failure?.let { uploadFailureReason(it) }
+        val title = when {
+            uploads.running -> pluralStringResource(R.plurals.home_uploads_running, uploads.count, uploads.count)
+            reason != null -> pluralStringResource(R.plurals.home_uploads_failed, uploads.count, uploads.count, reason)
+            else -> pluralStringResource(R.plurals.home_uploads_waiting, uploads.count, uploads.count)
+        }
+        AttentionRow(title, openUploads)
     }
 }
 
 @Composable
-private fun HomeCardSurface(content: @Composable ColumnScope.() -> Unit) {
-    GlassSurface(RoundedCornerShape(12.dp), Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+private fun AttentionRow(title: String, onClick: () -> Unit) {
+    GlassSurface(RoundedCornerShape(16.dp), Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick) {
+        Row(Modifier.padding(horizontal = 15.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_nav_history), null)
+            Text(title, Modifier.weight(1f), style = homeText(14f, FontWeight.Medium))
+            Icon(painterResource(R.drawable.ic_expand_more), null, Modifier.rotate(-90f))
+        }
     }
 }
 
+/** One box per program workout: its weekday once done, "Today", or the day it falls on. */
 @Composable
-private fun WorkoutCard(workout: HomeWorkout, vm: WorkoutViewModel, open: (String) -> Unit) {
-    HomeCardSurface {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(workout.name, style = MaterialTheme.typography.titleLarge)
-                workout.usualMinutes?.let {
-                    Text(stringResource(R.string.home_usual_minutes, it), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+private fun WeekStrip(boxes: List<WeekBox>, enabled: (String) -> Boolean, tap: (String) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    fun short(day: DayOfWeek) = day.getDisplayName(DateStyle.SHORT, Locale.ENGLISH)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        boxes.forEach { box ->
+            val done = box.doneOn != null
+            val shape = RoundedCornerShape(12.dp)
+            val fill = when {
+                box.today -> colors.primary.copy(alpha = 0.12f)
+                done -> colors.primaryContainer
+                else -> colors.onSurface.copy(alpha = 0.06f)
             }
-            if (workout.edited) TextButton(onClick = vm::resetDraft) { Text(stringResource(R.string.home_reset)) }
-            TextButton(onClick = { vm.edit(workout) }) { Text(stringResource(R.string.home_reorder)) }
-        }
-        workout.exercises.forEach { exercise ->
-            HorizontalDivider()
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .clickable(role = Role.Button) { open("exercise:${exercise.row.exerciseId}") },
-                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(exercise.row.exerciseName, Modifier.weight(1f))
-                Text(if (exercise.row.plannedSets == null) stringResource(R.string.added_no_plan) else editorPlan(exercise.row),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                sessionPlanLoad(exercise.lastLoad, exercise.unit.name.lowercase(), substituted = false)?.let {
-                    Text(it, style = MaterialTheme.typography.titleSmall)
-                }
+            val day = when {
+                box.today -> stringResource(R.string.home_box_today)
+                box.doneOn != null -> stringResource(R.string.home_box_done, short(box.doneOn.dayOfWeek))
+                else -> box.plannedOn?.let(::short).orEmpty()
+            }
+            Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).clip(shape).background(fill)
+                .border(1.5.dp, if (box.today) colors.primary else Color.Transparent, shape)
+                .clickable(enabled = enabled(box.key), role = Role.Button) { tap(box.key) }
+                .semantics { selected = box.today }
+                .padding(horizontal = 2.dp, vertical = 6.dp),
+                verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(box.name, textAlign = TextAlign.Center, maxLines = 2, style = homeText(12.5f, FontWeight.SemiBold))
+                Text(day, textAlign = TextAlign.Center,
+                    color = when {
+                        box.today -> colors.primary
+                        done -> colors.onPrimaryContainer
+                        else -> colors.onSurfaceVariant
+                    },
+                    style = homeText(11f, if (box.today) FontWeight.SemiBold else FontWeight.Normal))
             }
         }
-        Button(onClick = { vm.start(workout) }, enabled = workout.exercises.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.home_start)) }
-    }
-}
-
-@Composable
-private fun DoneCard(home: WorkoutUiState.Home, open: (String) -> Unit) {
-    val done = home.doneToday ?: return
-    HomeCardSurface {
-        Text(stringResource(R.string.home_done_title, done.title), style = MaterialTheme.typography.titleLarge)
-        OutlinedButton(onClick = { open("workout:${done.sessionId}") }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.home_see_workout))
-        }
-        Tomorrow(home.tomorrow)
-    }
-}
-
-@Composable
-private fun RestCard(home: WorkoutUiState.Home) {
-    HomeCardSurface {
-        Text(stringResource(R.string.home_rest_day), style = MaterialTheme.typography.titleLarge)
-        Tomorrow(home.tomorrow)
-    }
-}
-
-@Composable
-private fun Tomorrow(name: String?) {
-    if (name != null) Text(stringResource(R.string.home_tomorrow, name), style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
-private fun CurrentCard(session: WorkoutUiState.Session, resume: () -> Unit) {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(session.row.id, session.row.status) {
-        while (session.row.status == "in_progress") { now = System.currentTimeMillis(); delay(1000) }
-    }
-    val status = when (session.row.status) {
-        "in_progress" -> listOfNotNull(stringResource(R.string.home_in_progress), elapsedWorkoutText(session.row.startedAt, now, session.row.status)).joinToString(" · ")
-        "finished" -> stringResource(if (session.row.uploadRequested) R.string.upload_pending else R.string.saved_not_uploaded)
-        "pushed" -> stringResource(R.string.sync_uploaded)
-        else -> stringResource(R.string.home_needs_decision)
-    }
-    val button = when (session.row.status) {
-        "in_progress" -> stringResource(R.string.home_resume)
-        "finished" -> stringResource(R.string.home_review_upload)
-        else -> stringResource(R.string.home_open)
-    }
-    HomeCardSurface {
-        Text(session.row.title, style = MaterialTheme.typography.displaySmall)
-        Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = resume, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(button) }
     }
 }

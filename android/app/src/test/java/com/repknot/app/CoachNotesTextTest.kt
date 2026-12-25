@@ -1,7 +1,6 @@
 package com.repknot.app
 
 import com.repknot.domain.CoachNoteItem
-import com.repknot.domain.groupCoachNotes
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.Assert.assertEquals
@@ -24,19 +23,6 @@ class CoachNotesTextTest {
         assertEquals("Keep the same setup" to "", coachNoteLines("Keep the same setup"))
     }
 
-    @Test fun homeCueAdvancesFromTodayToGeneralAndIgnoresOtherWorkouts() {
-        val notes = listOf(
-            CoachNoteItem("focus", "Lower cue", "squat", 0),
-            CoachNoteItem("focus", "General cue", null, 1),
-            CoachNoteItem("focus", "First row cue. Context here.", "row", 2),
-            CoachNoteItem("focus", "Second row cue", "row", 3),
-        )
-        val today = setOf("row")
-        assertEquals("First row cue.", coachHomeCue(groupCoachNotes(notes, today)))
-        assertEquals("Second row cue", coachHomeCue(groupCoachNotes(notes, today, setOf(2))))
-        assertEquals("General cue", coachHomeCue(groupCoachNotes(notes, today, setOf(2, 3))))
-        assertNull(coachHomeCue(groupCoachNotes(notes, today, setOf(1, 2, 3))))
-    }
     @Test fun exerciseNameRequiresKnownId() {
         val item = CoachNoteItem("focus", "Cue", "row", 0)
         assertEquals("Row", coachCueExercise(item, mapOf("row" to "Row")))

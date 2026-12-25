@@ -57,6 +57,31 @@ class ExerciseTrendTest {
         assertNull(light.atLoadSince)
     }
 
+    @Test fun aHeavierOrLighterTopSetSaysByHowMuch() {
+        val last = listOf(set(20.0, 12.0), set(22.5, 8.0))
+        assertEquals(Moved.Load(2.5, LoadUnit.KG), moved(listOf(set(25.0, 3.0), set(20.0, 15.0)), last))
+        assertEquals(Moved.Load(-2.5, LoadUnit.KG), moved(listOf(set(20.0, 20.0)), last))
+        // Steps of 0.1 stay clean numbers.
+        assertEquals(Moved.Load(0.1, LoadUnit.KG), moved(listOf(set(82.6)), listOf(set(82.5))))
+    }
+
+    @Test fun atTheSameLoadTheRepsOfTheTopSetsDecide() {
+        val last = listOf(set(22.5, 6.0), set(22.5, 8.0))
+        assertEquals(Moved.Reps(1.0), moved(listOf(set(22.5, 9.0), set(22.5, 4.0)), last))
+        assertEquals(Moved.Reps(-2.0), moved(listOf(set(22.5, 6.0), set(20.0, 12.0)), last))
+        assertEquals(Moved.Same, moved(listOf(set(22.5, 8.0)), last))
+        val bodyweight = listOf(set(null, 5.0, LoadUnit.BODYWEIGHT))
+        assertEquals(Moved.Reps(0.5), moved(listOf(set(null, 5.5, LoadUnit.BODYWEIGHT)), bodyweight))
+    }
+
+    @Test fun timedSetsCompareSecondsAndNothingEarlierIsTheFirstTime() {
+        fun held(seconds: Int) = set(null, null, LoadUnit.BODYWEIGHT, seconds)
+        assertEquals(Moved.Seconds(15), moved(listOf(held(60)), listOf(held(45), held(30))))
+        assertEquals(Moved.Seconds(-5), moved(listOf(held(40)), listOf(held(45))))
+        assertEquals(Moved.Same, moved(listOf(held(45)), listOf(held(45))))
+        assertEquals(Moved.First, moved(listOf(set(20.0)), emptyList()))
+    }
+
     @Test fun sessionsAtTheLatestLoadAreCountedPastLightOnes() {
         val result = trend(
             session(0, set(25.0)), session(7, set(22.5)), session(14, set(25.0)),

@@ -16,6 +16,9 @@ private fun number(value: Double) = String.format(Locale.ENGLISH, "%.1f", value)
 internal fun measure(value: Double) = String.format(Locale.ENGLISH, "%.2f", value).trimEnd('0').removeSuffix(".")
 private fun signed(value: Double) = (if (value < 0) "−" else if (value > 0) "+" else "") + number(abs(value))
 
+/** Home's weekly change: one decimal, signed; a change that rounds away reads as 0. */
+internal fun weeklyChange(rate: Double): String = signed(Math.round(rate * 10) / 10.0)
+
 fun bodyMeasurement(value: Double, unit: String): String = "${measure(value)} $unit"
 
 fun summaryRate(rate: Double?, unit: String): String =

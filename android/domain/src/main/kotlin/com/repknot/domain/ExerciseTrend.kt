@@ -15,6 +15,33 @@ data class ExerciseTrend(val unit: LoadUnit, val points: List<TopSet>, val best:
 
 private val byStrength = compareBy<TopSet>({ it.load }, { it.reps }, { it.durationS })
 
+/** What an exercise did against last time, by its top set (task 109): [change] is today less then. */
+sealed interface Moved {
+    data class Load(val change: Double, val unit: LoadUnit) : Moved
+    data class Reps(val change: Double) : Moved
+    data class Seconds(val change: Int) : Moved
+    data object Same : Moved
+    /** No earlier set to compare with. */
+    data object First : Moved
+}
+
+/** [sets] today against [last] time's, which share a unit: the load first, else reps, else seconds. */
+fun moved(sets: List<PastSet>, last: List<PastSet>): Moved {
+    val strongest = compareBy<PastSet>({ it.load }, { it.reps }, { it.durationS })
+    val then = last.maxWithOrNull(strongest) ?: return Moved.First
+    val now = sets.filter { it.unit == then.unit }.maxWithOrNull(strongest) ?: return Moved.First
+    val load = now.load
+    if (load != null && then.load != null && load != then.load) return Moved.Load(hundredths(load - then.load), now.unit)
+    val reps = now.reps
+    if (reps != null && then.reps != null)
+        return if (reps == then.reps) Moved.Same else Moved.Reps(hundredths(reps - then.reps))
+    val seconds = now.durationS
+    if (seconds != null && then.durationS != null && seconds != then.durationS) return Moved.Seconds(seconds - then.durationS)
+    return Moved.Same
+}
+
+private fun hundredths(value: Double) = Math.round(value * 100) / 100.0
+
 fun exerciseTrend(sessions: List<PastSession>, exerciseId: String): ExerciseTrend? {
     val exposures = lineage(sessions, exerciseId)
     if (exposures.isEmpty()) return null
