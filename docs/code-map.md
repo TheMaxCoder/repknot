@@ -15,6 +15,7 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 - `app/RepknotApplication.kt` — startup: cloud account and sync refresh wiring
 - `app/AppNavigation.kt`, `app/NavigationState.kt` — tabs, per-tab back stacks, logger takeover, reminder routing
 - `app/ui/HomeScreen.kt` — Home: suggested workout, Start/Preview, attention rows
+- `domain/WeekPlan.kt` — done, suggested and planned workouts, Monday to Sunday
 - `app/AppSettings.kt` — SharedPreferences: waist goal, coach state, saved rest targets
 - `app/ui/SettingsButton.kt` — Settings gear with the signed-out dot
 - `app/ui/theme/` — dark theme, wallpaper colors on Android 12+
@@ -69,7 +70,8 @@ starts the upload and never waits for it.
 - `app/BodyText.kt` — measurement and trend wording
 - `app/CheckInReminder.kt` — check-in reminder and its alarm
 - `domain/Progress.kt` — per-exercise status, readiness, dip alerts
-- `domain/Body.kt` — waist and weight trends, goal date
+- `domain/Body.kt` — waist and weight trends, goal date, waist flag, chart points
+- `domain/ExerciseTrend.kt` — one exercise: top sets, best, sessions at a load
 - `domain/ExerciseCue.kt` — rep comparison with earlier sessions
 - `app/WorkoutReview.kt`, `app/ui/CompletionFeedback.kt` — comparison card after Finish
 

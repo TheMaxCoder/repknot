@@ -82,4 +82,77 @@ class BodyTest {
         assertNull(summary(0.1).goalDate)
         assertNull(summary(-0.05, waist = 100.0).goalDate)
     }
+
+    /** Weekly waist readings: 0.5 cm a week down until 4 weeks ago, flat since. */
+    private val fallThenFlat = (11 downTo 0).map { w ->
+        CheckIn(today.minusWeeks(w.toLong()), null, 86.5 + 0.5 * maxOf(0, w - 4))
+    }
+
+    /** One waist reading a week, the last one today. */
+    private fun weekly(vararg waists: Double) =
+        waists.mapIndexed { i, cm -> CheckIn(today.minusWeeks(waists.size - 1L - i), null, cm) }
+
+    private fun status(checkIns: List<CheckIn>) =
+        waistStatus(checkIns, bodySummary(checkIns, today, 80.0, 0, false), today)
+
+    @Test fun aFlatMonthAfterASteadyFallIsFlat() {
+        assertEquals(BodyVerdict.ON_TRACK, bodySummary(fallThenFlat, today, 80.0, 0, false).verdict)
+        assertEquals(WaistStatus(WaistTrend.FLAT, 6, today.minusWeeks(5)), status(fallThenFlat))
+    }
+
+    @Test fun aRiseLastsWhileEachLongerStretchStillRises() {
+        assertEquals(WaistStatus(WaistTrend.UP, 6, today.minusWeeks(5)),
+            status(weekly(90.0, 86.0, 86.0, 86.0, 86.3, 86.6, 86.9)))
+    }
+
+    @Test fun anOlderRiseDoesNotExtendAFlatSpell() {
+        assertEquals(WaistStatus(WaistTrend.FLAT, 4, today.minusWeeks(3)),
+            status(weekly(80.0, 81.0, 82.0, 83.0, 84.0, 86.0, 86.0, 86.0, 86.0)))
+    }
+
+    @Test fun readingsSpanningTwoWeeksClaimFourWeeksNotTwelve() {
+        val checkIns = listOf(15L, 10L, 5L, 0L).map { CheckIn(today.minusDays(it), null, 86.0) }
+        assertEquals(WaistStatus(WaistTrend.FLAT, 4, today.minusDays(15)), status(checkIns))
+    }
+
+    @Test fun aLongerStretchNeedsAReadingInTheWeekItAdds() {
+        // Level all along, with nothing between five and seven weeks ago.
+        val checkIns = listOf(8L, 7L, 4L, 3L, 2L, 1L, 0L).map { CheckIn(today.minusWeeks(it), null, 86.0) }
+        assertEquals(WaistStatus(WaistTrend.FLAT, 5, today.minusWeeks(4)), status(checkIns))
+    }
+
+    @Test fun plusATenthAWeekIsFlatAndMinusATenthIsDown() {
+        assertEquals(WaistStatus(WaistTrend.FLAT, 4, today.minusWeeks(3)), status(weekly(86.0, 86.1, 86.2, 86.3)))
+        assertEquals(WaistStatus(WaistTrend.DOWN), status(weekly(86.3, 86.2, 86.1, 86.0)))
+    }
+
+    @Test fun aFallThatJustStartedShowsBeforeTheLongTrendSeesIt() {
+        val checkIns = weekly(90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 90.0, 89.5, 89.0, 88.5)
+        assertEquals(BodyVerdict.STALLED, bodySummary(checkIns, today, 80.0, 0, false).verdict)
+        assertEquals(WaistStatus(WaistTrend.DOWN), status(checkIns))
+    }
+
+    @Test fun withTooFewRecentReadingsTheLongVerdictDecides() {
+        // Weekly readings up to 4 weeks ago, then only today's.
+        fun gap(cm: (Int) -> Double) = ((11 downTo 4) + 0).map { CheckIn(today.minusWeeks(it.toLong()), null, cm(it)) }
+        assertEquals(WaistStatus(WaistTrend.DOWN), status(gap { 86.0 + 0.5 * it }))
+        assertEquals(WaistStatus(WaistTrend.FLAT, 12), status(gap { 90.0 }))
+        assertEquals(WaistStatus(WaistTrend.UNCLEAR), status(weekly(90.0)))
+    }
+
+    @Test fun noWaistTheGoalAndFastLossComeFirst() {
+        assertEquals(WaistStatus(WaistTrend.NO_DATA), status(listOf(CheckIn(today, 60.0, null))))
+        assertEquals(WaistStatus(WaistTrend.GOAL_REACHED), status(weekly(79.0, 79.2, 79.4, 79.6)))
+        val losing = fallThenFlat + points(-1.0, 60.0).map { CheckIn(it.first, it.second, null) }
+        assertEquals(WaistStatus(WaistTrend.TOO_FAST),
+            waistStatus(losing, bodySummary(losing, today, 80.0, 2, false), today))
+    }
+
+    @Test fun weeklyPointsAreTheMeansOfTheLastTwelveWeeks() {
+        val monday = today.minusDays(6)
+        val values = listOf(today.minusDays(83) to 95.0, monday.minusWeeks(1) to 92.0, monday.plusDays(2) to 89.0,
+            monday to 90.0, today.minusDays(84) to 200.0, today.plusDays(1) to 1.0)
+        assertEquals(listOf(today.minusDays(83) to 95.0, monday.minusWeeks(1) to 92.0, monday.plusDays(1) to 89.5),
+            weeklyPoints(values, today))
+    }
 }

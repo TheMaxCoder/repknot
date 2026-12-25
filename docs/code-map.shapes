@@ -77,11 +77,13 @@ data/SessionSync.kt	class SessionSync, class SyncStep
 data/UploadFailure.kt	class SyncAccountException, class UploadFailure
 data/WorkoutDatabase.kt	class WorkoutDatabase
 data/coachLab/LabCoach.kt	class LabCoach
-domain/Body.kt	class BodySummary, class BodyTrend, class BodyVerdict, class CheckIn
+domain/Body.kt	class BodySummary, class BodyTrend, class BodyVerdict, class CheckIn, class WaistStatus, class WaistTrend
 domain/CoachNotes.kt	class CoachNoteGroups, class CoachNoteItem
 domain/ExerciseCue.kt	class ExerciseCue
+domain/ExerciseTrend.kt	class ExerciseTrend, class TopSet
 domain/LoadStep.kt	
 domain/Program.kt	class LoadUnit, class PastExercise, class PastSession, class PastSet, class Prescription, class Program, class ProgramWorkout, interface Prefill
 domain/Progress.kt	class Comparison, class DipAlert, class DipAlertKind, class DipState, class DipStatus, class ExerciseProgress, class Exposure, class ProgressStatus, class SessionDip, class SetDelta, interface ProgressReason, interface TodayTarget
 domain/TimeBudget.kt	class TimePlan
+domain/WeekPlan.kt	class WeekPlan, class WeekSlot
 domain/WeeklyReview.kt	class ExerciseFinding, class ReviewGap, class ReviewSession, class ReviewSignal, class ReviewWarning, class ReviewedWorkout, class WeeklyReview

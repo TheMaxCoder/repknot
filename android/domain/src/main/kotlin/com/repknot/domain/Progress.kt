@@ -48,7 +48,7 @@ private fun exposure(session: PastSession, id: String, unit: LoadUnit): Exposure
         matching.first().exerciseName, unit, sets, matching.first().plannedSets, session.light)
 }
 
-private fun lineage(history: List<PastSession>, id: String, unit: LoadUnit? = null): List<Exposure> {
+internal fun lineage(history: List<PastSession>, id: String, unit: LoadUnit? = null): List<Exposure> {
     val sessions = ordered(history)
     val chosen = unit ?: sessions.asReversed().firstNotNullOfOrNull { session ->
         session.exercises.filter { it.exerciseId == id }.sortedBy { it.position }
