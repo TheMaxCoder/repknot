@@ -75,6 +75,23 @@ class WorkoutStateTest {
         assertEquals(LoadUnit.KG, state.exercises[0].suggestion.unit)
         assertEquals(choices, state.choices)
     }
+    @Test fun aWeightChangedTodayIsOfferedForTheNextSet() {
+        fun last(vararg loads: Double) = past.copy(exercises = listOf(PastExercise(0, "x",
+            loads.mapIndexed { i, load -> PastSet(i, load, LoadUnit.KG, 8.0, null, 1) })))
+        fun offered(history: PastSession, vararg logged: Double) = sessionState(
+            SessionSnapshot(row, listOf(exercise.copy(plannedUnit = "kg")),
+                logged.mapIndexed { i, load -> SetRow("$i", "s", "e", i, load, "kg", 8.0) }),
+            listOf(history), emptyList(), emptyList(), emptyList()).exercises.single().suggestion.load
+        assertEquals(45.0, offered(last(40.0, 40.0, 40.0), 45.0))
+        assertEquals(45.0, offered(last(40.0, 40.0, 40.0), 40.0, 45.0))
+        // Sets left as offered keep last time's pattern.
+        assertEquals(35.0, offered(last(40.0, 35.0, 30.0), 40.0))
+        assertEquals(30.0, offered(last(40.0, 35.0, 30.0), 40.0, 35.0))
+        // A later change replaces the carried weight, and keeping it keeps it.
+        assertEquals(42.5, offered(last(40.0, 35.0, 30.0), 45.0, 42.5))
+        assertEquals(45.0, offered(last(40.0, 35.0, 30.0), 45.0, 45.0))
+    }
+
     @Test fun exerciseCueUsesOnlyPriorSessionsAndYieldsToLoggingAndMoveUp() {
         fun midnight(date: String) = Instant.parse("${date}T00:00:00Z").toEpochMilli()
         val current = row.copy(startedAt = Instant.parse("2026-11-01T12:00:00Z").toEpochMilli())

@@ -1,0 +1,43 @@
+# 108 — Progress strip by sets, coach note on the logger, a changed weight carries on
+
+Status: in progress · Starting commit: `7cc5173` · Branch: `main`
+
+## Outcome
+Three changes to the in-progress logger, chosen by the owner on 2026-12-25 from a review of tasks
+105–107. Everything else on the screen stays as it is (the owner looked at re-spacing the plan row
+and set table and kept the current layout).
+
+1. The progress line cuts every exercise into its sets, not only the current one.
+2. The first active coach note for the exercise shows directly under its name, up to two lines, on
+   every set; a tap opens the exercise sheet, which has all of them. This replaces task 106's "coach
+   notes stay out of the main screen".
+3. A weight changed today is offered for the exercise's next set. Sets left as offered follow last
+   time's pattern, so planned lighter or heavier sets stay. Reps and RIR are offered as before.
+
+Visual reference (ignored by Git): `work/ui-exploration/logger-three-changes.html`; its note and
+numbers are invented and its colours are samples.
+
+## Scope
+Out (do not modify): Room schema, DAOs, sync, notification and alarm code, the plan row and set
+table layout, the controls, the button, the finished and conflict screens. No new dependency.
+
+## Risks
+| What could go wrong | Harm | Step | Check |
+|---|---|---|---|
+| The next set is offered the old weight after a change, or a planned lighter set is overwritten | wrong weight logged | 2 | `WorkoutStateTest`: change carries, the unit goes with it, untouched sets follow last time |
+| The carried weight is lost when the app restarts | wrong weight logged | 2, 4 | `e2e/weight-carry.yaml`: change the weight, log, relaunch: still offered |
+| A long note pushes the controls or button off the screen | cannot log | 4 | With a long coach note and font scale 1.5, open a workout: the note ends in two lines and the Log button is fully visible |
+| The strip is unreadable with many exercises | cosmetic | 4 | Start a workout with five exercises: the line at the top shows five separate groups, each cut into its sets |
+
+## Plan
+- [ ] Failing test for the carried weight (test-only commit)
+- [ ] Carry the weight; strip; note; flow; docs; feature entries
+- [ ] Emulator checks, change review, full suite
+
+## Decisions
+- Nothing new is stored. The offer is worked out from the sets already saved: walking them in order,
+  a set whose weight differs from what was offered for it becomes the offer for the rest. So a
+  correction, Undo and a restart all give the same answer.
+
+## Handoff
+Next: the failing test.
