@@ -15,8 +15,7 @@ Expires: 2027-01-31.
 
 ## Open work
 - App: [109 — Home as a dashboard, no bottom tabs](tasks/109-home-dashboard.md): merged, reviewed and
-  tested and on the phone (2026-12-25), not pushed; the owner's check is pending.
-- App: [109 — Home as a dashboard, no bottom tabs](tasks/109-home-dashboard.md) (design approved 2026-12-25; building on `home-dashboard`).
+  tested and on the phone (design approved and built 2026-12-25), not pushed; the owner's check is pending.
 - App: tasks 105–108 (one-screen logger, timer button, background, strip and coach note) are pushed
   (2026-12-25) and on the phone. The owner's gym check is pending: swipe feel, readability, the chime,
   dumbbell weight steps, the background, a real coach note, the strip and a changed weight carrying.

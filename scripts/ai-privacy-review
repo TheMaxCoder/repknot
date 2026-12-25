@@ -76,7 +76,7 @@ def commit_text(c):
         if line.startswith("+++ "):
             path = line[6:] if line.startswith("+++ b/") else None
             if path:
-                out.append(f"## {path}")
+                out.append(f"## file: {path}")
         elif line.startswith("Binary files ") and " and b/" in line:
             out.append(f"## binary file added or changed: {line.split(' and b/', 1)[1].rsplit(' differ', 1)[0]}")
         elif line.startswith("+") and not line.startswith("+++") and path:
@@ -90,9 +90,9 @@ def split(text):
     while len(text) > CHUNK:
         cut = text.rfind("\n", CHUNK // 2, CHUNK) + 1 or CHUNK  # a single huge line is cut anyway
         part, rest = text[:cut], text[cut:]
-        path = next((l + "\n" for l in reversed(part.split("\n")) if l.startswith("## ")), path)
+        path = next((l + "\n" for l in reversed(part.split("\n")) if l.startswith("## file: ")), path)
         yield part
-        text = f"{head} (continued)\n" + ("" if rest.startswith("## ") else path) + rest
+        text = f"{head} (continued)\n" + ("" if rest.startswith("## file: ") else path) + rest
     yield text
 
 

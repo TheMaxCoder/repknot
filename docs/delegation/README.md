@@ -1,5 +1,8 @@
 # Delegation
 
+**Since 2026-12-25 (owner): no `pi`.** Delegate to Claude subagents and skip the parts below
+that run `scripts/delegate`.
+
 The lead (Claude) decides, plans, writes task files, and reviews. A single worker
 model does well-specified implementation through `scripts/delegate`. One model is
 used deliberately so its behavior can be learned and the instructions tuned.

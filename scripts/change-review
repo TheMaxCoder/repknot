@@ -122,7 +122,7 @@ def main(argv):
             print(f"change-review: {commits} commit(s) {base[:7]}..{head[:7]}, reviewer {MODEL} ({THINKING})", file=sys.stderr)
             if MODEL.startswith("claude/"):
                 cmd = ["claude", "-p", "--model", MODEL.split("/", 1)[1], "--effort", THINKING,
-                       "--tools", "Read,Grep,Glob", "--strict-mcp-config", "--disable-slash-commands",
+                       "--tools", "Read,Grep,Glob", "--safe-mode", "--strict-mcp-config", "--disable-slash-commands",
                        "--no-session-persistence", "--system-prompt", SYSTEM]
                 prompt = open(context, encoding="utf-8").read() + \
                     "\n\nReview the attached commits for regressions before they are pushed."

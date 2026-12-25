@@ -150,8 +150,8 @@ outside the repo. Check the staged diff for this before every commit.
 
 ## Delegation
 The Claude session leads (judgment, task files, review); well-specified implementation
-goes to one worker model via `scripts/delegate <task-file>`. When to delegate, the review
-loop, and the bounded rules for tuning `docs/delegation/worker-notes.md` live in
+goes to a Claude subagent. Do not run `scripts/delegate` or anything else through `pi`
+(owner, 2026-12-25). When to delegate and the review loop live in
 `docs/delegation/README.md`. If you are the worker, execute the task; don't re-delegate.
 
 ## Commands

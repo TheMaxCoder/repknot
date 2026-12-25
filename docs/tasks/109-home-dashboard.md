@@ -216,6 +216,4 @@ review (`docs/reviews/push/2026-12-25-2f39a41.md`) and the review of its fixes
 ## Handoff
 Built, reviewed, merged into `main` and installed on the owner's phone (2026-12-25); not pushed.
 Exact next action: the owner uses it and says what to fix. README lost its screenshots of the
-removed screens; new ones from the synthetic account are the owner's call. Before any push,
-`scripts/ai-privacy-review` needs a Claude reviewer (the owner no longer wants pi; it has no other
-path).
+removed screens; new ones from the synthetic account are the owner's call.
