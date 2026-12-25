@@ -1,6 +1,6 @@
 # 108 — Progress strip by sets, coach note on the logger, a changed weight carries on
 
-Status: in progress · Starting commit: `7cc5173` · Branch: `main`
+Status: done · Starting commit: `7cc5173` · Branch: `main`
 
 ## Outcome
 Three changes to the in-progress logger, chosen by the owner on 2026-12-25 from a review of tasks
@@ -33,7 +33,7 @@ table layout, the controls, the button, the finished and conflict screens. No ne
 ## Plan
 - [x] Failing test for the carried weight (test-only commit)
 - [x] Carry the weight; strip; note; flow; docs; feature entries (F063–F065)
-- [ ] Emulator checks, change review, full suite
+- [x] Emulator checks, change review, full suite
 
 ## Decisions
 - Nothing new is stored. The offer is worked out from the sets already saved: walking them in order,
@@ -53,4 +53,7 @@ table layout, the controls, the button, the finished and conflict screens. No ne
 - Not verified: TalkBack, a real published coach note, the phone.
 
 ## Handoff
-Next: change review, then the full suite.
+- Done on `073515a`: change reviews `docs/reviews/push/2026-12-25-c167e32.md` (one finding fixed,
+  one dismissed there) and `2026-12-25-3ed4b7c.md` (none); `scripts/e2e --final` 17 of 17.
+- Next: the owner says whether to install on the phone; push on their word.
+- Owner, on the phone: the coach note with a real brief, and whether the strip reads well.

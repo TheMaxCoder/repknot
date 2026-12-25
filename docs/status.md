@@ -14,7 +14,7 @@ owner both results (they decide whether it joins the harness guide), then delete
 Expires: 2027-01-31.
 
 ## Open work
-- App: [108 — Strip by sets, coach note, carried weight](tasks/108-logger-strip-note-weight.md) (built; change review and full suite running).
+- App: [108 — Strip by sets, coach note, carried weight](tasks/108-logger-strip-note-weight.md) (built, reviewed, full suite passed; phone install and push pending the owner).
 - App: [106 — Timer in the Log button](tasks/106-logger-timer-button.md) (built, reviewed and on the phone; the owner's gym check and push pending).
 - App: [107 — Glossy dark background](tasks/107-glossy-background.md) (built, reviewed and on the phone; the owner's look and push pending).
 - App: [105 — One-screen logger](tasks/105-one-screen-logger.md) (built, reviewed and on the phone; push and the owner's gym check pending).
