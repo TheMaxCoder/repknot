@@ -138,6 +138,8 @@ still hold.
   - [x] The new Home screen
 - [x] 3. Body, Strength, Exercise, Past weeks, Workout pages; logger sheet link
 - [ ] 4. Flows, feature list, decisions, architecture, code map
+  - [x] Flows, `scripts/witness`, decisions, architecture, code map, README
+  - [ ] Feature list (lead)
 - [ ] Lead: checks, screens, change review, full suite, merge, install on the phone
 
 ## Decisions and discoveries
@@ -195,10 +197,14 @@ Step 3: `scripts/check` passes. Every page checked on an emulator against the dr
 history, offline and wiped afterwards, also at 150% text; the logger link keeps unlogged reps. Not
 tried there: a refused upload, Keep mine and Take theirs, TalkBack.
 
+Step 4: all 19 flows pass on an emulator signed in as the synthetic account; `scripts/check` passes.
+Most were also run with the emulator clock on a check-in morning (the card pushes Start down), two
+on a Sunday. The `local-workout-review` flow is gone: its button is only in the `coachLab` build,
+which the flows do not install. Not run: `scripts/e2e --final`, `scripts/witness` on a real model,
+the coachLab harness (`scripts/coach-eval/app_lab.py`; its Home may now need a scroll).
+
 ## Handoff
-Exact next action: step 4. Flows to change: `common/start-at-home` and `common/discard-workout`
-("Next in rotation", the Home tab), `history-opens-workout` (the past weeks link),
-`delete-synced-check-in` (Body from the waist card, swipe), `workout-review` (no "Workout menu" or
-numbered set lines, no Start after Done), `edit-from-all-done` (no Preview); `time-budget` goes.
-Step 4 must also update `scripts/witness`, which finds Home by "Next in rotation". `checkInDue`
-(`CheckInReminder.kt`) is now used only by its test.
+Exact next action: the lead updates `docs/features.json` (Feature list above; no entry points at a
+deleted flow), then checks, screens, change review, full suite, merge and phone install. The old
+README screenshots showed removed screens and are deleted; new ones of Home are optional.
+`checkInDue` (`CheckInReminder.kt`) is now used only by its test.

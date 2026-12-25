@@ -54,45 +54,36 @@ replacement. A force stop or removal from recents loses them.
 The full-list editor moves, inserts, replaces and removes rows immediately; unlogged removals offer
 undo, and logged removals need confirmation. Moves retain row identity and associated sets. Timer
 writes do not end an open set correction. Structural DAO writes only apply in progress and bump the
-session revision once per change. The editor is also available before Start on an in-memory preview
-draft; closing preview discards it, while Start creates the session from it and starts the clock.
-The rest strip remains visible during editing. The finished, pushed and conflicted workout keeps a
-scrolling, read-only screen. Session headers omit date and global navigation; selection/preview
-retain their navigation.
+session revision once per change. The same editor opens before Start from Home's Reorder, on a draft
+of the day's workout. The rest strip remains visible during editing.
 
-Preview prepares optional 20, 30 and 45 minute estimates from a local snapshot
-(task 058). Preparation runs off the main thread and can
-only attach choices to the unchanged draft. task 061
-checks each estimate independently before selection. Minutes must fit the
-supported budget, counts must fit the original rows and the opener retains
-at least two sets when available. Full restores the original rows.
-Each time option only removes rows or reduces planned set counts. Manual edits
-retire all choices. Start persists the visible prescription through the existing
-session path. The preview owns its program version and workout key through
-all edits (task 059). Changing the active version
-closes the preview and prompts the user to reopen it. A delayed preview Start
-cannot fall back to starting the full workout. Started sessions keep their
-saved prescription across reference refreshes.
+The app shell ([navigation decisions](decisions/navigation.md), task 109) has no tabs: Home is the
+root and Body, Strength, Exercise, Past weeks, Workout, Settings and the coach brief push on one
+back stack (`NavigationState`). The logger takes the screen for a newly loaded current workout; Back
+leaves it for Home with the session and unsaved input kept. A page opened from the logger (the
+exercise sheet's Past sessions) lies over it and pops back to it.
 
-The app shell ([navigation decisions](decisions/navigation.md)) has
-Home, History and Progress bottom destinations with independent saveable detail stacks.
-Settings opens from the originating page; detail Back returns to that origin. Reselecting
-a tab returns to its root. History has independent Workouts/Exercises list positions
-and a saveable exercise search. The focused logger/finish summary hides the bar; Back
-preserves the current session and unsaved input, with Resume/summary access from Home.
-Workout preview retains bottom navigation and its separate Start action. The bar hides
-while the keyboard is open, and outer insets are consumed before nested screen scaffolds.
+Home (task 109) says what to do today and what is stalled, on one screen for a five-exercise
+workout. The week runs Monday to Sunday (`domain/WeekPlan.kt`): the suggested workout is the first
+in program order with the fewest sessions this week, none on Sunday, and one box per workout
+selects another for today. Below the boxes come the waist card (or the check-in card), the strength
+card and one main card: the running or finished current workout, else what moved in a workout
+recorded today, else the Sunday summary, else the selected workout with Reorder and Start. While a
+workout is current the boxes offer no Start. The header holds the past weeks link, the coach brief,
+a cloud mark shown only when the account is signed in and nothing is unsent, and Settings.
 
-Home (task 043) shows the suggested workout with its count, first exercise, and direct
-Preview and Start actions. The Other workouts sheet offers those actions for each workout;
-there is no persistent alternate selection. A current session replaces the suggestion with
-its title, status and logger action. Coach notes sit directly below the card, followed by
-conditional check-in and training attention rows. The check-in row opens Progress → Body
-with Add check-in, and the training row opens Progress. Preview does not start a workout.
-The Home header has a labeled Settings icon, no app title.
+The tapped box and the edited rows live only in the view model (`HomeDraft.kt`) and end with the
+date, the selection or the program version (a changed version says so). Every Start checks under the
+action lock that date, program version, workout and rows are still those on screen, else it starts
+nothing. Started sessions keep their saved prescription across reference refreshes.
 
-Progress → Body allows deletion of one pending or synced check-in after confirmation.
-Room removes the selected row and queues its ID atomically, so the summary updates
+The waist card's flag reads the last 4 weeks, extended up to 12 while older windows agree (`Body.kt`);
+the trend and goal date keep their 12-week method. On a reminder morning (Mon, Wed, Fri before
+noon, not yet logged) the check-in card takes its place. Its weight and waist dials start at the last
+readings, dimmed, and a dimmed value is never saved; one opening saves once (`CheckInDraft.kt`).
+
+The Body page holds the charts and check-ins. Swiping one asks before deleting a pending or synced
+check-in. Room removes the selected row and queues its ID atomically, so the summary updates
 and an offline restart or stale refresh cannot bring the entry back while deletion
 is queued. The UI shows pending deletion until sync confirms the request. The
 existing bound-account and owner-only server filters remain unchanged. (task 096)
@@ -118,33 +109,31 @@ export before publication.
 
 Coach notes ([coaching decisions](decisions/coaching.md) 2): coach tools publish
 append-only briefs with `scripts/repknot publish-notes`; each refresh caches only the newest one
-(Room `coach_notes`, replaced wholesale; a fetch failure never blocks uploads). Home shows it in a
-tappable card under the workout card (task 044). Home shows the first unfinished cue for the
-current or suggested workout, falling back to the first unfinished general cue. The full-screen
+(Room `coach_notes`, replaced wholesale; a fetch failure never blocks uploads). Home opens it from
+a header button, accented while unseen, and from the Sunday card; a row with an open note for its
+exercise is marked "coach note", and the exercise page shows the note (task 109). The full-screen
 brief lists today's items first, then general and other workouts without section headings.
 Opening it records the seen brief ID. Checkmarks retain device-local done state and move
-completed notes below a divider. Unchecking restores the note to its priority group. Returning
-Home reflects the new cue.
-Task 035: completed notes are hidden in the logger and preview; the
-logger shows them in the exercise sheet only (task 106), and preview shows a one-line marker.
+completed notes below a divider. Unchecking restores the note to its priority group.
+Task 035: completed notes are hidden in the logger, which shows them in the exercise sheet only
+(task 106).
 
-History is read-only and reactive to session/exercise/set changes, loading consistent
-Room snapshots through a ViewModel. It includes finished, pushed and conflicted records,
-including phone-only, light and empty completed sessions, while excluding active drafts.
-The exercise directory groups recorded sets by exercise ID. Shared exercise history
-preserves existing Progress conclusions and best markers, with compact per-session
-performance rows including older unit variations and partial imports. Full notes and
-per-set detail are available in the linked workout detail rather than repeated in the
-exercise list (owner follow-up to task 030).
-Imported (Airtable, `source = import`) workouts display without their session/exercise/set
-notes and without the date prefix in titles; the records are unchanged. Screens have no
-visible Back buttons: system Back pops each tab's stack (owner preference).
-Session detail links and exercise links use stable IDs. Browsing never changes upload
-intent or opens arbitrary historical records for editing; the exception is a workout in sync
-conflict, whose detail offers Keep mine and Take theirs, reached from Home's own row once the
-workout is no longer open in the logger (task 102). Copy workout writes the displayed
-workout as plain text to the device clipboard, without updating sync state or including
-hidden import notes.
+The pages behind Home (task 109) read Room reactively through ViewModels and cover finished, pushed
+and conflicted records, including phone-only, light and empty completed sessions, never active
+drafts. Past weeks groups them by week and says the upload state only when not uploaded. Workout is
+one read-only screen for the just-finished and any past workout: sets with last time's (only from
+sessions before the shown one), notes, and no set, note or Light day editing. The current finished
+one adds Upload or Retry, Done and the review card; any other adds Copy workout, which writes the
+recorded snapshot as plain text to the clipboard without updating sync state or including hidden
+import notes. A conflict offers Keep mine and Take theirs, reached from Home's own row (task 102),
+and a refused upload can have its phone copy discarded. Which actions show is a pure rule
+(`WorkoutPageModel.kt`) and every action takes the shown workout's id. Browsing never changes upload
+intent. Strength lists Progress's groups and every recorded exercise, with search. Exercise shows
+status, best and last top sets, time at the load, a chart over comparable exposures, the coach's
+note, and every recorded session in all units, linked to its workout. Imported (Airtable,
+`source = import`) workouts display without their session/exercise/set notes and without the date
+prefix in titles; the records are unchanged. Exercise and workout links use stable IDs. Screens have
+no visible Back buttons: system Back pops the stack (owner preference).
 
 Workout timing (task 027): sessions record `startedAt`/`finishedAt` and sets `loggedAt`
 (phone millis, server `timestamptz`; writers that omit them keep stored values). The logger
@@ -166,14 +155,14 @@ strip with progress (task 035).
 
 Check-in reminder (task 039): an exact alarm posts a notification Mon/Wed/Fri at 08:00 local
 time unless a check-in dated today exists (a check-in saved today clears it); the tap opens
-Progress → Body with Add check-in. Rescheduled on firing, app start, boot, app update and
+Home with the check-in card. Rescheduled on firing, app start, boot, app update and
 clock changes. Rest alerts clear only their own (tagged) notifications.
 Finish means finish (task 095, 2026-12-18, supersedes task 028's Upload tap): confirming
 Finish runs `SessionDao.finishAndRequestUpload` (one write: finished, finish time kept,
 upload requested) and then starts the push outside the workout's action lock, so Done never
 waits for the network (task 097); offline, the existing retries push it later. A finished
 workout is read-only (no set input, set edits or note edits) and has no in-app correction.
-Upload state sits under the title; the bottom offers only Done. A failed upload is
+Upload state sits under the title; the bottom offers Done. A failed upload is
 classified by `uploadFailure` (data): offline, timeouts and temporary server errors (408,
 429, 5xx) keep "uploads when online"; a sign-in
 problem, a server refusal or another error says "Not uploaded" and why. Home keeps a row
@@ -186,10 +175,6 @@ with fewer logged sets than planned (unplanned ones until their first set).
 Rest alert sound (task 094 side request, 2026-12-17): the end-of-rest notification channel
 `rest_alert_chime` plays a short rising chime (`res/raw/rest_chime.ogg`, generated in-house)
 as a notification sound with the existing vibration, so music only dips; silent mode mutes it.
-
-Workout preview compares the prescription and previous performance in compact columns,
-with a fixed Start action above the navigation inset. Target suggestions are no longer
-displayed in preview or session UI; previous values and per-set comparisons remain.
 
 Dependencies: `app → domain`, `app → data → domain`. Domain is pure Kotlin/JVM.
 App owns Compose, ViewModels, navigation, and wiring. Data will own Room, Supabase,
@@ -219,8 +204,8 @@ and the signed-in user's session; RLS restricts every table to its owner. Schema
   (task 095; [sync decisions](decisions/sync-and-data.md) 4). While it runs, the status under
   the title shows `SessionSync.step` (account, reference, history, check-ins, workouts) with a
   animated wavy step bar (tasks 041 and 043). The editor's rest strip uses the same custom
-indicator; it and the timer button's wave respect system animation duration settings. History includes
-  those local completed records. Refresh still downloads independently.
+indicator; it and the timer button's wave respect system animation duration settings. Past weeks
+  includes those local completed records. Refresh still downloads independently.
 - Check-ins: the phone caches the server's check-ins (replaced on refresh) and keeps
   phone-added ones `pending`; saving one requests a sync, which upserts every pending row by
   its phone id and then marks it uploaded (failed pushes retry on later syncs). A check-in
@@ -231,9 +216,9 @@ indicator; it and the timer button's wave respect system animation duration sett
   progress statuses.
 - Progress (domain `Progress.kt`, `Body.kt`) is computed on the phone from the local cache,
   so it works offline and includes unuploaded workouts; see task 019 for the rules. Broad dips
-  (task 037) resolve when their exercises recover; Progress shows at most one dip card: neutral
+  (task 037) resolve when their exercises recover; Strength shows at most one dip card: neutral
   for a lone recent dip (≤ 10 days), red for a persisting dip, 2 dips in the last 8 sessions, or a
-  dip while losing > 1 %/week; nothing older than 21 days. History tags every dip session.
+  dip while losing > 1 %/week; nothing older than 21 days. Past weeks tags every dip session.
   Body trends (2026-11-18): the shown rate and goal estimate use up to 12 weeks of check-ins,
   averaged per calendar week, with a Theil–Sen slope (needs 3 different weeks over 2+ weeks), so
   a busy or bloated week cannot swing it. The 4-week least-squares rate is kept for the
@@ -249,14 +234,14 @@ Why the sync model and data model are shaped this way: [sync and data decisions]
 ## Offline completion feedback
 
 Task 057 shows a collapsible local review
-under the workout header after Finish, including before upload. The ViewModel
+on the Workout page after Finish, including before upload. The ViewModel
 observes session changes while the review is displayed and reads the archive
 transactionally off the main thread. The training date anchors the comparison.
 The session subset and seven-day trend use the latest eligible result per
 exercise against its previous comparable exposure within 28 days. Matches must be
 less than 14 days apart. Eligibility counts require at least one complete exercise,
-without discarding timing for partial sessions. Home checks the latest nonfuture
-completion for disputes before showing an older comparison. A match
+without discarding timing for partial sessions. The on-demand comparison checks the latest
+nonfuture completion for disputes before showing an older one. A match
 requires the same position, unit, mode, top load and number of top sets.
 Details use the existing exposure formatter.
 This path needs no coaching account, model response or upload.
@@ -370,7 +355,7 @@ The app does not push a session to get advice. Ordinary debug and release
 builds have empty lab hooks and no lab network policy or prepared-result card.
 
 task 078 adds a separate on-demand local comparison
-on Home in debuggable builds. It requires the signed-in user to match the
+on Home, since task 109 only in the `coachLab` build. It requires the signed-in user to match the
 existing device binding. The dialog observes Room invalidations only while open
 and started. It uses a transactional local snapshot and the existing weekly
 comparison ending on the latest nonfuture completed training day, including

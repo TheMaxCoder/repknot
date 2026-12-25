@@ -36,7 +36,7 @@ last destructive one. Experiments that need destructive changes get a scratch pr
   never overwrites them. Every edit is saved to Room immediately.
 - Lifecycle `in_progress → finished → pushed` (or `conflict`). Starting a session snapshots
   its prescription, so a program change never alters an active or past session.
-- Room is the local read source for every screen (History and Progress included), so the
+- Room is the local read source for every screen (past pages and trends included), so the
   app works offline and shows unuploaded workouts.
 
 **Why.** The gym has no reliable network; drafts must never be lost, retried uploads must
@@ -69,7 +69,7 @@ online-only history screens (dropped once the full history was imported).
   revision) or **Take theirs**. A server-side deletion offers recreate or delete. Nothing is
   merged automatically.
 - A conflict stays reachable after Done and restart: Home has a row for conflicted workouts
-  not open in the logger, and History shows the same two choices as the logger. A choice
+  not open in the logger, and the Workout page shows the same two choices for any workout. A choice
   applies only while the row is still in conflict; Keep mine also requests the upload.
 - A history refresh leaves a finished workout with an upload request pending, even when the
   server already has its ID: the reply to the first upload may have been lost, and only
@@ -141,7 +141,7 @@ reach every project on the account.
 **Consequences.** The ChatGPT connector is not set up or verified. The phone no longer offers
 Share/Copy at Finish (task 095), so the share-before-upload path (`shared_local_revision`:
 adopt the assistant's server copy if the phone did not change) is reachable only from code;
-History's Copy workout copies text without touching sync state.
+The Workout page's Copy workout copies text without touching sync state.
 
 **Revisit when** a chat or web integration is actually built: verify the connector's scope,
 backups, and whether Share at Finish should return.

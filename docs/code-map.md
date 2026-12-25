@@ -91,7 +91,7 @@ starts the upload and never waits for it.
 - `data/CoachNotesStore.kt` — latest coach note in Room
 - `data/CoachDelivery.kt`, `data/CoachReceiver.kt` — coach request and reply slots, file-backed inbox
 - `data/CoachSnapshot.kt`, `domain/WeeklyReview.kt` — 28-day snapshot and weekly findings sent for review
-- `app/LocalWorkoutReviewOwner.kt`, `app/ui/LocalWorkoutReview.kt` — debug on-device review, bound account only
+- `app/LocalWorkoutReviewOwner.kt`, `app/ui/LocalWorkoutReview.kt` — on-device review, `coachLab` build only, bound account only
 - `app/coachLab/CoachLab.kt`, `data/coachLab/LabCoach.kt` — Coach Lab flavour: local demo coach; `app/standard/CoachLab.kt` is its no-op stub
 
 ## Sync and account

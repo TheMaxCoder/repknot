@@ -8,29 +8,28 @@ before it costs me weeks. The data lives in a standard Postgres database (Supaba
 web dashboard, a CLI, or a coding agent can work with the same records as the phone.
 
 <p>
-  <img src="docs/screenshots/home.png" width="200" alt="Home: next workout in the rotation">
   <img src="docs/screenshots/logger.png" width="200" alt="Workout logger with plan, last session and rest timer">
-  <img src="docs/screenshots/progress.png" width="200" alt="Progress: body trends and exercises that need a look">
-  <img src="docs/screenshots/history.png" width="200" alt="History of recorded workouts">
 </p>
 
-<sub>Screenshots use a test account with invented data.</sub>
+<sub>Screenshot uses a test account with invented data.</sub>
 
 ## What it does
 
-- **Today's workout** comes from the active program's rotation. Each exercise shows the
-  plan next to what I did last time. Previous numbers are reference only and are never
-  logged for me.
+- **One home screen** says what to do today and what is stalled: the week's workouts, the
+  waist trend, strength, and one card for the day's workout. In the logger each exercise
+  shows the plan next to what I did last time. Previous numbers are reference only and are
+  never logged for me.
 - **Logging** is load, reps and RIR per set, with substitutions, notes, a light-day flag,
   and a rest timer driven by the program's rest targets.
 - **Offline first.** Confirming Finish saves the workout on the phone and queues it for
   upload to Supabase when online. The workout uploads whole, with retries and revision
   checks so no client silently overwrites another's edit.
-- **Progress** marks each exercise as improving, holding, or needing a look, flags
-  sessions where half or more of the lifts (at least three) dropped at once, and pairs the waist/weight trend with
+- **Trends** mark each exercise as improving, holding, or needing a look, flag
+  sessions where half or more of the lifts (at least three) dropped at once, and pair the waist/weight trend with
   strength during a cut.
-- **History** covers every recorded workout and exercise, including my earlier training
-  log imported from Airtable. Ambiguous values are kept as they were rather than guessed.
+- **Past weeks and exercise pages** cover every recorded workout and exercise, including
+  my earlier training log imported from Airtable. Ambiguous values are kept as they were
+  rather than guessed.
 
 ## How it's built
 
