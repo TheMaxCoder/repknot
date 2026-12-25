@@ -137,6 +137,7 @@ class BodyTest {
         fun gap(cm: (Int) -> Double) = ((11 downTo 4) + 0).map { CheckIn(today.minusWeeks(it.toLong()), null, cm(it)) }
         assertEquals(WaistStatus(WaistTrend.DOWN), status(gap { 86.0 + 0.5 * it }))
         assertEquals(WaistStatus(WaistTrend.FLAT, 12), status(gap { 90.0 }))
+        assertEquals(WaistStatus(WaistTrend.UP, 12), status(gap { 93.0 - 0.3 * it }))
         assertEquals(WaistStatus(WaistTrend.UNCLEAR), status(weekly(90.0)))
     }
 

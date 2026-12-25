@@ -118,7 +118,9 @@ fun waistStatus(checkIns: List<CheckIn>, summary: BodySummary, today: LocalDate)
     if (summary.verdict == BodyVerdict.TOO_FAST) return WaistStatus(WaistTrend.TOO_FAST)
     val recent = waist.recentPerWeek ?: return when (summary.verdict) {
         BodyVerdict.ON_TRACK -> WaistStatus(WaistTrend.DOWN)
-        BodyVerdict.STALLED -> WaistStatus(WaistTrend.FLAT, waist.weeks)
+        // STALLED covers a rise too; the long trend says which.
+        BodyVerdict.STALLED -> WaistStatus(
+            if (direction(waist.perWeek!!) == WaistTrend.UP) WaistTrend.UP else WaistTrend.FLAT, waist.weeks)
         else -> WaistStatus(WaistTrend.UNCLEAR)
     }
     val trend = direction(recent)

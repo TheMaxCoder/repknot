@@ -64,7 +64,8 @@ app keeps wallpaper colours, its glass cards and Google Sans Flex.
 ### Waist flag
 - From the last 4 weeks (at least 4 readings over 14+ days): rising above 0.1 cm a week "Up", within
   ±0.1 "Flat for N weeks", else "Going down" with the long-trend goal date. N is 4, or a longer
-  window up to 12 only if it has a reading at least N-1 weeks old and is still flat (or up). Too little recent data falls back to the existing
+  window up to 12 that has a reading at least N-1 weeks old and reads the same; the first window
+  that does not ends the count. "Up" shows no week count. Too little recent data falls back to the existing
   12-week verdict. "Too fast" and "Goal reached" keep priority. Trend, goal date and their 12-week
   method do not change.
 
@@ -124,7 +125,7 @@ the check-in card, the exercise page and the logger link. F003, F008, F009, F039
 still hold.
 
 ## Plan
-- [ ] 1. Domain rules with JVM tests: week plan, waist status, exercise trend
+- [x] 1. Domain rules with JVM tests: week plan, waist status, exercise trend
 - [ ] 2. Home, navigation and the draft; remove preview, sheet, tabs, time budget
 - [ ] 3. Body, Strength, Exercise, Past weeks, Workout pages; logger sheet link
 - [ ] 4. Flows, feature list, decisions, architecture, code map
