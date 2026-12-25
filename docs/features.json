@@ -960,5 +960,161 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F066",
+    "area": "workout",
+    "description": "Home shows today's workout with its exercises, and Start opens it in the logger",
+    "steps": [
+      "Open the app on Home on a training day",
+      "See the week strip and today's workout, one row per exercise",
+      "Tap Start: the logger shows the first exercise and Log set"
+    ],
+    "check": "e2e/start-and-discard-workout.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F067",
+    "area": "program",
+    "description": "Today's suggestion is the first program workout done least in the Monday to Sunday week, and Sunday is a rest day",
+    "steps": [
+      "Finish workouts on some days of a week and see which one Home offers next",
+      "On Monday Home offers the first workout; on Sunday it shows a rest day"
+    ],
+    "check": "test:domain:com.repknot.domain.WeekPlanTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F068",
+    "area": "workout",
+    "description": "Tapping a week box shows that workout with Start; tapping it again or Back returns to the day's card",
+    "steps": [
+      "On Home tap another workout's box: its card and Start appear",
+      "Press Back, or tap the box again: the day's own card returns"
+    ],
+    "check": "e2e/week-box.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F069",
+    "area": "workout",
+    "description": "Reorder on Home edits today's workout before Start, and Start creates it as shown",
+    "steps": [
+      "On Home tap Reorder, change the exercises and close the editor",
+      "Home shows the changed list with Reset; Start opens it as shown"
+    ],
+    "check": "e2e/edit-from-all-done.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F070",
+    "area": "workout",
+    "description": "After a workout finished today, Home shows what went up or down against last time and tomorrow's workout",
+    "steps": [
+      "Finish a workout and tap Done",
+      "Home lists each exercise's change, See the workout and tomorrow's workout"
+    ],
+    "check": "e2e/workout-review.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F071",
+    "area": "body",
+    "description": "The waist is flagged up, flat for a number of weeks, or going down from recent weeks, not only the 12-week trend",
+    "steps": [
+      "Record waist check-ins that fall for weeks and then stay level",
+      "The waist card says Flat for N weeks"
+    ],
+    "check": "test:domain:com.repknot.domain.BodyTest",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F072",
+    "area": "body",
+    "description": "Home's check-in card saves only the dials that were set, dated today",
+    "steps": [
+      "Open the check-in card from the waist card or the reminder",
+      "Save stays off until a dial is set; set the waist only and save",
+      "The weight is not recorded and the card says it was logged today"
+    ],
+    "check": "e2e/check-in-card.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F073",
+    "area": "body",
+    "description": "On the Body page, swiping a check-in deletes it after confirmation, also after sync",
+    "steps": [
+      "Open Body from the waist card and swipe a saved check-in",
+      "Cancel keeps it; confirm removes only that one, and it stays gone after the next sync"
+    ],
+    "check": "e2e/delete-synced-check-in.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F074",
+    "area": "progress",
+    "description": "An exercise has its own page with best, last, time at its load, a chart and every recorded session",
+    "steps": [
+      "Tap an exercise on Home, or find it on the Strength page",
+      "Tap a recorded session to open that workout"
+    ],
+    "check": "e2e/exercise-page.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F075",
+    "area": "logging",
+    "description": "Past sessions in the logger's exercise sheet opens that exercise's page and keeps unlogged values",
+    "steps": [
+      "Change reps without logging, open the sheet and tap Past sessions",
+      "Back returns to the same exercise with the same values"
+    ],
+    "check": "e2e/logger-past-sessions.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F076",
+    "area": "history",
+    "description": "While a workout runs, a past workout can be read and copied but offers nothing that changes the running one",
+    "steps": [
+      "Start a workout, go Home, open past weeks and a past workout",
+      "It offers Copy and no Done, Upload, Retry or Discard; the running workout is unchanged"
+    ],
+    "check": "e2e/past-weeks-while-running.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

@@ -137,7 +137,7 @@ still hold.
   - [x] State, draft, check-in card logic, one back stack, removals
   - [x] The new Home screen
 - [x] 3. Body, Strength, Exercise, Past weeks, Workout pages; logger sheet link
-- [ ] 4. Flows, feature list, decisions, architecture, code map
+- [x] 4. Flows, feature list, decisions, architecture, code map
   - [x] Flows, `scripts/witness`, decisions, architecture, code map, README
   - [ ] Feature list (lead)
 - [ ] Lead: checks, screens, change review, full suite, merge, install on the phone

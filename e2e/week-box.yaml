@@ -1,0 +1,33 @@
+# Task 109: a week box shows that workout's card with Start; system Back, or tapping the box again,
+# returns to the day's own card. The check picks a box other than the suggested one.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- scrollUntilVisible:
+    element: "past weeks.*"
+    direction: UP
+# Legs is not the day's card: pick it, then Back.
+- runFlow:
+    when:
+      notVisible: "Start Legs.*"
+    commands:
+      - tapOn:
+          text: "Legs"
+          index: 0
+      - assertVisible: "Start Legs.*"
+      - back
+      - assertNotVisible: "Start Legs.*"
+      - assertVisible: "past weeks.*"
+# Legs is the suggested workout: pick Push, then tap its box again.
+- runFlow:
+    when:
+      visible: "Start Legs.*"
+    commands:
+      - tapOn:
+          text: "Push"
+          index: 0
+      - assertVisible: "Start Push.*"
+      - tapOn:
+          text: "Push"
+          index: 0
+      - assertVisible: "Start Legs.*"
