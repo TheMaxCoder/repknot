@@ -56,6 +56,9 @@ on the phone unnoticed"; "the real 4-week trend was flat"; "checked against the 
 targets matched". Not a finding: "Push 1 on 2026-11-16", "session #487", "25 kg x 10" in a
 test.
 
+A large commit arrives in several parts, each reviewed on its own: a part may start or end in the
+middle of a file, and that alone is not a finding.
+
 Answer format, nothing else:
 FINDING: HARD|SOFT <commit> <file or "message">: "<quoted text>" - <why>   (one line each)
 VERDICT: BLOCK if any finding is HARD, otherwise VERDICT: PASS
@@ -81,14 +84,26 @@ def commit_text(c):
     return "\n".join(out) + "\n"
 
 
+def split(text):
+    """A large commit in parts that end on a line and name their file, so none looks cut off."""
+    head, path = text.split("\n", 1)[0], ""
+    while len(text) > CHUNK:
+        cut = text.rfind("\n", CHUNK // 2, CHUNK) + 1 or CHUNK  # a single huge line is cut anyway
+        part, rest = text[:cut], text[cut:]
+        path = next((l + "\n" for l in reversed(part.split("\n")) if l.startswith("## ")), path)
+        yield part
+        text = f"{head} (continued)\n" + ("" if rest.startswith("## ") else path) + rest
+    yield text
+
+
 def chunks(commits):
     buf = ""
     for c in commits:
-        text = commit_text(c)
-        while len(text) > CHUNK:
+        *full, text = split(commit_text(c))
+        if full:
             if buf:
                 yield buf; buf = ""
-            yield text[:CHUNK]; text = "=== (continued)\n" + text[CHUNK:]
+            yield from full
         if len(buf) + len(text) > CHUNK and buf:
             yield buf; buf = ""
         buf += text
