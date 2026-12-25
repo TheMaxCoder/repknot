@@ -49,10 +49,9 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
             focus = focus.reminderOpened(workoutState is WorkoutUiState.Loading)
             nav = NavigationState()
             checkInAsked = true
-            // A check-in form left open on Body or Strength would save its old values later.
+            // A check-in form left open on Body would save its old values later.
             bodyDialog = false
             holder.removeState("body")
-            holder.removeState("strength")
             workout.closeEditor()
             checkInOpened()
         }
@@ -79,6 +78,14 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
     val coachWorkoutName = session?.row?.title ?: home?.workout?.name
     val coachExerciseIds = session?.exercises?.map { it.row.exerciseId }?.toSet()
         ?: home?.workout?.rows?.map { it.exerciseId }?.toSet().orEmpty()
+    // Names an exercise that was never recorded, opened from a workout's list.
+    val choices = session?.choices ?: home?.choices.orEmpty()
+    val openExercise = { id: String -> push("exercise:$id") }
+    // Done leads Home; a workout deleted by a choice or a discard leaves its page.
+    val workoutPage: @Composable (String) -> Unit = { id ->
+        WorkoutPage(id, workout, historyState, session, id in refusedUploads, openExercise,
+            closed = { nav = NavigationState() }, removed = { back() })
+    }
     BackHandler(enabled = route != null || showingLogger) {
         if (route != null) { back() } else { focus = focus.copy(focused = false) }
     }
@@ -95,24 +102,26 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
                     CoachNotesScreen(coachNotesState, coachWorkoutName, coachExerciseIds, coachNotes::markSeen, coachNotes::toggleDone)
                 }
                 route == "body" -> holder.SaveableStateProvider("body") {
-                    BodyScreen(progressState, bodyDialog, { bodyDialog = it }, progress::addCheckIn, progress::deleteCheckIn)
+                    BodyPage(progressState, bodyDialog, { bodyDialog = it }, progress::addCheckIn, progress::deleteCheckIn)
                 }
                 route == "strength" -> holder.SaveableStateProvider("strength") {
-                    ProgressScreen(progressState, { push("body") }, progress::addCheckIn) { push("exercise:$it") }
+                    StrengthPage(progressState, historyState, openExercise)
                 }
                 route == "weeks" -> holder.SaveableStateProvider("weeks") {
-                    HistoryScreen(historyState, { push("workout:$it") }, { push("exercise:$it") })
+                    PastWeeksPage(historyState, progressState.today) { push("workout:$it") }
                 }
                 route?.startsWith("exercise:") == true -> holder.SaveableStateProvider(page) {
-                    ExerciseHistoryScreen(historyState, progressState, route.removePrefix("exercise:")) { push("workout:$it") }
+                    val id = route.removePrefix("exercise:")
+                    ExercisePage(id, choices.firstOrNull { it.id == id }?.name, historyState, progressState, coachNotesState,
+                        { push("workout:$it") }) { push("coach-notes") }
                 }
                 route?.startsWith("workout:") == true -> holder.SaveableStateProvider(page) {
-                    val id = route.removePrefix("workout:")
-                    WorkoutHistoryScreen(historyState, id, id in refusedUploads, { workout.discardRefused(id) { back() } },
-                        { workout.keepMine(id) }, { workout.takeTheirs(id) { back() } }) { push("exercise:$it") }
+                    workoutPage(route.removePrefix("workout:"))
                 }
                 showingLogger -> holder.SaveableStateProvider("workout") {
-                    WorkoutScreen(session, workout, coachNotesState)
+                    WorkoutScreen(session, workout, coachNotesState, openExercise) {
+                        key(session.row.id) { workoutPage(session.row.id) }
+                    }
                 }
                 else -> holder.SaveableStateProvider("home") {
                     HomeScreen(workout, workoutState, progressState, progress::addCheckIn, coachNotesState, account,

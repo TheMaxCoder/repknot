@@ -38,20 +38,22 @@ app/TargetText.kt
 app/UploadRunner.kt	class PendingUploads, class UploadRunner
 app/VoiceDraft.kt	class VoiceDraft, class VoiceState, interface VoiceCapture
 app/WorkoutPageModel.kt	class PageAction, class PageExercise, class PageNote, class WorkoutPageModel
-app/WorkoutPreviewText.kt	class PreviewValues
+app/WorkoutPreviewText.kt	
 app/WorkoutReview.kt	class WorkoutReview
 app/WorkoutTiming.kt	class RestAlertPlan, class RestState
 app/WorkoutViewModel.kt	class ExerciseUi, class LoggedSet, class SetSuggestion, class WorkoutViewModel, interface WorkoutUiState
 app/coachLab/CoachLab.kt	
 app/debug/DebugRestAlertReceiver.kt	class DebugRestAlertReceiver
 app/standard/CoachLab.kt	
+app/ui/BodyPage.kt	
 app/ui/Charts.kt	
 app/ui/CheckInCard.kt	
+app/ui/CheckInDialog.kt	
 app/ui/CoachNoteStyle.kt	class NoteStyle
 app/ui/CoachNotesScreen.kt	
 app/ui/CompletionFeedback.kt	
 app/ui/ExerciseList.kt	class PullDownState
-app/ui/HistoryScreen.kt	
+app/ui/ExercisePage.kt	
 app/ui/HomeCards.kt	
 app/ui/HomeScreen.kt	
 app/ui/LocalWorkoutReview.kt	
@@ -61,12 +63,15 @@ app/ui/LoggerScreen.kt
 app/ui/LoggerSheets.kt	class LoggerDialog
 app/ui/LoggerTableView.kt	
 app/ui/LoggerTop.kt	interface HeaderEnd
-app/ui/ProgressScreen.kt	
+app/ui/Page.kt	
+app/ui/PastWeeksPage.kt	
 app/ui/RestButton.kt	
 app/ui/SettingsButton.kt	
+app/ui/StrengthPage.kt	
 app/ui/VoiceInput.kt	
 app/ui/WavyProgress.kt	
 app/ui/WorkoutEditor.kt	
+app/ui/WorkoutPage.kt	
 app/ui/WorkoutScreen.kt	
 app/ui/theme/LoggerColors.kt	
 data/CheckInStore.kt	class CheckInDeletion, class CheckInRow, class ServerCheckIn, interface CheckInDao

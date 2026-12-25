@@ -39,6 +39,9 @@ class ExercisePageModelTest {
         assertEquals((2..13).map { 80.0 + it }, chart.points.map { it.value })
         assertEquals("9", chart.points.last().mark)
         assertEquals(listOf(true), chart.points.filter { it.best }.map { it.value == 93.0 })
+        // A light day is not compared, so it is not drawn; a session before it is.
+        val rested = exerciseChart(trend(*points, point(14, 40.0, 12.0, light = true)))!!
+        assertEquals(chart.points.map { it.value }, rested.points.map { it.value })
         // A best older than the chart is not marked.
         assertTrue(exerciseChart(trend(*points, best = 0))!!.points.none { it.best })
     }

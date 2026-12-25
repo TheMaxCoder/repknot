@@ -16,7 +16,7 @@ class HistoryMappingTest {
         assertEquals("Upper A with machine trial", historyTitle(imported))
         val clean = historyDisplay(imported)
         assertNull(clean.row.notes); assertNull(clean.exercises.single().notes); assertNull(clean.sets.single().notes)
-        assertEquals("9p × 11 reps · RIR 1", historySetText(clean.sets.single()))
+        assertEquals("9p × 11", setsLine(clean.sets))
         // Phone workouts keep their notes and titles; an undated or blank title is left alone / falls back.
         val phone = imported.copy(row = row.copy(title = "Push 1", source = "android"))
         assertEquals(phone, historyDisplay(phone))
@@ -56,24 +56,13 @@ class HistoryMappingTest {
         """.trimIndent(), formatHistoryWorkout(imported))
     }
 
-    @Test fun compactExerciseHistoryOmitsNotesAndRetainsPerformance() {
-        val row = SessionRow("workout", "2026-10-30", "Verbose session title", "SESSION NOTE", "pushed", 0, 0, 1, null, 1, null, light = true)
-        val exercise = SessionExerciseRow("e", "workout", 0, "curl", "Curl", notes = "EXERCISE NOTE")
-        val sets = listOf(SetRow("s1", "workout", "e", 0, 5.0, "kg", 13.0, rir = 1, notes = "SET NOTE"),
-            SetRow("s2", "workout", "e", 1, 5.0, "kg", 9.0, rir = 0))
-        val snapshot = SessionSnapshot(row, listOf(exercise), sets)
-        assertEquals("Oct 30 · 2 sets · 5 kg × 13, 9 · RIR 1, 0 · light", exerciseHistoryLine(snapshot, "curl"))
-        val partial = snapshot.copy(sets = listOf(sets[0].copy(unit = null, reps = 8.5)))
-        assertEquals("Oct 30 · 1 set · 5 (unit unknown) × 8.5 reps · RIR 1 · light", exerciseHistoryLine(partial, "curl"))
-    }
-
     @Test fun recordedSetFormattingKeepsFractionsMixedValuesAndUnknownUnits() {
         val set = SetRow("s", "workout", "exercise", 0, 2.25, null, 8.5, durationS = 30, rir = 0, notes = "pause")
-        assertEquals("2.25 (unit unknown) × 8.5 reps · 30 s · RIR 0 · pause", historySetText(set))
-        assertEquals("9p × 11 reps", historySetText(set.copy(load = 9.0, unit = "plates", reps = 11.0, durationS = null, rir = null, notes = null)))
-        assertEquals("bodyweight × 8 reps", historySetText(set.copy(load = null, unit = "bodyweight", reps = 8.0, durationS = null, rir = null, notes = null)))
-        assertEquals("Load — lb × 8.5 reps · 30 s · RIR 0 · pause", historySetText(set.copy(load = null, unit = "lb")))
-        assertEquals("Missing values", historySetText(set.copy(load = null, unit = null, reps = null, durationS = null, rir = null, notes = null)))
+        assertEquals("2.25 (unit unknown) × 8.5 · 30 s", setsLine(listOf(set)))
+        assertEquals("9p × 11", setsLine(listOf(set.copy(load = 9.0, unit = "plates", reps = 11.0, durationS = null))))
+        assertEquals("bodyweight × 8", setsLine(listOf(set.copy(load = null, unit = "bodyweight", reps = 8.0, durationS = null))))
+        assertEquals("Load — lb × 8.5 · 30 s", setsLine(listOf(set.copy(load = null, unit = "lb"))))
+        assertEquals("–", setsLine(listOf(set.copy(load = null, unit = null, reps = null, durationS = null))))
     }
 
     private fun snapshot(id: String, status: String = "finished", date: String = "2026-01-01", finish: Long? = null,
@@ -86,8 +75,9 @@ class HistoryMappingTest {
             snapshot("b", number = 1), snapshot("a", number = 1), snapshot("f", finish = 1),
             snapshot("g", date = "2027-01-01"))
         assertEquals(listOf("g", "f", "c", "a", "b"), completedHistory(rows).map { it.row.id })
-        assertEquals(listOf("Uploaded", "Waiting to upload", "On this phone", "Sync conflict", "Deleted on server · local copy retained"),
-            listOf(snapshot("1", "pushed"), snapshot("2", upload = true), snapshot("3"), snapshot("4", "conflict"), snapshot("5", "conflict_deleted")).map(::historyStatus))
+        assertEquals(listOf(null, UploadState.WAITING, UploadState.ON_PHONE, UploadState.CONFLICT, UploadState.DELETED_ELSEWHERE),
+            listOf(snapshot("1", "pushed"), snapshot("2", upload = true), snapshot("3"), snapshot("4", "conflict"),
+                snapshot("5", "conflict_deleted")).map { uploadState(it.row) })
     }
 
     @Test fun lightAndEmptyWorkoutsRemainAndTimestampsDoNotImplyCompletion() {

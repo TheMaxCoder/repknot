@@ -20,15 +20,15 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 
 ## Home
 - `app/ui/HomeScreen.kt`, `app/ui/HomeCards.kt`, `app/ui/CheckInCard.kt` — Home's layout, cards and check-in dials
-- `app/ui/Charts.kt` — trend chart, for Home and Body
+- `app/ui/Charts.kt` — trend and top-set charts
 - `app/HomeSummary.kt` — what Home's cards say, as data
 - `app/HomeState.kt` — week, workout card, done today, main card choice, cloud mark
 - `app/HomeDraft.kt` — tapped box and reordered rows before Start; Start's guard
 - `domain/WeekPlan.kt` — done, suggested and planned workouts, Monday to Sunday
 
 ## Workout logger
-- `app/WorkoutViewModel.kt` — Home and logger state and actions: draft, Start, sets, finish, upload
-- `app/ui/WorkoutScreen.kt` — logger routing, finished workout, rest alert, shared dialogs; the conflict choice History shares
+- `app/WorkoutViewModel.kt` — workout actions: draft, Start, sets, finish, upload, Done
+- `app/ui/WorkoutScreen.kt` — logger routing, rest alert, shared dialogs
 - `app/ui/LoggerScreen.kt` — in-progress logger: layout, hold and automatic switch, draft and edit state
 - `app/ui/LoggerTop.kt` — the logger's progress line, exercise header and coach note line
 - `app/ui/LoggerTableView.kt` — the logger's plan line and set rows
@@ -46,7 +46,7 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 - `app/LoggerDraft.kt` — logger control values: prefill, stepping, draft comparison; the button's tap guard
 - `domain/LoadStep.kt` — weight stepping and the loads used before
 - `app/SetInput.kt`, `app/TargetText.kt`, `app/PreviousSummary.kt` — typed load/reps/RIR; next-set target and previous-sets lines
-- `app/WorkoutPreviewText.kt` — plan load, last-time values and dates as text
+- `app/WorkoutPreviewText.kt` — plan load and dates as text
 
 Rule: Finish is one write that also marks the workout for upload (`SessionStore.kt`); `finishAndPush`
 starts the upload and never waits for it.
@@ -63,17 +63,19 @@ starts the upload and never waits for it.
 - `app/VoiceDraft.kt`, `app/OnDeviceVoice.kt`, `app/ui/VoiceInput.kt` — hold-to-talk dictation; on-device recognizer only, never the default one
 
 ## Pages behind Home
-- `app/WorkoutPageModel.kt` — one finished or recorded workout: actions, sets and last time
-- `app/ExercisePageModel.kt` — one lift: time at the load, chart, sessions
-- `app/StrengthList.kt` — every lift, search
-- `app/PastWeeks.kt` — workouts by week
+- `app/ui/Page.kt` — page layout, shared with Home
+- `app/WorkoutPageModel.kt`, `app/ui/WorkoutPage.kt` — one finished or recorded workout: actions, sets and last time
+- `app/ExercisePageModel.kt`, `app/ui/ExercisePage.kt` — one lift: status, time at the load, chart, sessions
+- `app/StrengthList.kt`, `app/ui/StrengthPage.kt` — every lift, search
+- `app/PastWeeks.kt`, `app/ui/PastWeeksPage.kt` — workouts by week
+- `app/ui/BodyPage.kt`, `app/ui/CheckInDialog.kt` — body charts, check-ins
 
 ## History
-- `app/HistoryViewModel.kt`, `app/HistoryMapping.kt`, `app/ui/HistoryScreen.kt` — workout and exercise lists, labels, copy, discarding a refused upload
+- `app/HistoryViewModel.kt`, `app/HistoryMapping.kt` — recorded workouts, titles, copied text
 - `data/CompleteDownload.kt` — paged, count-checked downloads (history, check-ins, exercises, programs); recheck multi-page snapshots before replacing local rows
 
 ## Progress and body
-- `app/ProgressViewModel.kt`, `app/ProgressText.kt`, `app/ui/ProgressScreen.kt` — Progress and Body screens, adding and deleting check-ins
+- `app/ProgressViewModel.kt`, `app/ProgressText.kt` — progress and body data, wording, check-in writes
 - `app/BodyText.kt` — measurement and trend wording
 - `app/CheckInDraft.kt` — check-in card dials, one save, when due
 - `app/CheckInReminder.kt` — check-in reminder and its alarm

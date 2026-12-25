@@ -31,6 +31,8 @@ fun LoggerSheets(
     open: Boolean, session: WorkoutUiState.Session, exercise: ExerciseUi?,
     vm: WorkoutViewModel, notes: CoachNotesUiState, now: () -> Long,
     close: () -> Unit, editSet: (SetRow) -> Unit, undoLastSet: (ExerciseUi) -> Unit,
+    /** Opens the exercise's page. */
+    openPast: (String) -> Unit,
     dialog: LoggerDialog?, show: (LoggerDialog?) -> Unit,
     /** The exercise row being swapped. */
     swap: String?, swapping: (String?) -> Unit,
@@ -40,7 +42,8 @@ fun LoggerSheets(
 
     if (open && exercise != null) ExerciseSheet(session, exercise, vm, notes, now, close,
         editSet, undoLastSet, noteDrafts[exercise.row.id], { noteDrafts = noteDrafts + (exercise.row.id to it) },
-        swap = { close(); swapping(exercise.row.id) }, sessionNotes = { close(); show(LoggerDialog.NOTES) })
+        swap = { close(); swapping(exercise.row.id) }, sessionNotes = { close(); show(LoggerDialog.NOTES) },
+        past = { openPast(exercise.row.exerciseId) })
 
     swap?.let { id ->
         ExercisePicker(session.choices, session.exercises.map { it.row.exerciseId }.toSet(), onDismiss = { swapping(null) }) {
@@ -71,7 +74,7 @@ private fun lastSetText(set: PastSet): String =
 private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi, vm: WorkoutViewModel, notes: CoachNotesUiState,
                           now: () -> Long, close: () -> Unit, editSet: (SetRow) -> Unit, undoLastSet: (ExerciseUi) -> Unit,
                           noteDraft: String?, draftNote: (String) -> Unit, swap: () -> Unit,
-                          sessionNotes: () -> Unit) = LoggerBottomSheet(close) {
+                          sessionNotes: () -> Unit, past: () -> Unit) = LoggerBottomSheet(close) {
     val row = exercise.row
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     val last = (exercise.previous as? Prefill.Previous)?.sets.orEmpty()
@@ -132,6 +135,7 @@ private fun ExerciseSheet(session: WorkoutUiState.Session, exercise: ExerciseUi,
         }
     }
     HorizontalDivider(Side.padding(vertical = 8.dp))
+    MenuItem(R.drawable.ic_nav_history, stringResource(R.string.past_sessions), past)
     RestItems(session, exercise, vm, now)
     if (exercise.sets.isNotEmpty()) MenuItem(R.drawable.ic_delete, stringResource(R.string.undo_last_set), { undoLastSet(exercise) })
     else MenuItem(R.drawable.ic_swap, stringResource(R.string.swap_exercise), swap)

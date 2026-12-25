@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -29,8 +28,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.Lifecycle
@@ -49,8 +46,6 @@ import java.util.Locale
 import kotlinx.coroutines.delay
 
 private const val SAVED_SHOWN_MS = 1500L
-/** The layout id of the child that fills what the screen leaves. */
-private const val GROWS = "grows"
 
 /**
  * Home (task 109): the header, what needs attention, the week, the check-in or the waist, strength,
@@ -183,24 +178,6 @@ fun HomeScreen(vm: WorkoutViewModel, state: WorkoutUiState, progress: ProgressUi
     if (checkInOpen && fullCheckInOn == today.toString()) CheckInDialog(progress, { date, weight, waist, notes ->
         addCheckIn(date, weight, waist, notes).also { stored -> if (stored) heldCheckIn = draft.savedInDialog(date) }
     }, draft.entered(CheckInField.WEIGHT), draft.entered(CheckInField.WAIST)) { fullCheckInOn = null }
-}
-
-/** A column at least [minHeight] tall, whose [GROWS] child takes what the others leave; anything
- *  taller simply runs on, into the scroll around it. */
-@Composable
-private fun FillColumn(minHeight: Dp, spacing: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Layout(content, modifier) { measurables, constraints ->
-        val gap = spacing.roundToPx()
-        val gaps = gap * (measurables.size - 1).coerceAtLeast(0)
-        val natural = Constraints(minWidth = constraints.maxWidth, maxWidth = constraints.maxWidth)
-        val others = measurables.map { if (it.layoutId == GROWS) null else it.measure(natural) }
-        val left = (minHeight.roundToPx() - gaps - others.sumOf { it?.height ?: 0 }).coerceAtLeast(0)
-        val placed = measurables.mapIndexed { i, child -> others[i] ?: child.measure(natural.copy(minHeight = left)) }
-        layout(constraints.maxWidth, maxOf(minHeight.roundToPx(), gaps + placed.sumOf { it.height })) {
-            var y = 0
-            placed.forEach { it.placeRelative(0, y); y += it.height + gap }
-        }
-    }
 }
 
 /** The weekday, the date with the week's count and the way to past weeks; then coach, cloud, gear. */

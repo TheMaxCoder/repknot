@@ -65,13 +65,20 @@ private val dim: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVa
 private val hairline: Color @Composable get() = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)
 
 @Composable
-private fun CardTitle(text: String, modifier: Modifier = Modifier) =
+internal fun CardTitle(text: String, modifier: Modifier = Modifier) =
     Text(text, modifier, style = homeText(15f, FontWeight.SemiBold))
 
 @Composable
-private fun Tag(text: String, content: Color, background: Color = content.copy(alpha = 0.15f)) {
+internal fun Tag(text: String, content: Color, background: Color = content.copy(alpha = 0.15f)) {
     Text(text, Modifier.background(background, CircleShape).padding(horizontal = 10.dp, vertical = 3.dp),
         color = content, style = homeText(12f, FontWeight.SemiBold))
+}
+
+/** The waist's state as a chip: calm while it goes the right way, amber while it does not. */
+@Composable
+internal fun WaistFlag(tag: WaistTag, text: String) {
+    if (tag == WaistTag.DOWN || tag == WaistTag.GOAL_REACHED) Tag(text, DeltaUp)
+    else Tag(text, RestOvertime, RestOvertimeFill)
 }
 
 /**
@@ -110,11 +117,11 @@ internal fun FittingRow(modifier: Modifier = Modifier, byBaseline: Boolean = fal
             val top = (height - upperHeight - lowerHeight) / 2
             name.placeRelative(0, top + upperDrops.first())
             if (oneLine) {
-                var end = width
-                for (i in values.indices.reversed()) {
-                    end -= values[i].width
-                    values[i].placeRelative(end, top + upperDrops[i + 1])
-                    end -= space
+                // Placed left to right, the order a screen reader takes.
+                var x = width - taken + space
+                values.forEachIndexed { i, value ->
+                    value.placeRelative(x, top + upperDrops[i + 1])
+                    x += value.width + space
                 }
             } else {
                 var start = 0
@@ -138,13 +145,7 @@ internal fun WaistSummary(progress: ProgressUiState, loggedToday: Boolean, open:
             Column(Modifier.fillMaxWidth().padding(start = 15.dp, end = 15.dp, top = 11.dp, bottom = 3.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     CardTitle(stringResource(R.string.home_waist), Modifier.weight(1f))
-                    card.tag?.let { tag ->
-                        val text = waistTagText(tag, card.weeks)
-                        when (tag) {
-                            WaistTag.DOWN, WaistTag.GOAL_REACHED -> Tag(text, DeltaUp)
-                            else -> Tag(text, RestOvertime, RestOvertimeFill)
-                        }
-                    }
+                    card.tag?.let { WaistFlag(it, waistTagText(it, card.weeks)) }
                 }
                 val latest = body?.waist?.latest
                 if (latest == null) Text(stringResource(if (body == null) R.string.no_check_ins else R.string.home_no_waist),
@@ -362,7 +363,7 @@ private fun TomorrowLine(name: String?) {
 }
 
 @Composable
-private fun MainButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun MainButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Button(onClick, modifier.fillMaxWidth().heightIn(min = 56.dp), enabled) {
         Text(text, style = homeText(17f, FontWeight.SemiBold), textAlign = TextAlign.Center)
     }
@@ -543,7 +544,7 @@ internal fun DoneCard(done: DoneToday, tomorrow: String?, modifier: Modifier, op
 }
 
 @Composable
-private fun movedText(moved: Moved): String {
+internal fun movedText(moved: Moved): String {
     fun sign(change: Double) = if (change > 0) "+" else "−"
     return when (moved) {
         is Moved.Load -> stringResource(R.string.home_change, sign(moved.change),
@@ -557,13 +558,8 @@ private fun movedText(moved: Moved): String {
 }
 
 @Composable
-private fun movedColor(moved: Moved): Color {
-    val change = when (moved) {
-        is Moved.Load -> moved.change
-        is Moved.Reps -> moved.change
-        is Moved.Seconds -> moved.change.toDouble()
-        Moved.Same, Moved.First -> return dim
-    }
+internal fun movedColor(moved: Moved): Color {
+    val change = moved.change()?.takeIf { it != 0.0 } ?: return dim
     return if (change > 0) DeltaUp else DeltaDown
 }
 

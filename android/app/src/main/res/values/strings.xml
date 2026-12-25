@@ -1,7 +1,5 @@
 <resources>
     <string name="coach_notes">Coach notes</string>
-    <string name="coach_expanded">Expanded</string>
-    <string name="coach_collapsed">Collapsed</string>
     <string name="coach_brief_unavailable">No coach notes yet.</string>
     <string name="coach_not_done">Not done</string>
     <string name="coach_based_on">Based on workouts through %1$s</string>
@@ -10,14 +8,12 @@
     <string name="coach_technique">Technique</string>
     <string name="coach_recovery">Recovery</string>
     <string name="coach_focus">Focus</string>
-    <string name="progress">Progress</string>
     <string name="no_finished_workouts">No finished workouts yet.</string>
     <string name="settings">Settings</string>
     <string name="settings_signed_out">Settings, signed out</string>
     <string name="waist_goal">Waist goal (cm)</string>
     <string name="waist_goal_range">40–200 cm</string>
     <string name="body">Body</string>
-    <string name="training">Training</string>
     <string name="no_check_ins">No check-ins yet</string>
     <string name="add_check_in">Add check-in</string>
     <string name="check_in_date">Date</string>
@@ -27,7 +23,6 @@
     <string name="save">Save</string>
     <string name="no_program">Sign in and sync to load your program.</string>
     <string name="home_program_changed">Your program changed. Check today\'s workout before you start.</string>
-    <string name="preview_sets_reps">Sets × reps</string>
     <string name="preview_plan">Plan</string>
     <string name="preview_last">Last</string>
     <string name="no_previous_session">No previous session</string>
@@ -47,15 +42,11 @@
     </plurals>
     <string name="prescription_reps">%1$s reps</string>
     <string name="prescription_rir">RIR %1$s</string>
-    <string name="previous_sets">Previous: %1$s</string>
-    <string name="start_load">Start load: %1$s</string>
     <string name="delta_better">better than last time</string>
     <string name="delta_same">same as last time</string>
     <string name="delta_below">below last time</string>
     <string name="edit">Edit</string>
     <string name="delete">Delete</string>
-    <string name="logged_sets">Logged sets · %1$s</string>
-    <string name="workout_menu">Workout menu</string>
     <string name="set_menu">Set %1$d actions</string>
     <string name="update_set">Update set</string>
     <string name="cancel">Cancel</string>
@@ -91,12 +82,7 @@
     <string name="upload_pending">Upload pending</string>
     <string name="done">Done</string>
     <string name="unit_kg">kg</string>
-    <string name="unit_lb">lb</string>
-    <string name="unit_plates">plates</string>
-    <string name="unit_bodyweight">bodyweight</string>
     <string name="app_name">Repknot</string>
-    <string name="label_load">Load</string>
-    <string name="label_rir">RIR</string>
     <string name="notes">Notes</string>
     <string name="light_day">Light day</string>
     <string name="light_day_description">Not counted in progress</string>
@@ -149,7 +135,6 @@
     <string name="sync_uploaded">Uploaded</string>
     <string name="keep_mine">Keep mine</string>
     <string name="take_theirs">Take theirs</string>
-    <string name="retry_upload">Retry upload</string>
     <string name="uploading">Uploading…</string>
     <string name="upload_step_count">Step %1$d of %2$d</string>
     <string name="upload_step_account">Checking your account</string>
@@ -157,16 +142,10 @@
     <string name="upload_step_history">Downloading workout history</string>
     <string name="upload_step_check_ins">Syncing check-ins and coach notes</string>
     <string name="upload_step_workout">Uploading this workout</string>
-    <string name="share_workout">Share workout</string>
-    <string name="share">Share</string>
-    <string name="copy">Copy</string>
     <string name="clipboard_workout">Workout</string>
     <string name="copy_workout">Copy workout</string>
     <string name="workout_copied">Workout copied</string>
     <string name="error_sync_action">Action failed. Check your connection and try again; local changes are retained.</string>
-    <string name="previous_exercise">Previous</string>
-    <string name="next_exercise">Next</string>
-    <string name="exercise_position">%1$d of %2$d</string>
     <string name="rest_elapsed">Rest %1$s /</string>
     <string name="rest_target_description">Rest target for %1$s, tap to change</string>
     <string name="rest_done_at">Rest done · %1$s</string>
@@ -186,7 +165,6 @@
         <item quantity="other">%1$d sets logged. Finishing locks the workout and uploads it; sets can\'t be changed afterwards.</item>
     </plurals>
     <string name="finish">Finish</string>
-    <string name="resume_workout">Resume workout</string>
     <string name="home_start">Start %1$s</string>
     <string name="home_reorder">Reorder</string>
     <string name="home_reset">Reset</string>
@@ -370,4 +348,85 @@
     <string name="checkin_saved">Saved ✓</string>
     <string name="checkin_other">Other date or a note</string>
     <string name="checkin_close">Close</string>
+
+    <!-- The pages behind Home (task 109) -->
+    <string name="history_error">Could not load history.</string>
+    <string name="open_exercise">Open exercise</string>
+    <string name="open_workout">Open workout</string>
+
+    <string name="workout_gone">Workout no longer available.</string>
+    <string name="workout_up">%1$d up</string>
+    <string name="workout_same">%1$d same</string>
+    <string name="workout_down">%1$d down</string>
+    <string name="workout_broad_dip">Broad dip</string>
+    <string name="workout_no_exercises">No exercises in this workout.</string>
+    <string name="workout_last_time">last time %1$s</string>
+    <string name="workout_set_note">Set %1$d: %2$s</string>
+    <string name="workout_your_note">Your note</string>
+    <string name="state_waiting">Waiting to upload</string>
+    <string name="state_on_phone">On this phone</string>
+    <string name="state_conflict">Sync conflict</string>
+    <string name="state_deleted">Deleted on server · local copy retained</string>
+
+    <string name="exercise_gone">Exercise no longer available.</string>
+    <string name="exercise_best">Best</string>
+    <string name="exercise_last">Last, %1$s</string>
+    <string name="exercise_light">%1$s · light day</string>
+    <string name="exercise_read_brief">Read full brief</string>
+    <string name="exercise_no_sessions">No recorded sessions yet.</string>
+    <string name="exercise_seconds">%1$s s</string>
+    <string name="exercise_seconds_word">seconds</string>
+    <string name="exercise_chart_weight_reps">Line is the weight. Numbers are reps in the top set.</string>
+    <string name="exercise_chart_weight_seconds">Line is the weight. Numbers are seconds in the top set.</string>
+    <string name="exercise_chart_reps">Reps in the top set.</string>
+    <string name="exercise_chart_seconds">Seconds in the top set.</string>
+    <plurals name="exercise_chart_description">
+        <item quantity="one">Top set of %1$d session, from %2$s to %3$s %4$s</item>
+        <item quantity="other">Top set of the last %1$d sessions, from %2$s to %3$s %4$s</item>
+    </plurals>
+    <plurals name="exercise_at_load">
+        <item quantity="one">At %1$s for %2$d session since %3$s</item>
+        <item quantity="other">At %1$s for %2$d sessions since %3$s</item>
+    </plurals>
+    <plurals name="exercise_reps">
+        <item quantity="one">%1$s rep</item>
+        <item quantity="other">%1$s reps</item>
+    </plurals>
+    <plurals name="exercise_reps_word">
+        <item quantity="one">rep</item>
+        <item quantity="other">reps</item>
+    </plurals>
+    <plurals name="exercise_all_sessions">
+        <item quantity="one">All %d session</item>
+        <item quantity="other">All %d sessions</item>
+    </plurals>
+
+    <string name="body_waist_up">Waist up</string>
+    <plurals name="body_waist_flat">
+        <item quantity="one">Waist flat for %d week</item>
+        <item quantity="other">Waist flat for %d weeks</item>
+    </plurals>
+    <string name="body_waist_down">Waist going down</string>
+    <string name="body_waist_goal">Waist goal reached</string>
+    <string name="body_weight">Weight %1$s</string>
+    <string name="body_no_weight">No weight measurement yet</string>
+    <string name="body_weight_chart">Weight over 12 weeks, from %1$s to %2$s kg</string>
+    <string name="body_check_ins">Check-ins</string>
+    <string name="body_swipe_to_delete">swipe to delete</string>
+    <string name="body_chest">chest %1$s</string>
+    <string name="body_arms">arms %1$s</string>
+    <string name="body_arms_flexed">arms flexed %1$s</string>
+    <string name="body_legs">legs %1$s</string>
+    <string name="body_waiting">waiting to upload</string>
+
+    <string name="strength_find">Find an exercise</string>
+    <string name="strength_not_found">No exercises found.</string>
+    <string name="strength_group_count">%1$s (%2$d)</string>
+
+    <string name="past_weeks_empty">No completed workouts yet.</string>
+    <string name="past_weeks_this_week">This week</string>
+    <string name="past_weeks_last_week">Last week</string>
+    <string name="past_weeks_range">%1$s – %2$s</string>
+
+    <string name="past_sessions">Past sessions</string>
 </resources>

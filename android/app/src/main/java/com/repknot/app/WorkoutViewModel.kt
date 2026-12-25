@@ -439,11 +439,12 @@ class WorkoutViewModel(
      * running, that one or a later retry pushes this workout. The status line explains a failure.
      */
     fun finish() = action { finishAndPush(current.get(), now, sessions::finishAndRequestUpload) { uploads.start() } }
-    /** Marks the finished workout for upload and pushes it; later syncs retry if this fails. */
-    fun upload() = action {
-        current.get()?.let { if (sessions.requestUpload(it) > 0) uploads.start(::explainTappedFailure) }
+    /** Marks the shown finished workout for upload and pushes it; later syncs retry if this fails. Nothing
+     *  unless it is still the current one. */
+    fun upload(id: String) = action {
+        if (current.get() == id && sessions.requestUpload(id) > 0) uploads.start(::explainTappedFailure)
     }
-    /** Workouts the server refused; their history screen offers a discard (task 100). */
+    /** Workouts the server refused; their workout page offers a discard (task 100). */
     val refusedUploads: StateFlow<Set<String>> = sync.refused
     /** Server refused this workout: delete the phone's copy; the server's, if any, stays (task 100). */
     fun discardRefused(id: String, onDone: () -> Unit) = action { if (sync.discardRefused(id)) onDone() }
@@ -462,11 +463,14 @@ class WorkoutViewModel(
     fun share(deliver: (String) -> Unit) = action {
         current.get()?.let { sessions.shareSnapshot(it) }?.let { deliver(formatSession(it)) }
     }
-    fun done() = action {
-        val id = current.get() ?: return@action
+    /** Closes the shown workout, if it is still the current one; [closed] runs once it is. */
+    fun done(id: String, closed: () -> Unit) = action {
+        if (current.get() != id) return@action
         val row = sessions.get(id) ?: return@action
         // A finished workout must be uploaded or discarded first, so test runs never linger unseen.
-        if (row.status == "pushed" || (row.status == "finished" && row.uploadRequested)) { current.set(null); currentId.value = null }
+        if (row.status == "pushed" || (row.status == "finished" && row.uploadRequested)) {
+            current.set(null); currentId.value = null; closed()
+        }
     }
     private fun exerciseAction(id: String, block: suspend () -> Unit) = action {
         if (sessions.getExercise(id)?.sessionId == current.get()) block()

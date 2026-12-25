@@ -14,7 +14,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 data class HistoryUiState(val loading: Boolean = true, val error: Boolean = false, val sessions: List<SessionSnapshot> = emptyList(),
-    val dipSessionIds: Set<String> = emptySet())
+    val dipSessionIds: Set<String> = emptySet(),
+    /** Every session in order, for trends and "last time". */
+    val past: List<PastSession> = emptyList())
 
 internal fun historyDipSessionIds(history: List<PastSession>): Set<String> = sessionDips(history).map { it.sessionId }.toSet()
 
@@ -26,8 +28,11 @@ class HistoryViewModel(private val sessions: SessionDao) : ViewModel() {
             try {
                 combine(sessions.observeAllSessions(), sessions.observeAllExercises(), sessions.observeAllSets()) { _, _, _ -> Unit }
                     .collect {
-                        try { mutableState.value = HistoryUiState(loading = false, sessions = completedHistory(sessions.allSnapshots()),
-                            dipSessionIds = historyDipSessionIds(sessions.history())) }
+                        try {
+                            val past = sessions.history()
+                            mutableState.value = HistoryUiState(loading = false, sessions = completedHistory(sessions.allSnapshots()),
+                                dipSessionIds = historyDipSessionIds(past), past = past)
+                        }
                         catch (e: CancellationException) { throw e }
                         catch (e: Exception) { mutableState.value = HistoryUiState(loading = false, error = true) }
                     }

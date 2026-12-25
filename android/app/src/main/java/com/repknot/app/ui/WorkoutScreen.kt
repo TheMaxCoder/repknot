@@ -12,7 +12,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -21,10 +20,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
@@ -34,21 +31,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import com.repknot.app.ui.WavyLinearProgress
-import com.repknot.app.ui.coachNoteStyle
 import com.repknot.domain.CoachNoteItem
 import com.repknot.domain.ExerciseCue
 import com.repknot.data.ExerciseRow
 import com.repknot.data.SessionExerciseRow
 import com.repknot.data.SessionRow
-import com.repknot.data.SyncStep
 import com.repknot.data.UploadFailure
 import com.repknot.domain.SetDelta
-import java.time.LocalDate
 import com.repknot.app.ui.theme.barEdge
 
+/** The current workout: the logger or its editor while it runs, else [finished], the Workout page. */
 @Composable
-fun WorkoutScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, coachNotes: CoachNotesUiState) {
-    val error by vm.error.collectAsState()
+fun WorkoutScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, coachNotes: CoachNotesUiState,
+                  openExercise: (String) -> Unit, finished: @Composable () -> Unit) {
     var editing by rememberSaveable { mutableStateOf(false) }
     val screens = rememberSaveableStateHolder()
     LaunchedEffect(editing) { if (!editing) screens.removeState("editor") }  // the editor opens fresh each time
@@ -75,26 +70,16 @@ fun WorkoutScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, coachNo
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
-    // The in-progress logger is one full screen of its own; everything else keeps the scrolling layout.
-    if (session.row.status == "in_progress" && !editing) screens.SaveableStateProvider("logger") {
-        key(session.row.id) { LoggerScreen(session, vm, coachNotes, { now }, overrides) { editing = true } }
-    } else Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface, bottomBar = {
-        if (!editing) SessionActions(session, vm)
-        if (editing) RestStrip(session, vm, { now }, overrides)
-    }) { padding ->
+    // The in-progress logger is one full screen of its own.
+    if (session.row.status != "in_progress") finished()
+    else if (!editing) screens.SaveableStateProvider("logger") {
+        key(session.row.id) { LoggerScreen(session, vm, coachNotes, { now }, overrides, openExercise) { editing = true } }
+    } else Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface,
+        bottomBar = { RestStrip(session, vm, { now }, overrides) }) { padding ->
         // The editor replaces the logger in composition; the holder keeps the logger's saveable state
         // (unfinished set input, selected exercise, note drafts, scroll) across an editor round trip.
-        if (editing && session.row.status == "in_progress") screens.SaveableStateProvider("editor") {
+        screens.SaveableStateProvider("editor") {
             WorkoutEditor(session, null, vm, Modifier.padding(padding).consumeWindowInsets(padding)) { editing = false }
-        } else screens.SaveableStateProvider("screen") {
-            val scroll = rememberScrollState()
-            val completed = session.row.status in setOf("finished", "pushed")
-            LaunchedEffect(completed) { if (completed) scroll.scrollTo(0) }
-            Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding().verticalScroll(scroll).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-                SessionScreen(session, vm, coachNotes)
-            }
         }
     }
 }
@@ -112,76 +97,6 @@ internal fun RestAlertEffect(alert: RestAlertPlan?) {
             RestAlert.cancel(context)
             RestCountdown.stop(context)
         }
-    }
-}
-
-@Composable
-private fun PreviewTableRow(label: String, values: PreviewValues, date: String, stacked: Boolean = false, header: Boolean = false) {
-    val color = if (header) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-    val style = if (header) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall
-    if (stacked) {
-        Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(label, style = style, color = color)
-                Text(date, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text("${stringResource(R.string.preview_sets_reps)}: ${values.reps}", style = style, color = color)
-            Text("${stringResource(R.string.label_rir)}: ${values.rir}", style = style, color = color)
-            Text("${stringResource(R.string.label_load)}: ${values.load}", style = style, color = color)
-        }
-    } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(label, Modifier.weight(0.7f), style = style, color = color)
-        Text(values.reps, Modifier.weight(1.65f), style = style, color = color)
-        Text(values.rir, Modifier.weight(0.9f), style = style, color = color)
-        Text(values.load, Modifier.weight(1.65f), style = style, color = color)
-        Text(date, Modifier.weight(1.1f), style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.End)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun SessionScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: CoachNotesUiState) {
-    var selected by rememberSaveable(session.row.id) { mutableStateOf<String?>(null) }
-    val holder = rememberSaveableStateHolder()
-    val selectedId = selectedExerciseId(selected, session.exercises.map { ExerciseCompletion(it.row.id, it.row.plannedSets, it.sets.size) },
-        newestTimedSet(session.exercises.flatMap { it.sets })?.sessionExerciseId)
-    LaunchedEffect(selectedId) { selected = selectedId }
-    val index = session.exercises.indexOfFirst { it.row.id == selectedId }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(session.row.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.headlineMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (index >= 0) Text(stringResource(R.string.exercise_position, index + 1, session.exercises.size),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            WorkoutMenu(session, vm)
-        }
-    }
-    UploadStatus(session.row, vm)
-    if (session.row.light) Text(stringResource(R.string.light_day), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-    if (session.row.status == "finished" || session.row.status == "pushed") {
-        key(session.row) {
-            val review by remember(session.row) { vm.review(session.row) }.collectAsState(initial = null)
-            review?.let { CompletionFeedback(session, it) }
-        }
-    }
-    if (index >= 0) {
-        val exercise = session.exercises[index]
-        holder.SaveableStateProvider(exercise.row.id) { ExerciseCard(exercise, session.choices, notes) }
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(enabled = index > 0, onClick = {
-                session.exercises.getOrNull(index - 1)?.let { selected = it.row.id }
-            }) { Text(stringResource(R.string.previous_exercise)) }
-            TextButton(enabled = index < session.exercises.lastIndex, onClick = {
-                session.exercises.getOrNull(index + 1)?.let { selected = it.row.id }
-            }) { Text(stringResource(R.string.next_exercise)) }
-        }
-    }
-}
-
-/** Reads the ticking clock here only, so what surrounds it does not recompose every second. */
-@Composable
-internal fun ElapsedText(row: SessionRow, now: () -> Long) {
-    elapsedWorkoutText(row.startedAt, now(), row.status)?.let {
-        Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -222,16 +137,6 @@ private fun RestStrip(session: WorkoutUiState.Session, vm: WorkoutViewModel, now
     }
 }
 
-// No tint here or on the rest strip: they end above the system bar inset, where a tinted band would stop short.
-@Composable
-private fun SessionActions(session: WorkoutUiState.Session, vm: WorkoutViewModel) {
-    Surface(Modifier.barEdge(), color = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            FinishSection(session.row, vm)
-        }
-    }
-}
-
 @Composable
 internal fun FinishDialog(session: WorkoutUiState.Session, vm: WorkoutViewModel, dismiss: () -> Unit) {
     val sets = session.exercises.sumOf { it.sets.size }
@@ -242,19 +147,6 @@ internal fun FinishDialog(session: WorkoutUiState.Session, vm: WorkoutViewModel,
         confirmButton = { TextButton(onClick = { vm.finish(); dismiss() }) { Text(stringResource(R.string.finish)) } },
         dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
     )
-}
-
-/** The finished workout's ⋯. */
-@Composable
-private fun WorkoutMenu(session: WorkoutUiState.Session, vm: WorkoutViewModel) {
-    var menuOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
-    var notesOpen by rememberSaveable(session.row.id) { mutableStateOf(false) }
-    IconButton(onClick = { menuOpen = true }) {
-        Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.workout_menu))
-    }
-    if (menuOpen) WorkoutOptionsSheet(session, vm,
-        onNotes = { menuOpen = false; notesOpen = true }) { menuOpen = false }
-    if (notesOpen) SessionNotesDialog(session.row, vm) { notesOpen = false }
 }
 
 @Composable
@@ -276,61 +168,6 @@ internal fun DiscardDialog(vm: WorkoutViewModel, dismiss: () -> Unit) = AlertDia
 
 internal fun visibleExerciseCue(cue: ExerciseCue?, activeNotes: List<CoachNoteItem>, dismissed: Boolean): ExerciseCue? =
     if (dismissed || activeNotes.isNotEmpty()) null else cue
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun ExerciseCard(exercise: ExerciseUi, choices: List<ExerciseRow>, notes: CoachNotesUiState) {
-    val row = exercise.row
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(row.exerciseName, style = MaterialTheme.typography.titleLarge)
-        notes.activeItemsFor(row.exerciseId).forEach { item -> key(item.index) { CoachNoteBox(item, row.id, notes.note?.id.orEmpty()) } }
-        row.substitutedFor?.let { id ->
-            Text(stringResource(R.string.instead_of, choices.firstOrNull { it.id == id }?.name
-                ?: stringResource(R.string.prescribed_exercise)))
-        }
-        BoxWithConstraints {
-            val stacked = maxWidth.value / LocalDensity.current.fontScale < 250f
-            val plan = PreviewValues("${row.plannedSets?.toString() ?: "–"} × ${range(row.plannedRepMin, row.plannedRepMax) ?: "–"}",
-                range(row.plannedRirMin, row.plannedRirMax) ?: "–", sessionPlanLoad(row.plannedLoad, row.plannedUnit, row.substitutedFor != null) ?: "–")
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (!stacked) PreviewTableRow("", PreviewValues(stringResource(R.string.preview_sets_reps), stringResource(R.string.label_rir), stringResource(R.string.label_load)), "", header = true)
-                PreviewTableRow(stringResource(R.string.preview_plan), plan, "", stacked = stacked)
-                val last = previewLast(exercise.previous)
-                if (last == null) Text(stringResource(R.string.no_previous_session), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else PreviewTableRow(stringResource(R.string.preview_last), last, previewDate(exercise.previousOn, LocalDate.now()), stacked = stacked)
-            }
-        }
-        HorizontalDivider()
-        Text(stringResource(R.string.logged_sets, exercise.sets.size.toString() + (row.plannedSets?.let { " / $it" } ?: "")), style = MaterialTheme.typography.titleSmall)
-        exercise.sets.forEachIndexed { setIndex, set ->
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.Center) {
-                Text(buildString {
-                    append("${setIndex + 1}. ${formatSet(set)}")
-                    set.rir?.let { append(" · RIR $it") }
-                    set.notes?.let { append(" — $it") }
-                })
-                DeltaHint(exercise.deltas[setIndex])
-            }
-        }
-        var notesExpanded by rememberSaveable(row.id) { mutableStateOf(false) }
-        TextButton(onClick = { notesExpanded = !notesExpanded }) { Text(notesLabel(row.notes)) }
-        if (notesExpanded) Text(row.notes.orEmpty())
-    }
-}
-
-@Composable
-private fun CoachNoteBox(item: CoachNoteItem, sessionExerciseId: String, noteId: String) {
-    var expanded by rememberSaveable(sessionExerciseId, noteId, item.index) { mutableStateOf(false) }
-    val style = coachNoteStyle(item.kind)
-    val description = stringResource(if (expanded) R.string.coach_expanded else R.string.coach_collapsed)
-    Surface(shape = RoundedCornerShape(8.dp), color = style.container,
-        modifier = Modifier.fillMaxWidth().semantics { stateDescription = description }.clickable(role = Role.Button) { expanded = !expanded }) {
-        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-            Icon(painterResource(style.icon), stringResource(style.label), Modifier.size(20.dp), tint = style.tint)
-            Text(item.text, style = MaterialTheme.typography.bodyMedium, maxLines = if (expanded) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
 
 @Composable
 internal fun notesLabel(notes: String?): String = stringResource(R.string.notes) +
@@ -387,62 +224,6 @@ internal fun ExercisePicker(choices: List<ExerciseRow>, inWorkout: Set<String>, 
     }, confirmButton = {}, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
 }
 
-@Composable
-private fun FinishSection(row: SessionRow, vm: WorkoutViewModel) {
-    when {
-        row.status == "pushed" || (row.status == "finished" && row.uploadRequested) ->
-            Button(onClick = vm::done, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.done)) }
-    }
-}
-
-@Composable
-private fun UploadStatus(row: SessionRow, vm: WorkoutViewModel) {
-    val step by vm.uploadStep.collectAsState()
-    val failure by vm.uploadFailure.collectAsState()
-    if (row.status == "in_progress") return
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        when {
-            step != null -> UploadProgress(step!!)
-            row.status == "finished" -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                // Offline keeps the calm line; a refusal or a sign-in problem says it did not upload (task 097).
-                val reason = failure?.takeIf { row.uploadRequested }?.let { uploadFailureReason(it) }
-                Text(when {
-                    reason != null -> stringResource(R.string.upload_not_uploaded, reason)
-                    row.uploadRequested -> stringResource(R.string.finish_upload_pending)
-                    else -> stringResource(R.string.saved_not_uploaded)
-                }, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-                    color = if (reason != null) MaterialTheme.colorScheme.error else Color.Unspecified)
-                TextButton(onClick = vm::upload) { Text(stringResource(if (row.uploadRequested) R.string.retry else R.string.upload)) }
-            }
-            row.status == "pushed" -> Text(stringResource(R.string.sync_uploaded), color = MaterialTheme.colorScheme.primary)
-            row.status == "conflict" || row.status == "conflict_deleted" ->
-                ConflictChoice(row.status, { vm.keepMine(row.id) }, { vm.takeTheirs(row.id) })
-        }
-    }
-}
-
-/** Why the workout conflicts and the owner's two ways out; shared by the logger and History. */
-@Composable
-internal fun ConflictChoice(status: String, keepMine: () -> Unit, takeTheirs: () -> Unit) {
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(if (status == "conflict") R.string.sync_conflict else R.string.sync_deleted_conflict))
-        ButtonPair(
-            { Button(onClick = keepMine, modifier = it) { Text(stringResource(R.string.keep_mine)) } },
-            { OutlinedButton(onClick = takeTheirs, modifier = it) { Text(stringResource(R.string.take_theirs)) } },
-        )
-    }
-}
-
-/** Up to two buttons sharing the full width evenly; one alone fills it. */
-@Composable
-private fun ButtonPair(first: (@Composable (Modifier) -> Unit)?, second: (@Composable (Modifier) -> Unit)?) {
-    if (first == null && second == null) return
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        first?.invoke(Modifier.weight(1f))
-        second?.invoke(Modifier.weight(1f))
-    }
-}
-
 /** A few words on why an upload failed; null when offline, which later syncs retry on their own. */
 @Composable
 internal fun uploadFailureReason(failure: UploadFailure): String? = when (failure) {
@@ -450,28 +231,6 @@ internal fun uploadFailureReason(failure: UploadFailure): String? = when (failur
     UploadFailure.ACCOUNT -> stringResource(R.string.upload_failure_account)
     UploadFailure.REJECTED -> stringResource(R.string.upload_failure_rejected)
     UploadFailure.OTHER -> stringResource(R.string.upload_failure_other)
-}
-
-/** Live upload state: what the sync is doing now, with a bar that advances step by step. */
-@Composable
-private fun UploadProgress(step: SyncStep) {
-    val label = stringResource(when (step) {
-        SyncStep.ACCOUNT -> R.string.upload_step_account
-        SyncStep.REFERENCE -> R.string.upload_step_reference
-        SyncStep.HISTORY -> R.string.upload_step_history
-        SyncStep.CHECK_INS -> R.string.upload_step_check_ins
-        SyncStep.WORKOUTS -> R.string.upload_step_workout
-    })
-    Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.uploading), style = MaterialTheme.typography.titleSmall)
-            Text(stringResource(R.string.upload_step_count, step.ordinal + 1, SyncStep.entries.size),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        WavyLinearProgress(progress = { uploadFraction(step) }, modifier = Modifier.fillMaxWidth(),
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
 }
 
 /** Mirrors SessionDao.discard: the workout never left the phone and Upload was not tapped. */
@@ -489,20 +248,6 @@ internal fun MenuItem(icon: Int, text: String, onClick: () -> Unit, supporting: 
     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     modifier = Modifier.clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
 )
-
-/** Bottom sheet behind the finished workout's ⋯. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun WorkoutOptionsSheet(session: WorkoutUiState.Session, vm: WorkoutViewModel,
-                                onNotes: () -> Unit, onDismiss: () -> Unit) {
-    val row = session.row
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
-            MenuItem(R.drawable.ic_notes, stringResource(R.string.session_notes), onNotes, supporting = row.notes?.takeIf { it.isNotBlank() })
-            LightDayItem(row, vm)
-        }
-    }
-}
 
 @Composable
 internal fun LightDayItem(row: SessionRow, vm: WorkoutViewModel) = ListItem(

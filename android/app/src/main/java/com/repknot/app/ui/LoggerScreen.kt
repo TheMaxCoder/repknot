@@ -68,7 +68,7 @@ private fun targetOf(session: WorkoutUiState.Session, rest: RestState?, override
 /** The in-progress workout: one screen with the table, the controls and the timer button. */
 @Composable
 fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: CoachNotesUiState,
-                 now: () -> Long, overrides: Map<String, Int>, editWorkout: () -> Unit) {
+                 now: () -> Long, overrides: Map<String, Int>, openPast: (String) -> Unit, editWorkout: () -> Unit) {
     val exercises = session.exercises
     val completions = completions(exercises)
     val newest = newestTimedSet(exercises.flatMap { it.sets })
@@ -292,6 +292,8 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
     }
     LoggerSheets(sheet, session, shown, vm, notes, now, close = { sheet = false },
         editSet = { startEdit(it) }, undoLastSet = { undoLastSet(it) },
+        // Closed on the way, so Back returns to the logger itself.
+        openPast = { sheet = false; openPast(it) },
         dialog = dialog, show = { dialog = it }, swap = swap, swapping = { swap = it })
     if (confirmFinish) FinishDialog(session, vm) { confirmFinish = false }
 }

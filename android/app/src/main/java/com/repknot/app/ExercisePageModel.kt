@@ -59,15 +59,17 @@ private const val CHART_SESSIONS = 12
 
 internal enum class ChartValue { LOAD, REPS, SECONDS }
 
-internal data class ChartPoint(val date: LocalDate, val value: Double, val mark: String, val light: Boolean,
-    val best: Boolean)
+internal data class ChartPoint(val date: LocalDate, val value: Double, val mark: String, val best: Boolean)
 
 /** [line] is what a point's height shows, [marks] the number written on it. */
 internal data class ExerciseChart(val points: List<ChartPoint>, val line: ChartValue, val marks: ChartValue)
 
-/** The top sets of the last 12 sessions: the load, with reps on it; seconds when timed; reps without a load. */
+/**
+ * The top sets of the last 12 sessions: the load, with reps on it; seconds when timed; reps without
+ * a load. Light days are left out, as they are not compared, unless there is nothing else.
+ */
 internal fun exerciseChart(trend: ExerciseTrend): ExerciseChart? {
-    val recent = trend.points.takeLast(CHART_SESSIONS)
+    val recent = trend.points.filterNot { it.light }.ifEmpty { trend.points }.takeLast(CHART_SESSIONS)
     val timed = recent.none { it.reps != null } && recent.any { it.durationS != null }
     val loaded = trend.unit != LoadUnit.BODYWEIGHT && recent.any { it.load != null }
     val line = if (loaded) ChartValue.LOAD else if (timed) ChartValue.SECONDS else ChartValue.REPS
@@ -79,7 +81,7 @@ internal fun exerciseChart(trend: ExerciseTrend): ExerciseChart? {
             ChartValue.SECONDS -> set.durationS?.toDouble()
         } ?: return@mapNotNull null
         val mark = if (timed) set.durationS?.toString() else set.reps?.let(::plainNumber)
-        ChartPoint(set.date, value, mark.orEmpty(), set.light, set.sessionId == trend.best.sessionId)
+        ChartPoint(set.date, value, mark.orEmpty(), set.sessionId == trend.best.sessionId)
     }
     return if (points.isEmpty()) null else ExerciseChart(points, line, marks)
 }
