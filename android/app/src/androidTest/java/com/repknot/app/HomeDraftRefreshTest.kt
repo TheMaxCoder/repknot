@@ -1,5 +1,6 @@
 package com.repknot.app
 
+import android.content.Context
 import android.content.ContextWrapper
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
@@ -9,6 +10,7 @@ import com.repknot.data.*
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import org.junit.Assert.*
 import org.junit.Test
@@ -98,6 +100,98 @@ class HomeDraftRefreshTest {
             vm.viewModelScope.coroutineContext.job.cancelAndJoin()
             db.close()
             context.deleteSharedPreferences("home_draft_test")
+        }
+    }
+
+    /** What was tapped can be out of date by the time the action lock is free (task 109). */
+    @Test fun aQueuedReorderCannotBringBackResetRows() = queuedTaps {
+        vm.edit(home { true }.workout!!)
+        home { it.editing }
+        vm.removeExercise("a:0")
+        vm.closeEditor()
+        val edited = home { !it.editing && it.workout?.edited == true }.workout!!
+        // Reorder is tapped before the Reset ahead of it has reached the card.
+        vm.resetDraft()
+        vm.edit(edited)
+        assertEquals(listOf("Lift", "Row"), home { it.editing }.workout!!.rows.map { it.exerciseName })
+    }
+
+    @Test fun startLooksAgainBeforeItWrites() = queuedTaps {
+        // Midnight passes while Start reads: nothing is stored for the day that ended.
+        val beforeMidnight = home { true }.workout!!
+        whileReading = { day = day.plusDays(1) }
+        vm.start(beforeMidnight)
+        state { it is WorkoutUiState.Session || it is WorkoutUiState.Home && it.week.plan.today == day }
+        vm.select("a")  // runs after Start, so its pick showing means Start is over
+        state { it is WorkoutUiState.Session || it is WorkoutUiState.Home && it.picked == "a" }
+        assertTrue("Start stored the day that ended", db.sessions().allSnapshots().isEmpty())
+
+        // A sync publishes a new version while Start reads.
+        val tuesday = home { it.picked == "a" }.workout!!
+        whileReading = { publish(2) }
+        vm.start(tuesday)
+        withTimeout(10000) { combine(vm.state, vm.error) { state, error -> state is WorkoutUiState.Session || error != null }.first { it } }
+        assertTrue("Start stored the replaced version", db.sessions().allSnapshots().isEmpty())
+        assertEquals(R.string.home_program_changed, vm.error.value)
+    }
+
+    /** A view model on a two-exercise program; [Queued.whileReading] runs once inside Start's reads. */
+    private fun queuedTaps(block: suspend Queued.() -> Unit) = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val db = Room.inMemoryDatabaseBuilder(context, WorkoutDatabase::class.java).build()
+        val queued = Queued(db, context)
+        try {
+            queued.seed()
+            queued.block()
+        } finally {
+            queued.vm.viewModelScope.coroutineContext.job.cancelAndJoin()
+            db.close()
+            context.deleteSharedPreferences("home_guard_test")
+        }
+    }
+
+    private inner class Queued(val db: WorkoutDatabase, context: Context) {
+        var day = monday
+        var whileReading: suspend () -> Unit = {}
+        private val ref = db.reference()
+        // Home's state comes from the observed rows, so only Start and Reorder read them this way.
+        private val sessions = object : SessionDao by db.sessions() {
+            override suspend fun allSessions(): List<SessionRow> {
+                val change = whileReading
+                whileReading = {}
+                change()
+                return db.sessions().allSessions()
+            }
+        }
+        private val current = object : CurrentSession {
+            private var value: String? = null
+            override fun get() = value
+            override fun set(id: String?) { value = id }
+        }
+        val vm = WorkoutViewModel(sessions, ref, SessionSync(CloudAccount("", ""), db.sessions(), ref), current,
+            AppSettings(object : ContextWrapper(context) {
+                override fun getSharedPreferences(name: String, mode: Int) =
+                    super.getSharedPreferences("home_guard_test", mode)
+            }), today = { day })
+
+        suspend fun state(matching: (WorkoutUiState) -> Boolean) = withTimeout(10000) { vm.state.first(matching) }
+        suspend fun home(matching: (WorkoutUiState.Home) -> Boolean) =
+            state { it is WorkoutUiState.Home && matching(it) } as WorkoutUiState.Home
+
+        suspend fun seed() {
+            ref.insertExercises(listOf(ExerciseRow("lift", "lift", "Lift", "kg", false), ExerciseRow("row", "row", "Row", "kg", false)))
+            publish(1)
+        }
+
+        suspend fun publish(version: Int) = db.withTransaction {
+            ref.deletePrescriptions()
+            ref.deleteWorkouts()
+            ref.deletePrograms()
+            ref.insertPrograms(listOf(ProgramRow("p$version", "rotation", "Program", version, "2025-01-01", null, true)))
+            ref.insertWorkouts(listOf(ProgramWorkoutRow("w$version", "p$version", "a", "Day $version", 0, null)))
+            ref.insertPrescriptions(listOf("lift", "row").mapIndexed { i, exercise ->
+                ProgramExerciseRow("r$i$version", "w$version", i, exercise, 3, 6, 8, 1, 2, 120, 180, 10.0, "kg", null)
+            })
         }
     }
 }
