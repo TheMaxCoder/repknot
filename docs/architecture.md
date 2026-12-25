@@ -19,7 +19,8 @@ the original start load; editing a saved set preserves its recorded unit. Unit c
 per-set logging control. Bodyweight inputs omit load; no conversions are inferred.
 
 The active workout is one full screen (task 106, `LoggerScreen.kt`). Top to bottom: a progress
-line with one segment per exercise and the elapsed minutes; the exercise name and set position; a
+line with a group of set segments per exercise and the elapsed minutes; the exercise name and set
+position; the first active coach note for the exercise, cut to two lines; a
 plan line and one row per set with last time beside today (`LoggerTable.kt`), where row n is set n,
 today holds saved sets only and a load shows under a set when it differs from the plan line's;
 weight, reps and RIR as swipeable controls (tap a number to type it); and the Log button, which is
@@ -27,12 +28,15 @@ the rest timer. The button fills towards the target behind a wave that calms dow
 it and counts on; it is the only thing that redraws each second. A free strip below it keeps the
 system app-switch swipe usable. Only the table scrolls, and only when 48 dp rows cannot fit. Weight
 steps through the loads recorded for that exercise and unit, with 0.5 kg (1 lb) outside them;
-plates step by 1 (`LoadStep.kt`).
+plates step by 1 (`LoadStep.kt`). The next set
+is offered last time's values for its position, except that a weight changed today carries on;
+sets left as offered keep last time's lighter or heavier pattern (`nextSuggestion`, worked out
+from the saved sets).
 
 A sideways swipe on the name and table opens the neighbouring exercise. A tap on the progress line
 or a pull down on the table opens the exercise list in workout order, finished ones checked and
 dimmed in place, with Edit workout, Finish, Light day and Discard. The exercise sheet (tap the
-name) holds the plan, coach notes, the earlier-sessions cue, per-set Edit and Delete, the rest
+name or the note) holds the plan, coach notes, the earlier-sessions cue, per-set Edit and Delete, the rest
 target and this rest's extra 30 seconds, Undo last set or Swap exercise, the exercise note with
 dictation, and Session notes. Only the controls row excludes the system back gesture.
 

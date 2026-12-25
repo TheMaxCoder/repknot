@@ -23,7 +23,7 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 - `app/WorkoutViewModel.kt` — logger state and actions: preview, sets, finish, upload
 - `app/ui/WorkoutScreen.kt` — Home/preview/finished-workout screen, logger routing, shared dialogs; the conflict choice History shares
 - `app/ui/LoggerScreen.kt` — in-progress logger: layout, hold and automatic switch, draft and edit state
-- `app/ui/LoggerTop.kt` — the logger's progress line and exercise header
+- `app/ui/LoggerTop.kt` — the logger's progress line, exercise header and coach note line
 - `app/ui/LoggerTableView.kt` — the logger's plan line and set rows
 - `app/ui/RestButton.kt` — the logger's button, which is also the rest timer
 - `app/ui/LoggerControls.kt` — swipeable weight, reps and RIR row, the typing dialog, Up next and all done

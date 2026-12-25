@@ -918,5 +918,47 @@
     "verified_at": null,
     "verified_by": null,
     "owner_check": "pending"
+  },
+  {
+    "id": "F063",
+    "area": "workout",
+    "description": "A weight changed for one set is offered for the next set of that exercise; sets left as offered still follow last time",
+    "steps": [
+      "Start a workout, change the weight and log the set",
+      "The next set is offered at the new weight, also after restarting the app"
+    ],
+    "check": "e2e/weight-carry.yaml",
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F064",
+    "area": "workout",
+    "description": "The logger's top line shows every exercise as its own group of sets, filled as they are logged",
+    "steps": [
+      "Start a workout: one group per exercise, each cut into its sets",
+      "Log a set: one segment fills"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
+  },
+  {
+    "id": "F065",
+    "area": "workout",
+    "description": "The first active coach note for an exercise shows under its name on the logger, up to two lines, and a tap opens all of them",
+    "steps": [
+      "With a coach note for the exercise, start the workout: the note is under the name",
+      "Tap it: the exercise sheet shows it in full"
+    ],
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
+    "owner_check": "pending"
   }
 ]

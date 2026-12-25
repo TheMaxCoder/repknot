@@ -96,6 +96,24 @@ fun suggestionFor(prefill: Prefill, setIndex: Int, row: SessionExerciseRow, defa
     return if (suggestion.unit == LoadUnit.BODYWEIGHT) suggestion.copy(load = null) else suggestion
 }
 
+/**
+ * What the next set is offered: last time's values for its position, except that a weight changed
+ * today carries on. A logged set counts as changed when it differs from what was offered for it, so
+ * sets left as offered keep last time's lighter or heavier pattern.
+ */
+fun nextSuggestion(prefill: Prefill, logged: List<SetRow>, row: SessionExerciseRow, defaultUnit: LoadUnit): SetSuggestion {
+    var carried: Pair<Double, LoadUnit>? = null
+    logged.forEachIndexed { index, set ->
+        val usual = suggestionFor(prefill, index, row, defaultUnit)
+        val offered = carried ?: usual.load?.let { it to usual.unit }
+        val load = set.load ?: return@forEachIndexed
+        val unit = set.unit?.let(::parseUnit)?.takeIf { it != LoadUnit.BODYWEIGHT } ?: return@forEachIndexed
+        if (load to unit != offered) carried = load to unit
+    }
+    val usual = suggestionFor(prefill, logged.size, row, defaultUnit)
+    return carried?.let { (load, unit) -> usual.copy(load = load, unit = unit) } ?: usual
+}
+
 fun sessionState(snapshot: SessionSnapshot, history: List<PastSession>, exercises: List<ExerciseRow>,
                  workouts: List<ProgramWorkoutRow>, prescriptions: List<ProgramExerciseRow>): WorkoutUiState.Session {
     val byId = exercises.associateBy { it.id }
@@ -120,7 +138,7 @@ fun sessionState(snapshot: SessionSnapshot, history: List<PastSession>, exercise
             set.unit?.let { setDelta(PastSet(set.position, set.load, parseUnit(it), set.reps, set.durationS, set.rir), index, row.exerciseId, previousHistory) }
                 ?: SetDelta.NONE
         }
-        val suggestion = suggestionFor(previous, logged.size, inputRow, prescription.unit)
+        val suggestion = nextSuggestion(previous, logged, inputRow, prescription.unit)
         val units = (logged.mapNotNull { it.unit?.let(::parseUnit) } + suggestion.unit).toSet()
         val loggedLoads = logged.mapNotNull { set -> set.load?.let { load -> set.unit?.let { parseUnit(it) to load } } }
         ExerciseUi(row, logged, previous, suggestion, previousDate(previous, previousHistory), target, deltas,

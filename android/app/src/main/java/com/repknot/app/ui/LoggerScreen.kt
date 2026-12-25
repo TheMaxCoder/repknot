@@ -246,6 +246,7 @@ fun LoggerScreen(session: WorkoutUiState.Session, vm: WorkoutViewModel, notes: C
                 LoggerHeader(shown.row.exerciseName, session.row.light, end, next = { step(1) }, previous = { step(-1) }) {
                     sheet = true
                 }
+                notes.activeItemsFor(shown.row.exerciseId).firstOrNull()?.let { note -> CoachLine(note.text.trim()) { sheet = true } }
             }
             error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             if (shown != null) key(shown.row.id) {

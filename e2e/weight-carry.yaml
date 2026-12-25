@@ -1,0 +1,17 @@
+# A weight changed for one set is offered for the next one, also after the app is restarted.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start"
+- tapOn: "[0-9.]+ (kg|lb|plates)"
+- eraseText
+- inputText: "61"
+- tapOn: "OK"
+- tapOn: "Log set 1"
+- assertVisible: "Log set 2"
+- assertVisible: "61 (kg|lb|plates)"
+- launchApp:
+    stopApp: true
+- assertVisible: "Log set 2"
+- assertVisible: "61 (kg|lb|plates)"
+- runFlow: common/discard-workout.yaml

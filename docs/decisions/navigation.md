@@ -38,7 +38,9 @@ that exercise's sheet (sets, rest target, coach notes, exercise and session note
 exercise list pulls down from the progress line at the top (every exercise, editor, Finish, Light
 day, Discard). A sideways swipe on the name and table changes exercise; nothing swipeable sits near
 the bottom edge. A finished exercise stays up until the rest target or a tap, with Undo. The Log
-button is the rest timer, stays available during rest, and there is no Ready step.
+button is the rest timer, stays available during rest, and there is no Ready step. The first
+active coach note for the exercise sits under its name, up to two lines, and opens the sheet (task
+108): advice that has to be looked for is not seen while training.
 
 **Why.** Logging is a focused task; global navigation inside it invites mis-taps. Between sets
 the owner reads the last and current numbers, and after the chime lifts without touching the
@@ -46,7 +48,8 @@ phone, so those stay visible without scrolling and nothing has to be tapped to g
 
 **Rejected.** Logger as a fourth tab. The scrolling exercise card with a ⋯ menu, a permanent
 remaining-exercises list and a footer. A Ready step or a rest-locked Log button. From task 105: the
-full-screen rest wave, a workout sheet opened from a line at the bottom, chevrons on the controls
+full-screen rest wave, a workout sheet opened from a line at the bottom, chevrons on the controls,
+keeping coach notes off the logger (task 106),
 and advancing as soon as the last set is logged, which hid the comparison just earned.
 
 **Consequences.** Home is the way back into a workout.

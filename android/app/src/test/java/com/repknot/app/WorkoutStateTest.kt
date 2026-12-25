@@ -63,7 +63,7 @@ class WorkoutStateTest {
     @Test fun sessionOrdersAndExcludesSelfAndUsesChoicesForUnit() {
         val early = exercise.copy(id = "f", position = 0, exerciseId = "y")
         val choices = listOf(ExerciseRow("x", "x", "Press", "lb", false), ExerciseRow("y", "y", "Other", null, false))
-        val sets = listOf(SetRow("2", "s", "e", 1, 1.0, "lb", 1.0), SetRow("1", "s", "e", 0, 1.0, "lb", 1.0))
+        val sets = listOf(SetRow("2", "s", "e", 1, 30.0, "lb", 1.0), SetRow("1", "s", "e", 0, 30.0, "lb", 1.0))
         val self = past.copy(id = "s", finishedAtMillis = 2, exercises = listOf(PastExercise(0, "x", listOf(pastSet.copy(load = 99.0)))))
         val state = sessionState(SessionSnapshot(row, listOf(exercise, early), sets), listOf(past, self), choices, emptyList(), emptyList())
         assertEquals(listOf("f", "e"), state.exercises.map { it.row.id })

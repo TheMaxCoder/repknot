@@ -261,6 +261,7 @@
     <string name="title_rir">RIR (0–%1$d)</string>
     <string name="ok">OK</string>
     <string name="show_all_exercises">Show all exercises</string>
+    <string name="coach_line">Coach: %1$s</string>
     <string name="next_exercise_action">Next exercise</string>
     <string name="previous_exercise_action">Previous exercise</string>
     <string name="undo_last_set">Undo last set</string>

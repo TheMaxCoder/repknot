@@ -30,8 +30,8 @@ table layout, the controls, the button, the finished and conflict screens. No ne
 | The strip is unreadable with many exercises | cosmetic | 4 | Start a workout with five exercises: the line at the top shows five separate groups, each cut into its sets |
 
 ## Plan
-- [ ] Failing test for the carried weight (test-only commit)
-- [ ] Carry the weight; strip; note; flow; docs; feature entries
+- [x] Failing test for the carried weight (test-only commit)
+- [x] Carry the weight; strip; note; flow; docs; feature entries (F063–F065)
 - [ ] Emulator checks, change review, full suite
 
 ## Decisions
@@ -39,5 +39,17 @@ table layout, the controls, the button, the finished and conflict screens. No ne
   a set whose weight differs from what was offered for it becomes the offer for the rest. So a
   correction, Undo and a restart all give the same answer.
 
+- The placeholder sets of one older `WorkoutStateTest` case now use the offered weight (30, not 1):
+  under the new rule a placeholder weight reads as a change. Its assertions are unchanged.
+
+## Verification
+- `scripts/check`: passed.
+- `scripts/e2e` with weight-carry, logger-swipe-exercise, logger-advance-undo, remaining-exercises,
+  logged-set-survives-kill: 5/5.
+- Emulator, synthetic account, offline with a temporary local note (removed afterwards): the note
+  ends in two lines and opens in full; at font scale 1.5 the button stays in view; five grouped
+  segments; a changed weight is offered for the next set.
+- Not verified: TalkBack, a real published coach note, the phone.
+
 ## Handoff
-Next: the failing test.
+Next: change review, then the full suite.

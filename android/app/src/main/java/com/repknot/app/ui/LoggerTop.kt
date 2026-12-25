@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** One segment per exercise, the current one split by set, then the elapsed time. A tap opens the list. */
+/** Every exercise as a group of its sets, the current one brighter, then the elapsed time. A tap opens the list. */
 @Composable
 internal fun ProgressLine(session: WorkoutUiState.Session, currentId: String?, now: () -> Long, open: () -> Unit,
                           modifier: Modifier = Modifier) {
@@ -43,13 +43,11 @@ internal fun ProgressLine(session: WorkoutUiState.Session, currentId: String?, n
             stateDescription = position
         }
         .clickable(role = Role.Button, onClick = open),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         session.exercises.forEach { exercise ->
-            val done = exercise.sets.size
-            if (exercise.row.id == currentId) SetSegments(done, exercise.row.plannedSets, Modifier.weight(2.8f), 10)
-            else Segment(done.toFloat() / (exercise.row.plannedSets?.takeIf { it > 0 } ?: 1), Modifier.weight(1f), 6)
+            SetSegments(exercise.sets.size, exercise.row.plannedSets, exercise.row.id == currentId, Modifier.weight(1f))
         }
-        Text(elapsed, Modifier.padding(start = 8.dp).widthIn(min = 48.dp), fontSize = 15.sp, maxLines = 1)
+        Text(elapsed, Modifier.padding(start = 4.dp).widthIn(min = 48.dp), fontSize = 15.sp, maxLines = 1)
     }
 }
 
@@ -101,17 +99,22 @@ internal fun LoggerHeader(name: String, light: Boolean, end: HeaderEnd, next: ()
     }
 }
 
+/** One segment per planned or logged set, rounded as a group. */
 @Composable
-internal fun SetSegments(done: Int, planned: Int?, modifier: Modifier, height: Int) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        repeat(maxOf(planned ?: 0, done, 1)) { Segment(if (it < done) 1f else 0f, Modifier.weight(1f), height) }
+private fun SetSegments(done: Int, planned: Int?, current: Boolean, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val waiting = colors.onSurface.copy(alpha = if (current) 0.34f else 0.16f)
+    Row(modifier.height(7.dp).clip(RoundedCornerShape(4.dp)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        repeat(maxOf(planned ?: 0, done, 1)) {
+            Box(Modifier.weight(1f).fillMaxHeight().background(if (it < done) colors.primary else waiting))
+        }
     }
 }
 
+/** The coach's note for this exercise, cut to two lines; the sheet it opens has every note in full. */
 @Composable
-private fun Segment(fraction: Float, modifier: Modifier, height: Int) {
-    Box(modifier.height(height.dp).clip(RoundedCornerShape(height.dp / 2))
-        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f))) {
-        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).background(MaterialTheme.colorScheme.primary))
-    }
+internal fun CoachLine(text: String, open: () -> Unit) {
+    Text(stringResource(R.string.coach_line, text), Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = open)
+        .padding(top = 2.dp, bottom = 8.dp), style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.primary, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
