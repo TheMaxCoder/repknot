@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.em
 import com.repknot.app.*
 import com.repknot.app.R
 import com.repknot.app.ui.theme.GlassSurface
+import com.repknot.app.ui.theme.RestOvertime
 import com.repknot.data.CheckInRow
 import com.repknot.domain.BodySummary
 import com.repknot.domain.BodyVerdict
@@ -108,9 +109,12 @@ private fun WaistChart(progress: ProgressUiState, body: BodySummary, card: Waist
                         stringResource(R.string.home_chart_goal, measure(body.goalCm)), card.highlightFrom)
                 }
             }
-            rateLine(body).takeIf { it.isNotEmpty() }?.let { Text(it, style = homeText(13.5f)) }
+            val stalled = card.tag == WaistTag.FLAT || card.tag == WaistTag.UP
+            longRateLine(body, stalled).takeIf { it.isNotEmpty() }?.let { Text(it, style = homeText(13.5f)) }
             recentRateLine(body).takeIf { it.isNotEmpty() }?.let { Text(it, color = muted, style = homeText(13f)) }
-            verdictLine(body, progress.declines, progress.recentDip).takeIf { it.isNotEmpty() }?.let {
+            // A flat month under an "On track" verdict would say both at once: the flag speaks then.
+            if (stalled) card.advice?.let { Text(adviceText(it, progress.today), color = RestOvertime, style = homeText(13.5f)) }
+            else verdictLine(body, progress.declines, progress.recentDip).takeIf { it.isNotEmpty() }?.let {
                 Text(it, style = homeText(13.5f), color = when (body.verdict) {
                     BodyVerdict.TOO_FAST, BodyVerdict.STALLED -> MaterialTheme.colorScheme.error
                     BodyVerdict.ON_TRACK, BodyVerdict.GOAL_REACHED -> MaterialTheme.colorScheme.primary

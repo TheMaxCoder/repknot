@@ -29,6 +29,10 @@ fun rateLine(s: BodySummary): String {
     val rate = waist.perWeek ?: return "Not enough check-ins for a trend (needs 3 different weeks)"
     return "${signed(rate)} cm/week over ${waist.weeks} weeks" + (s.goalDate?.let { " · ${number(s.goalCm)} cm around ${date(it)}" } ?: "")
 }
+/** The long trend; while the waist is flagged flat or rising it drops the goal date, which the
+ *  trend still projects from the weeks before. */
+fun longRateLine(s: BodySummary, stalled: Boolean): String = rateLine(if (stalled) s.copy(goalDate = null) else s)
+
 /** The fast-reacting 4-week rate, shown beside the longer trend so a recent stall stays visible. */
 fun recentRateLine(s: BodySummary): String {
     val waist = s.waist ?: return ""

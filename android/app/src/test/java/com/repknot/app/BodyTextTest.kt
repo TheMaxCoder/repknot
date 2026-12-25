@@ -41,6 +41,10 @@ class BodyTextTest {
         assertEquals("Goal reached — time to set the next phase.", verdictLine(s.copy(verdict = BodyVerdict.GOAL_REACHED), 0, false))
         assertEquals("", verdictLine(s.copy(verdict = BodyVerdict.NOT_ENOUGH_DATA), 0, false))
     }
+    @Test fun aStalledWaistDropsTheGoalDateFromTheLongTrend() {
+        assertEquals("−0.6 cm/week over 12 weeks · 80 cm around Dec 20", longRateLine(s, stalled = false))
+        assertEquals("−0.6 cm/week over 12 weeks", longRateLine(s, stalled = true))
+    }
     @Test fun rowsAndParsing() {
         val row = CheckInRow("id", "2026-10-31", 74.6, 91.5, pending = true)
         assertEquals("Oct 31 · 74.6 kg · 91.5 cm · waiting to upload", checkInLine(row))

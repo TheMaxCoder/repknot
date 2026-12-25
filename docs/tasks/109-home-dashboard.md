@@ -147,6 +147,10 @@ still hold.
 - Sol reviewed the state code (2026-12-25): six fixes taken (guarded Start at the write, stale
   Reorder, two check-in forms, a draft crossing midnight, future readings, logger takeover); the
   −0.1 boundary stays, matching the existing verdict.
+- Two contradictions seen on the built screens are resolved: the review card shows its own result
+  only when the page's marks have nothing to compare (it counted by stricter rules), and the Body
+  page shows the flag's advice instead of "On track" and no goal date while the waist is flat or
+  rising.
 - The owner said (2026-12-25) they never edit a finished workout or its notes, so the Workout
   screen is read-only, as the approved drawing shows and the architecture notes already claim.
 - Astra reviewed the plan (2026-12-25): ten findings, all taken (wrong-workout actions, current

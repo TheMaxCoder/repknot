@@ -216,7 +216,7 @@ private fun waistTagText(tag: WaistTag, weeks: Int?): String = when (tag) {
 }
 
 @Composable
-private fun adviceText(advice: WaistAdvice, today: LocalDate): String = when (advice) {
+internal fun adviceText(advice: WaistAdvice, today: LocalDate): String = when (advice) {
     is WaistAdvice.Flat -> advice.since?.let { stringResource(R.string.home_advice_flat_since, sinceText(it)) }
         ?: pluralStringResource(R.plurals.home_advice_flat_weeks, advice.weeks ?: 0, advice.weeks ?: 0)
     is WaistAdvice.Up -> advice.since?.let { stringResource(R.string.home_advice_up_since, sinceText(it)) }

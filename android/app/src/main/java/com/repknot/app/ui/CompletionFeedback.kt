@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.repknot.domain.ExerciseFinding
@@ -13,34 +12,23 @@ import com.repknot.app.ui.theme.GlassSurface
 @Composable
 internal fun CompletionFeedback(session: WorkoutUiState.Session, review: WorkoutReview) {
     var expanded by rememberSaveable(session.row.id) { mutableStateOf(false) }
-    val sets = session.exercises.sumOf { it.sets.size }
     val logged = session.exercises.count { it.sets.isNotEmpty() }
     val total = session.exercises.size
-    val setCount = if (sets == 1) "1 set" else "$sets sets"
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     GlassSurface(MaterialTheme.shapes.large) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Workout review", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary)
-                Text(listOfNotNull(setCount, review.minutes?.let { "$it min" }).joinToString(" · "),
-                    style = MaterialTheme.typography.labelMedium, color = muted)
+            Text("Workout review", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            // With matches, the page's own marks say what moved; a second count here, on the review's
+            // stricter rules, contradicted them (task 109). Without any, the card says why.
+            if (review.session.isEmpty()) {
+                Text(when {
+                    logged == 0 -> "No sets logged"
+                    total == 1 -> "1 exercise logged"
+                    else -> "$logged of $total exercises logged"
+                }, style = MaterialTheme.typography.titleMedium)
+                Text(review.summary, style = MaterialTheme.typography.bodySmall, color = muted)
             }
-            val matched = review.session.size
-            val headline = when {
-                matched > 0 -> review.summary
-                logged == 0 -> "No sets logged"
-                total == 1 -> "1 exercise logged"
-                else -> "$logged of $total exercises logged"
-            }
-            Text(headline, style = MaterialTheme.typography.titleMedium)
-            val detail = when {
-                matched == 0 -> review.summary
-                logged == 1 -> "Compared with the previous match"
-                else -> "$matched of $logged exercises matched"
-            }
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = muted)
             HorizontalDivider(Modifier.padding(vertical = 4.dp))
             Text("Last 7 days · ${review.week}", style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(horizontal = 0.dp)) {
