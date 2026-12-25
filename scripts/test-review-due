@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Exercise the change-review line of scripts/review-due on a fixture repository.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/scripts" "$tmp/docs/reviews/push"
+cp scripts/review-due "$tmp/scripts/"
+cd "$tmp"
+export REPKNOT_HEALTH_DIR="$tmp/no-health"
+g() { git -c user.name=test -c user.email=test -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
+g init -q -b main
+commit() { mkdir -p "$(dirname "$1")"; echo "$2" >> "$1"; g add "$1"; g commit -qm "$2"; git rev-parse --short HEAD; }
+report() { echo "Range: \`$1..$2\` (n commits) · Reviewer: test" > "docs/reviews/push/$2.md"; }
+due() { scripts/review-due | grep -c 'no change review has seen' || true; }
+silent() { [ "$(due)" = 0 ] || { echo "$1: expected no change-review reminder" >&2; exit 1; }; }
+warns() { [ "$(due)" = 1 ] || { echo "$1: expected a change-review reminder" >&2; exit 1; }; }
+
+pushed=$(commit app.kt pushed)
+git update-ref refs/remotes/origin/main "$pushed"
+silent 'nothing to push'
+first=$(commit app.kt first)
+warns 'unreviewed code'
+report "$pushed" "$first"
+silent 'reviewed to the tip'
+commit docs/status.md triage > /dev/null
+notes=$(commit docs/status.md handoff)
+silent 'notes after a review'
+second=$(commit app.kt second)
+warns 'code after the last review'
+report "$notes" "$second"
+silent 'the next review starts after notes-only commits'
+third=$(commit scripts/tool third)
+fourth=$(commit app.kt fourth)
+report "$third" "$fourth"
+warns 'a review that starts after unreviewed code'
+report "$second" "$third"
+silent 'the skipped code reviewed afterwards'
+echo 'test-review-due: ok'
