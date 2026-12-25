@@ -42,9 +42,9 @@
       "Back returns to the list"
     ],
     "check": "e2e/history-opens-workout.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "2f39a4157497a6944980ed8bf1af8d84bd724421",
+    "verified_by": "docs/reviews/push/2026-12-25-2f39a41.md",
     "owner_check": "pending"
   },
   {
@@ -132,9 +132,9 @@
       "See trends per week, the verdict and the estimated goal date"
     ],
     "check": "test:domain:com.repknot.domain.BodyTest",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "passes": false,
+    "verified_at": "2f39a4157497a6944980ed8bf1af8d84bd724421",
+    "verified_by": "docs/reviews/push/2026-12-25-2f39a41.md",
     "owner_check": "pending"
   },
   {
@@ -161,9 +161,9 @@
       "Home shows the check-in as due"
     ],
     "check": "test:app:com.repknot.app.CheckInReminderTest",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "passes": false,
+    "verified_at": "2f39a4157497a6944980ed8bf1af8d84bd724421",
+    "verified_by": "docs/reviews/push/2026-12-25-2f39a41.md",
     "owner_check": "pending"
   },
   {
@@ -985,9 +985,9 @@
       "On Monday Home offers the first workout; on Sunday it shows a rest day"
     ],
     "check": "test:domain:com.repknot.domain.WeekPlanTest",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "2f39a4157497a6944980ed8bf1af8d84bd724421",
+    "verified_by": "docs/reviews/push/2026-12-25-2f39a41.md",
     "owner_check": "pending"
   },
   {
@@ -1056,9 +1056,9 @@
       "The weight is not recorded and the card says it was logged today"
     ],
     "check": "e2e/check-in-card.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "2f39a4157497a6944980ed8bf1af8d84bd724421",
+    "verified_by": "docs/reviews/push/2026-12-25-2f39a41.md",
     "owner_check": "pending"
   },
   {
@@ -1098,9 +1098,9 @@
       "Back returns to the same exercise with the same values"
     ],
     "check": "e2e/logger-past-sessions.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "2f39a4157497a6944980ed8bf1af8d84bd724421",
+    "verified_by": "docs/reviews/push/2026-12-25-2f39a41.md",
     "owner_check": "pending"
   },
   {
@@ -1112,9 +1112,9 @@
       "It offers Copy and no Done, Upload, Retry or Discard; the running workout is unchanged"
     ],
     "check": "e2e/past-weeks-while-running.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "2f39a4157497a6944980ed8bf1af8d84bd724421",
+    "verified_by": "docs/reviews/push/2026-12-25-2f39a41.md",
     "owner_check": "pending"
   }
 ]
