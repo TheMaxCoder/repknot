@@ -19,8 +19,8 @@ internal fun CompletionFeedback(session: WorkoutUiState.Session, review: Workout
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Workout review", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            // With matches, the page's own marks say what moved; a second count here, on the review's
-            // stricter rules, contradicted them (task 109). Without any, the card says why.
+            // The page's own marks say what moved; a second verdict here, on the review's stricter
+            // rules, contradicted them (task 109). With nothing to compare, the card says why.
             if (reviewSaysWhy(review.session.size, marked)) {
                 Text(when {
                     logged == 0 -> "No sets logged"

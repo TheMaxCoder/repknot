@@ -50,8 +50,9 @@ internal data class WorkoutPageModel(val title: String, val date: LocalDate?, va
     val down get() = changes.count { it < 0 }
 }
 
-/** Whether the review card gives its own headline: [matched] by its rules, [marked] by the page's. */
-internal fun reviewSaysWhy(matched: Int, marked: Int): Boolean = matched == 0
+/** Whether the review card says what was logged and why nothing compares: only when neither its
+ *  stricter rules ([matched]) nor the page's marks ([marked]) found anything to compare. */
+internal fun reviewSaysWhy(matched: Int, marked: Int): Boolean = matched == 0 && marked == 0
 
 /** How far up or down; 0 for the same, null with no earlier set to compare with. */
 internal fun Moved.change(): Double? = when (this) {
