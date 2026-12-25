@@ -26,10 +26,15 @@ app keeps wallpaper colours, its glass cards and Google Sans Flex.
 - The week strip shows one box per program workout in order: done boxes show the weekday, the
   selected or suggested one says "Today", the remaining ones show the following weekdays up to
   Saturday while days last. Tapping any box selects that workout for today.
+- A current workout (running, finished but not Done, or in conflict) takes precedence: the main
+  card is that workout and the boxes offer no Start (a done box still opens its workout) until it
+  is Done or discarded, because Start refuses while one is current.
 
 ### Home, top to bottom
 1. Header: weekday, date and "n of m done", "past weeks" link; "Coach" button when a brief exists
-   (accented while unseen); a quiet cloud-done mark only when nothing waits to upload and signed in.
+   (accented while unseen); a quiet cloud-done mark only when the account is positively signed in
+   (not loading or unconfigured) and nothing is unsent: no unpushed workout (the current finished
+   one included), conflict, pending check-in or queued check-in deletion.
 2. Existing exception rows (conflict, refused, failed or waiting uploads), only when they apply.
 3. Week strip.
 4. Check-in card when due (reminder days, before noon, not yet logged), opened by the reminder or by
@@ -51,31 +56,44 @@ app keeps wallpaper colours, its glass cards and Google Sans Flex.
 - "Reorder" opens the existing editor on a draft of today's workout; closing it returns to Home,
   which shows the draft with "Reset". Start creates the session from exactly what Home shows.
   The draft is dropped when another workout is selected, the date changes, or the program version
-  changes (the existing message shows, and a queued Start starts nothing).
+  changes (the existing message shows), and the editor and its removal undo are cleared with it.
+- The local date is read again on resume and at midnight. Every Start, edited or not, checks under
+  the action lock that the date, program version, selected workout and draft on screen are still
+  the current ones; otherwise it starts nothing.
 
 ### Waist flag
 - From the last 4 weeks (at least 4 readings over 14+ days): rising above 0.1 cm a week "Up", within
-  ±0.1 "Flat for N weeks" (N = longest trailing window of 4 to 12 weeks that is still not falling),
-  else "Going down" with the long-trend goal date. Too little recent data falls back to the existing
+  ±0.1 "Flat for N weeks", else "Going down" with the long-trend goal date. N is 4, or a longer
+  window up to 12 only if it has a reading at least N-1 weeks old and is still flat (or up). Too little recent data falls back to the existing
   12-week verdict. "Too fast" and "Goal reached" keep priority. Trend, goal date and their 12-week
   method do not change.
 
 ### Check-in card
 - Two dials, weight (0.1 kg) and waist (0.25 cm), start at the last readings, dimmed. A dimmed value
-  is not saved: swipe it, or tap and confirm, to set it. Save stores only set values, dated today.
-  "Other date or a note" opens the existing dialog.
+  is not saved: swipe it, or tap and confirm, to set it. Save stores only set values, dated today,
+  once per opening (the card shows "Saved" briefly, so a double tap cannot add a second entry).
+  "Other date or a note" opens the existing dialog with the set values filled in. With no earlier
+  reading a dial is empty until typed.
 
 ### Pages
-- Body: status, waist chart with goal, weight chart, check-ins (swipe to delete, with the existing
-  confirmation), Check in.
-- Strength: dip alert, search, lifts grouped Ready to move up, Slipping, Holding, Not trained
-  recently, with a small trend line and last top set; every recorded exercise is findable.
-- Exercise: status, best and last, "at <load> for N sessions since <date>", chart of the top
-  weight over the last 12 sessions with that set's reps, sessions with one row per set, coach note.
+- Body: status, waist chart with goal, weight chart, the existing rate, goal-date and verdict
+  lines, check-ins (swipe to delete with the existing confirmation; swipe state keyed by row id,
+  Cancel restores the row, "waiting to upload" and the queued-deletion line stay), Check in.
+- Strength: dip alert, search, Progress's existing groups (Needs a look, Ready to move up,
+  Improving, Holding steady, Not enough data yet, Not trained recently) with a small trend line and
+  last top set; every recorded exercise is findable, also those Progress cannot judge. Home's "go
+  up" and "slipping" marks are the "Ready to move up" and "Needs a look" groups, nothing else.
+- Exercise: status and reason, best and last, "at <load> for N sessions since <date>", chart of the
+  top weight over the last 12 sessions with that set's reps, coach note, and every recorded session
+  (all units, light days labelled, imported notes hidden as today) with one row per set, linked to
+  its workout. Calculations use comparable exposures; the list uses the full records.
 - Past weeks: recorded workouts grouped by week; upload state only when not uploaded.
 - Workout: one screen for a just-finished and a past workout: date, minutes, sets, upload state or
-  conflict choice, Copy, notes, exercises with sets and last time; Done (or Upload) and the
-  review card for the current one; refused-upload discard as today.
+  conflict choice, notes, exercises with sets and last time (only from sessions before the shown
+  one). Every action takes the shown workout's id. Only the current finished one offers session
+  notes and Light day editing, Upload/Retry, Done and the review card, and has no Copy (owner
+  removed it); any other workout is read-only with Copy from the recorded snapshot, conflict
+  choice and refused-upload discard. A pure rule decides which actions show.
 - Logger exercise sheet: "Past sessions" opens that exercise's page. Nothing else changes.
 
 ## Removed
@@ -96,8 +114,14 @@ the logger's layout and controls, `supabase/`, `private-data/`. No new dependenc
 | The check-in card saves the previous values as today's measurement | false body data and trend | 2, 4 | `CheckInDraftTest`: untouched values are not saved; `e2e/check-in-card.yaml`: Save is disabled until a value is set |
 | An edited draft is lost, or starts after the day, workout or program changed | wrong sets started | 2, 4 | `HomeDraftTest`; `e2e/edit-from-all-done.yaml` reorders from Home and starts |
 | Opening past sessions from the logger loses unlogged values or the open exercise | wrong set logged | 4 | `e2e/logger-past-sessions.yaml`: change reps, open, Back: same exercise and values |
-| A finished workout cannot be Done, uploaded or resolved from the new screen | stuck workout or lost upload | 2, 4 | `e2e/workout-review.yaml`; conflict and Upload branches kept from the current screen |
+| Opening an old workout while another runs changes, uploads or ends the wrong one, or a finished one cannot be Done or resolved | lost or wrong record | 2, 4 | `WorkoutPageActionsTest` (status x current x refused); `e2e/past-weeks-while-running.yaml`; `e2e/workout-review.yaml` |
 | Deleting a check-in by swipe skips the confirmation | data loss | 4 | `e2e/delete-synced-check-in.yaml` confirms the dialog |
+
+## Feature list
+Mark removed (check null, passes false, as for Quick input): F001, F004, F012, F014, F016, F019,
+F020, F027, F041, F048. Append new entries for the behaviour that replaces them, the waist flag,
+the check-in card, the exercise page and the logger link. F003, F008, F009, F039, F042 and F049
+still hold.
 
 ## Plan
 - [ ] 1. Domain rules with JVM tests: week plan, waist status, exercise trend
@@ -110,9 +134,12 @@ the logger's layout and controls, `supabase/`, `private-data/`. No new dependenc
 - The waist status the app had ("On track" / "Stalled") uses the 12-week trend only, so a flat
   month after a steady fall still reads "On track". The 4-week flag is added beside it.
 - `todaysWorkout` stays: data tests use it to prove history rotation across sync.
+- Astra reviewed the plan (2026-12-25): ten findings, all taken (wrong-workout actions, current
+  workout precedence, double check-in, swipe delete, date and Start checks, the cloud mark,
+  action-branch tests, feature entries, history comparisons and groups, the "N weeks" claim).
 
 ## Verification
 (to fill in)
 
 ## Handoff
-Exact next action: independent review of this plan, then step 1.
+Exact next action: step 1 (domain rules), then step 2.
