@@ -12,9 +12,9 @@ remote="${1:-origin}"
 unreviewed_code() {  # changed non-doc files not covered by a chain of change reviews
   # A report covers start..end. Coverage starts at the remote tip and only advances through a
   # report whose end is after the covered point and whose start leaves no code between: at or
-  # before that point, or after it with only docs/ changed in the skipped commits (a saved report,
+  # before that point, or after it when every skipped commit changed only docs/ (a saved report,
   # a handoff). So a partial review (scripts/change-review <later-base>) cannot hide unreviewed code.
-  local covered="$remote/main" ranges moved start end
+  local covered="$remote/main" ranges moved start end skipped
   ranges="$(sed -n 's/^Range: `\([0-9a-f]*\)\.\.\([0-9a-f]*\)`.*/\1 \2/p' docs/reviews/push/*.md 2>/dev/null)"
   moved=1
   while [ "$moved" = 1 ]; do
@@ -23,7 +23,8 @@ unreviewed_code() {  # changed non-doc files not covered by a chain of change re
       [ -n "$start" ] || continue
       git merge-base --is-ancestor "$start" "$covered" 2>/dev/null ||
         { git merge-base --is-ancestor "$covered" "$start" 2>/dev/null &&
-          git diff --quiet "$covered" "$start" -- . ':!docs' 2>/dev/null; } || continue
+          skipped="$(git log -m --no-renames --format= --name-only "$covered..$start" -- . ':!docs' 2>/dev/null)" &&
+          [ -z "$skipped" ]; } || continue
       git merge-base --is-ancestor "$end" HEAD 2>/dev/null || continue
       [ "$(git rev-parse "$end" 2>/dev/null)" = "$(git rev-parse "$covered")" ] && continue
       git merge-base --is-ancestor "$covered" "$end" 2>/dev/null || continue
