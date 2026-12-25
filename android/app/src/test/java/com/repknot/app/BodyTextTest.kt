@@ -45,6 +45,12 @@ class BodyTextTest {
         assertEquals("−0.6 cm/week over 12 weeks · 80 cm around Dec 20", longRateLine(s, stalled = false))
         assertEquals("−0.6 cm/week over 12 weeks", longRateLine(s, stalled = true))
     }
+    @Test fun aFallingWaistIsNotToldToTightenTheDeficit() {
+        val stalled = s.copy(verdict = BodyVerdict.STALLED)
+        assertEquals("", pageVerdict(stalled, WaistTag.DOWN, 0, false))
+        assertEquals(verdictLine(stalled, 0, false), pageVerdict(stalled, null, 0, false))
+        assertEquals(verdictLine(s, 0, false), pageVerdict(s, WaistTag.DOWN, 0, false))
+    }
     @Test fun rowsAndParsing() {
         val row = CheckInRow("id", "2026-10-31", 74.6, 91.5, pending = true)
         assertEquals("Oct 31 · 74.6 kg · 91.5 cm · waiting to upload", checkInLine(row))

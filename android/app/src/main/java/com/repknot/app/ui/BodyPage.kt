@@ -114,7 +114,7 @@ private fun WaistChart(progress: ProgressUiState, body: BodySummary, card: Waist
             recentRateLine(body).takeIf { it.isNotEmpty() }?.let { Text(it, color = muted, style = homeText(13f)) }
             // A flat month under an "On track" verdict would say both at once: the flag speaks then.
             if (stalled) card.advice?.let { Text(adviceText(it, progress.today), color = RestOvertime, style = homeText(13.5f)) }
-            else verdictLine(body, progress.declines, progress.recentDip).takeIf { it.isNotEmpty() }?.let {
+            else pageVerdict(body, card.tag, progress.declines, progress.recentDip).takeIf { it.isNotEmpty() }?.let {
                 Text(it, style = homeText(13.5f), color = when (body.verdict) {
                     BodyVerdict.TOO_FAST, BodyVerdict.STALLED -> MaterialTheme.colorScheme.error
                     BodyVerdict.ON_TRACK, BodyVerdict.GOAL_REACHED -> MaterialTheme.colorScheme.primary

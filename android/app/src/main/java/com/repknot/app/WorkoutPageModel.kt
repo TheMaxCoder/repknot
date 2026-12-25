@@ -60,7 +60,7 @@ internal fun Moved.change(): Double? = when (this) {
     is Moved.Reps -> change
     is Moved.Seconds -> change.toDouble()
     Moved.Same -> 0.0
-    Moved.First -> null
+    Moved.First, Moved.Unknown -> null
 }
 
 /** [history]: every session in order, for "last time", which looks only before the shown workout. */

@@ -110,9 +110,12 @@ class BodyTest {
             status(weekly(80.0, 81.0, 82.0, 83.0, 84.0, 86.0, 86.0, 86.0, 86.0, 86.0)))
     }
 
-    @Test fun readingsSpanningTwoWeeksClaimFourWeeksNotTwelve() {
+    @Test fun readingsSpanningTwoWeeksClaimThreeWeeksNotFour() {
         val checkIns = listOf(15L, 10L, 5L, 0L).map { CheckIn(today.minusDays(it), null, 86.0) }
-        assertEquals(WaistStatus(WaistTrend.FLAT, 4, today.minusDays(15)), status(checkIns))
+        assertEquals(WaistStatus(WaistTrend.FLAT, 3, today.minusDays(15)), status(checkIns))
+        // A reading three weeks old is in the fourth week.
+        val longer = listOf(21L, 10L, 5L, 0L).map { CheckIn(today.minusDays(it), null, 86.0) }
+        assertEquals(WaistStatus(WaistTrend.FLAT, 4, today.minusDays(21)), status(longer))
     }
 
     @Test fun aLongerStretchNeedsAReadingInTheWeekItAdds() {

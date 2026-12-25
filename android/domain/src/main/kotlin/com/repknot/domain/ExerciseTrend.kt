@@ -23,6 +23,8 @@ sealed interface Moved {
     data object Same : Moved
     /** No earlier set to compare with. */
     data object First : Moved
+    /** There is an earlier set, but a value needed to compare is missing. */
+    data object Unknown : Moved
 }
 
 /** [sets] today against [last] time's, which share a unit: the load first, else reps, else seconds. */

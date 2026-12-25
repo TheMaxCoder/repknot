@@ -82,6 +82,17 @@ class ExerciseTrendTest {
         assertEquals(Moved.First, moved(listOf(set(20.0)), emptyList()))
     }
 
+    @Test fun aMissingValueIsNotCalledTheSame() {
+        // A weighted set with no load recorded, then or now.
+        assertEquals(Moved.Unknown, moved(listOf(set(null, 8.0)), listOf(set(20.0, 8.0))))
+        assertEquals(Moved.Unknown, moved(listOf(set(20.0, 8.0)), listOf(set(null, 8.0))))
+        assertEquals(Moved.Unknown, moved(listOf(set(null, 8.0)), listOf(set(null, 8.0))))
+        assertEquals(Moved.Unknown, moved(listOf(set(20.0, null)), listOf(set(20.0, 8.0))))
+        // Bodyweight work names no load, so its reps still compare.
+        val body = listOf(set(null, 8.0, LoadUnit.BODYWEIGHT))
+        assertEquals(Moved.Same, moved(body, body))
+    }
+
     @Test fun sessionsAtTheLatestLoadAreCountedPastLightOnes() {
         val result = trend(
             session(0, set(25.0)), session(7, set(22.5)), session(14, set(25.0)),

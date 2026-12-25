@@ -554,6 +554,7 @@ internal fun movedText(moved: Moved): String {
         is Moved.Seconds -> stringResource(R.string.home_change_seconds, sign(moved.change.toDouble()), abs(moved.change))
         Moved.Same -> stringResource(R.string.home_same)
         Moved.First -> stringResource(R.string.home_first_time)
+        Moved.Unknown -> stringResource(R.string.home_not_compared)
     }
 }
 
