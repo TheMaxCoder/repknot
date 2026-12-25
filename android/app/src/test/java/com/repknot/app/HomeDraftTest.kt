@@ -112,6 +112,38 @@ class HomeDraftTest {
         assertTrue(stillShown(tapped, refreshed))
     }
 
+    @Test fun reorderAfterResetEditsTheCardAsItIsNow() {
+        val edited = openEditor(null, shown()).change { moveTo(it, base[2].id, 0) }.copy(editing = false)
+        val tapped = shown(edited.rows!!)
+        // Reset ran first: the card is the program's again, and the discarded rows stay discarded.
+        val opened = editorFor(edited.reset(), shown(), tapped)!!
+        assertEquals(base, opened.rows)
+        assertTrue(opened.editing)
+        // Nothing ran in between: the edits are kept.
+        assertEquals(edited.rows, editorFor(edited, shown(edited.rows), tapped)!!.rows)
+        // By now Home shows something else, or nothing.
+        assertNull(editorFor(edited, shown(key = "pull"), tapped))
+        assertNull(editorFor(edited, shown(date = monday.plusDays(1)), tapped))
+        assertNull(editorFor(edited, shown(programId = "p2"), tapped))
+        assertNull(editorFor(edited, null, tapped))
+    }
+
+    @Test fun clearingThePickDropsItsDraftAndRemovalUndo() {
+        val removed = openEditor(null, shown()).without(base[1].id)
+        assertNotNull(removed.removed)
+        assertNull(unpicked(removed, "push"))
+        // A clear queued for a box that is no longer picked does nothing.
+        assertSame(removed, unpicked(removed, "pull"))
+        assertNull(unpicked(null, "push"))
+    }
+
+    @Test fun startWritesOnlyForTheDayAndVersionItRead() {
+        assertTrue(stillCurrent(monday, monday, "p1", "p1"))
+        assertFalse(stillCurrent(monday, monday.plusDays(1), "p1", "p1"))
+        assertFalse(stillCurrent(monday, monday, "p1", "p2"))
+        assertFalse(stillCurrent(monday, monday, "p1", null))
+    }
+
     @Test fun startStoresTheShownRowsUnderTheNewWorkoutWithTheirOwnIds() {
         var next = 0
         val rows = shown(moveTo(base, base[2].id, 0))

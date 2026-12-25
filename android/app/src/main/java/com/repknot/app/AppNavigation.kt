@@ -36,16 +36,23 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
     var focus by rememberSaveable(stateSaver = focusSaver) { mutableStateOf(LoggerFocus()) }
     val session = workoutState as? WorkoutUiState.Session
     LaunchedEffect(session?.row?.id, workoutState is WorkoutUiState.Loading) {
+        // Start can finish after another page was opened over Home.
+        if (focus.takesOver(session?.row?.id)) nav = NavigationState()
         focus = focus.sessionLoaded(session?.row?.id, workoutState is WorkoutUiState.Loading)
     }
     // Home shows the check-in until it is closed: asked for by the reminder, or on Home itself.
     var checkInAsked by rememberSaveable { mutableStateOf(false) }
+    var bodyDialog by rememberSaveable { mutableStateOf(false) }
     // Reminder tap: Home with the check-in asked for; a running workout is kept (like Back).
     LaunchedEffect(checkInRequested) {
         if (checkInRequested) {
             focus = focus.reminderOpened(workoutState is WorkoutUiState.Loading)
             nav = NavigationState()
             checkInAsked = true
+            // A check-in form left open on Body or Strength would save its old values later.
+            bodyDialog = false
+            holder.removeState("body")
+            holder.removeState("strength")
             workout.closeEditor()
             checkInOpened()
         }
@@ -61,7 +68,6 @@ fun AppNavigation(workout: WorkoutViewModel, progress: ProgressViewModel,
             }
         }
     }
-    var bodyDialog by rememberSaveable { mutableStateOf(false) }
     val route = nav.route
     // A page opened from the logger lies over it and pops back to it.
     val showingLogger = route == null && session != null && focus.focused

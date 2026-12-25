@@ -264,15 +264,24 @@ class WorkoutViewModel(
     /** The date is read again on resume and at midnight; a new day drops Home's choice and draft. */
     fun refreshDate() { date.value = today() }
 
-    /** Tapping a week box makes that workout today's; another box drops the draft's edits. */
-    fun select(key: String) = action {
-        val program = homeProgram() ?: return@action
-        if (program.workouts.any { it.key == key }) homeChoice.value = pick(homeChoice.value, program.id, date.value, key)
+    /** Tapping a week box makes that workout today's; another box drops the draft's edits. A tap on
+     *  the boxes of another day or program version does nothing. */
+    fun select(key: String) {
+        val shown = (state.value as? WorkoutUiState.Home)?.week ?: return
+        action {
+            val program = homeProgram() ?: return@action
+            if (program.id != shown.programId || date.value != shown.plan.today) return@action
+            if (program.workouts.any { it.key == key }) homeChoice.value = pick(homeChoice.value, program.id, date.value, key)
+        }
     }
-    /** Reorder: the editor opens on a draft of the shown workout. */
-    fun edit(shown: HomeWorkout) = action {
-        if (homeProgram()?.id == shown.programId && date.value == shown.date)
-            homeChoice.value = openEditor(homeChoice.value, shown)
+    /** The picked box tapped again, or Back on Home: the day's own card returns. */
+    fun unpick(key: String) = action { homeChoice.update { unpicked(it, key) } }
+    /** Reorder: the editor opens on a draft of the shown workout, as it is when this runs. */
+    fun edit(tapped: HomeWorkout) = action {
+        val program = homeProgram() ?: return@action
+        val day = date.value
+        val choice = stillApplying(homeChoice.value, program.id, day)
+        editorFor(choice, currentCard(program, day, choice), tapped)?.let { homeChoice.value = it }
     }
     fun closeEditor() = action { homeChoice.update { it?.copy(editing = false) } }
     /** Home shows the program's rows again. */
@@ -285,6 +294,14 @@ class WorkoutViewModel(
         return reference.activeProgram()
     }
 
+    /** Home's card as it would be now; the caller holds the action lock. */
+    private suspend fun currentCard(program: Program, day: LocalDate, choice: HomeChoice?): HomeWorkout? {
+        val history = sessions.history()
+        val rows = sessions.allSessions()
+        return shownWorkout(program, homeWeek(program, null, day, history, rows), choice, history, rows,
+            reference.activeExercises())
+    }
+
     /** Abandons the current workout if it never left the phone (see SessionDao.discard); back to today's workout. */
     fun discard() = action {
         val id = current.get() ?: return@action
@@ -294,18 +311,23 @@ class WorkoutViewModel(
     fun start(tapped: HomeWorkout) = action {
         if (current.get() != null) return@action
         refreshDate()
+        val day = date.value
         val program = reference.activeProgram()
-        val choice = stillApplying(homeChoice.value, program?.id, date.value)
+        val choice = stillApplying(homeChoice.value, program?.id, day)
         if (program == null || program.id != tapped.programId) {
             mutableError.value = R.string.home_program_changed
             return@action
         }
-        val history = sessions.history()
-        val rows = sessions.allSessions()
-        val week = homeWeek(program, null, date.value, history, rows)
-        if (!stillShown(tapped, shownWorkout(program, week, choice, history, rows, reference.activeExercises()))) return@action
+        if (!stillShown(tapped, currentCard(program, day, choice))) return@action
         val id = uuid()
-        val row = startRows(id, date.value, program, program.workouts.first { it.key == tapped.key }, ::uuid).first
+        val row = startRows(id, day, program, program.workouts.first { it.key == tapped.key }, ::uuid).first
+        // A sync or midnight can land while the reads above wait: look again right before writing.
+        val activeId = reference.activeProgram()?.id
+        if (!stillCurrent(day, today(), program.id, activeId)) {
+            if (activeId != program.id) mutableError.value = R.string.home_program_changed
+            refreshDate()
+            return@action
+        }
         if (sessions.start(row.copy(startedAt = now()), startedRows(tapped, id, ::uuid))) {
             current.set(id); currentId.value = id; homeChoice.value = null
         }

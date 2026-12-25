@@ -69,7 +69,7 @@ app keeps wallpaper colours, its glass cards and Google Sans Flex.
 
 ### Waist flag
 - From the last 4 weeks (at least 4 readings over 14+ days): rising above 0.1 cm a week "Up", within
-  ±0.1 "Flat for N weeks", else "Going down" with the long-trend goal date. N is 4, or a longer
+  ±0.1 "Flat for N weeks" (exactly −0.1 counts as going down, as in the 12-week verdict), else "Going down" with the long-trend goal date. N is 4, or a longer
   window up to 12 that has a reading at least N-1 weeks old and reads the same; the first window
   that does not ends the count. "Up" shows no week count. Too little recent data falls back to the existing
   12-week verdict. "Too fast" and "Goal reached" keep priority. Trend, goal date and their 12-week
@@ -144,6 +144,9 @@ still hold.
 - The waist status the app had ("On track" / "Stalled") uses the 12-week trend only, so a flat
   month after a steady fall still reads "On track". The 4-week flag is added beside it.
 - `todaysWorkout` stays: data tests use it to prove history rotation across sync.
+- Sol reviewed the state code (2026-12-25): six fixes taken (guarded Start at the write, stale
+  Reorder, two check-in forms, a draft crossing midnight, future readings, logger takeover); the
+  −0.1 boundary stays, matching the existing verdict.
 - The owner said (2026-12-25) they never edit a finished workout or its notes, so the Workout
   screen is read-only, as the approved drawing shows and the architecture notes already claim.
 - Astra reviewed the plan (2026-12-25): ten findings, all taken (wrong-workout actions, current

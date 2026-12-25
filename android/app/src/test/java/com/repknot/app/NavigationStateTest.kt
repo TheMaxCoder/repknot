@@ -42,4 +42,17 @@ class NavigationStateTest {
         assertFalse(f.sessionLoaded("w1", loading = false).focused)
         assertTrue(f.sessionLoaded(null, loading = false).sessionLoaded("w1", loading = false).focused)
     }
+
+    @Test fun onlyAWorkoutNewToTheLoggerClearsThePagesOverIt() {
+        // Start: the workout appears after "past weeks" was tapped, and takes the screen.
+        assertTrue(LoggerFocus().sessionLoaded(null, loading = false).takesOver("w1"))
+        // The same workout, as after the activity is restored: pages stay.
+        val restored = LoggerFocus(focused = true, previousId = "w1")
+        assertFalse(restored.takesOver("w1"))
+        assertFalse(restored.takesOver(null))
+        // The reminder has precedence while the workout is still loading.
+        val reminded = LoggerFocus().reminderOpened(loading = true)
+        assertFalse(reminded.takesOver("w1"))
+        assertTrue(reminded.sessionLoaded("w1", loading = false).takesOver("w2"))
+    }
 }

@@ -42,9 +42,22 @@ internal data class HomeChoice(
 internal fun pick(choice: HomeChoice?, programId: String, date: LocalDate, key: String): HomeChoice =
     choice?.takeIf { it.appliesTo(programId, date) && it.key == key } ?: HomeChoice(programId, date, key)
 
+/** The picked box tapped again, or Back: the pick goes, its draft and removal undo with it. */
+internal fun unpicked(choice: HomeChoice?, key: String): HomeChoice? = choice?.takeUnless { it.key == key }
+
 /** Reorder: the editor opens on a copy of what Home shows, earlier edits included. */
 internal fun openEditor(choice: HomeChoice?, shown: HomeWorkout): HomeChoice =
     pick(choice, shown.programId, shown.date, shown.key).let { it.copy(rows = it.rows ?: shown.rows, editing = true) }
+
+/** Reorder runs after whatever was queued before it, so it edits [current], the card as it is by
+ *  then, not the rows that were tapped (they may have been Reset). Null when that is another card. */
+internal fun editorFor(choice: HomeChoice?, current: HomeWorkout?, tapped: HomeWorkout): HomeChoice? =
+    current?.takeIf { it.programId == tapped.programId && it.date == tapped.date && it.key == tapped.key }
+        ?.let { openEditor(choice, it) }
+
+/** Start's last look before it writes: the day and program version it read are still the current ones. */
+internal fun stillCurrent(day: LocalDate, today: LocalDate, programId: String, activeProgramId: String?): Boolean =
+    day == today && programId == activeProgramId
 
 /** A new program version takes the edits with it, and the owner is told. */
 internal fun lostToNewProgram(choice: HomeChoice, programId: String?): Boolean =
