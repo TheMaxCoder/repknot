@@ -18,7 +18,8 @@ each finding fixed (commit), task (link) or dismissed (reason), adds a `Prevent:
 next time, at the [lowest step](../harness/verification.md) that can) and commits the report. The reviewer
 also gets the steering log, so it can say a mistake was seen before, and questions the task's risk table.
 `scripts/review-due` says when unpushed code is not covered by a chain of reports starting at
-the remote tip; it never blocks. Fixes for a report get one follow-up review of the fix commits
+the remote tip (commits between two reports that changed only `docs/` do not break it); it never
+blocks. Fixes for a report get one follow-up review of the fix commits
 only (`scripts/change-review <reviewed head>`); its findings are fixed in the batch only for data
 loss, a crash, a security problem or a fix that does not work, and otherwise become a task.
 

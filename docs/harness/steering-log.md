@@ -7,6 +7,11 @@ add one and which fix to prefer. `Gap:`, `Added:` and `Fires:` are required; wri
 the check has been seen failing. A returning mistake names the old entry ("again: 2026-12-23").
 Worker-specific misses stay in `docs/delegation/README.md` (miss log).
 
+- 2026-12-25 · review reminder · Gap: `scripts/review-due` called reviewed code unreviewed whenever a
+  review started after notes-only commits, and a session passed that warning on without checking it.
+  Added: those commits no longer break the chain (sensor fix).
+  Fires: `scripts/test-review-due` failed on the old script.
+
 - 2026-12-24 · full suite · Gap: one batch ran the full suite three times (49 of 135 minutes); two runs were on
   code that later fixes changed, one was started twice after a 10-minute limit killed it, and the written
   order (suite, then review) had been skipped once without anything noticing.
