@@ -36,4 +36,10 @@ report "$third" "$fourth"
 warns 'a review that starts after unreviewed code'
 report "$second" "$third"
 silent 'the skipped code reviewed afterwards'
+commit app.kt fifth > /dev/null
+g revert --no-edit HEAD > /dev/null
+undone=$(git rev-parse --short HEAD)
+sixth=$(commit app.kt sixth)
+report "$undone" "$sixth"
+warns 'code changed and reverted between two reviews'
 echo 'test-review-due: ok'
