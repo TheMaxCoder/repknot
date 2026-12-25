@@ -10,7 +10,7 @@ import com.repknot.domain.ExerciseFinding
 import com.repknot.app.ui.theme.GlassSurface
 
 @Composable
-internal fun CompletionFeedback(session: WorkoutUiState.Session, review: WorkoutReview) {
+internal fun CompletionFeedback(session: WorkoutUiState.Session, review: WorkoutReview, marked: Int) {
     var expanded by rememberSaveable(session.row.id) { mutableStateOf(false) }
     val logged = session.exercises.count { it.sets.isNotEmpty() }
     val total = session.exercises.size
@@ -21,7 +21,7 @@ internal fun CompletionFeedback(session: WorkoutUiState.Session, review: Workout
             Text("Workout review", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             // With matches, the page's own marks say what moved; a second count here, on the review's
             // stricter rules, contradicted them (task 109). Without any, the card says why.
-            if (review.session.isEmpty()) {
+            if (reviewSaysWhy(review.session.size, marked)) {
                 Text(when {
                     logged == 0 -> "No sets logged"
                     total == 1 -> "1 exercise logged"

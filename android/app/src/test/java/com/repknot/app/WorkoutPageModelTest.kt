@@ -113,4 +113,11 @@ class WorkoutPageModelTest {
         assertNull(old.moved)
         assertNull(old.last)
     }
+
+    @Test fun theReviewCardGivesNoReasonBesideThePagesMarks() {
+        assertTrue(reviewSaysWhy(matched = 0, marked = 0))
+        assertFalse(reviewSaysWhy(matched = 2, marked = 2))
+        // "1 same" above a card saying there is nothing comparable.
+        assertFalse(reviewSaysWhy(matched = 0, marked = 1))
+    }
 }

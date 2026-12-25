@@ -79,7 +79,7 @@ internal fun WorkoutPage(id: String, vm: WorkoutViewModel, history: HistoryUiSta
             CurrentUpload(current.row, vm, actions, removed)
             if (current.row.status == "finished" || current.row.status == "pushed") key(current.row) {
                 val review by remember(current.row) { vm.review(current.row) }.collectAsState(initial = null)
-                review?.let { CompletionFeedback(current, it) }
+                review?.let { CompletionFeedback(current, it, model.up + model.same + model.down) }
             }
         } else {
             val state = uploadState(snapshot.row)
