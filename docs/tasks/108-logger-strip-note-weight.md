@@ -55,5 +55,5 @@ table layout, the controls, the button, the finished and conflict screens. No ne
 ## Handoff
 - Done on `073515a`: change reviews `docs/reviews/push/2026-12-25-c167e32.md` (one finding fixed,
   one dismissed there) and `2026-12-25-3ed4b7c.md` (none); `scripts/e2e --final` 17 of 17.
-- Next: the owner says whether to install on the phone; push on their word.
+- Installed on the owner's phone 2026-12-25, on their word. Next: push on their word.
 - Owner, on the phone: the coach note with a real brief, and whether the strip reads well.

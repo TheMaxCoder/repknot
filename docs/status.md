@@ -14,7 +14,7 @@ owner both results (they decide whether it joins the harness guide), then delete
 Expires: 2027-01-31.
 
 ## Open work
-- App: [108 — Strip by sets, coach note, carried weight](tasks/108-logger-strip-note-weight.md) (built, reviewed, full suite passed; phone install and push pending the owner).
+- App: [108 — Strip by sets, coach note, carried weight](tasks/108-logger-strip-note-weight.md) (built, reviewed and on the phone; the owner's gym check and push pending).
 - App: [106 — Timer in the Log button](tasks/106-logger-timer-button.md) (built, reviewed and on the phone; the owner's gym check and push pending).
 - App: [107 — Glossy dark background](tasks/107-glossy-background.md) (built, reviewed and on the phone; the owner's look and push pending).
 - App: [105 — One-screen logger](tasks/105-one-screen-logger.md) (built, reviewed and on the phone; push and the owner's gym check pending).
@@ -36,7 +36,7 @@ Expires: 2027-01-31.
   pushed 2026-12-20).
 
 ## Release and phone
-Phone builds and live rollout are on hold until the owner approves; they approved the 105–107 builds (2026-12-24). The test emulator is
+Phone builds and live rollout are on hold until the owner approves; they approved the 105–107 builds (2026-12-24) and 108 (2026-12-25). The test emulator is
 signed in as test2 again (2026-12-20). Order before a push or an install: [the full suite](harness/verification.md#the-full-suite) comes last ([review decisions](decisions/review-and-evidence.md) 1).
 
 ## Reviews
