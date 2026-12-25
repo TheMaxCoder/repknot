@@ -119,9 +119,10 @@ class HomeDraftRefreshTest {
     @Test fun startLooksAgainBeforeItWrites() = queuedTaps {
         // Midnight passes while Start reads: nothing is stored for the day that ended.
         val beforeMidnight = home { true }.workout!!
-        whileReading = { day = day.plusDays(1) }
+        val nextDay = monday.plusDays(1)
+        whileReading = { day = nextDay }
         vm.start(beforeMidnight)
-        state { it is WorkoutUiState.Session || it is WorkoutUiState.Home && it.week.plan.today == day }
+        state { it is WorkoutUiState.Session || it is WorkoutUiState.Home && it.week.plan.today == nextDay }
         vm.select("a")  // runs after Start, so its pick showing means Start is over
         state { it is WorkoutUiState.Session || it is WorkoutUiState.Home && it.picked == "a" }
         assertTrue("Start stored the day that ended", db.sessions().allSnapshots().isEmpty())
