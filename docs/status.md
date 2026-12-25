@@ -14,6 +14,8 @@ owner both results (they decide whether it joins the harness guide), then delete
 Expires: 2027-01-31.
 
 ## Open work
+- App: [109 — Home as a dashboard, no bottom tabs](tasks/109-home-dashboard.md): merged, reviewed and
+  tested (2026-12-25), not pushed; install on the phone pending, then the owner's check.
 - App: [109 — Home as a dashboard, no bottom tabs](tasks/109-home-dashboard.md) (design approved 2026-12-25; building on `home-dashboard`).
 - App: tasks 105–108 (one-screen logger, timer button, background, strip and coach note) are pushed
   (2026-12-25) and on the phone. The owner's gym check is pending: swipe feel, readability, the chime,
@@ -36,7 +38,7 @@ Expires: 2027-01-31.
   pushed 2026-12-20).
 
 ## Release and phone
-Phone builds and live rollout are on hold until the owner approves; they approved the 105–107 builds (2026-12-24) and 108 (2026-12-25). The test emulator is
+Phone builds and live rollout are on hold until the owner approves; they approved the 105–107 builds (2026-12-24), 108 and 109 (2026-12-25). The test emulator is
 signed in as test2 again (2026-12-20). Order before a push or an install: [the full suite](harness/verification.md#the-full-suite) comes last ([review decisions](decisions/review-and-evidence.md) 1).
 
 ## Reviews

@@ -140,7 +140,8 @@ still hold.
 - [x] 4. Flows, feature list, decisions, architecture, code map
   - [x] Flows, `scripts/witness`, decisions, architecture, code map, README
   - [ ] Feature list (lead)
-- [ ] Lead: checks, screens, change review, full suite, merge, install on the phone
+- [x] Lead: checks, screens, change review, full suite, merge
+- [ ] Lead: install on the phone, then the owner's check there
 
 ## Decisions and discoveries
 - The waist status the app had ("On track" / "Stalled") uses the 12-week trend only, so a flat
@@ -207,8 +208,14 @@ on a Sunday. The `local-workout-review` flow is gone: its button is only in the 
 which the flows do not install. Not run: `scripts/e2e --final`, `scripts/witness` on a real model,
 the coachLab harness (`scripts/coach-eval/app_lab.py`; its Home may now need a scroll).
 
+Lead (2026-12-25): `scripts/check` passes; all 20 flows pass on the final app code; the change
+review (`docs/reviews/push/2026-12-25-2f39a41.md`) and the review of its fixes
+(`2026-12-25-21d5129.md`) are triaged. Home, the finished workout and Body looked at with synthetic data.
+
 ## Handoff
-Exact next action: the lead updates `docs/features.json` (Feature list above; no entry points at a
-deleted flow), then checks, screens, change review, full suite, merge and phone install. The old
-README screenshots showed removed screens and are deleted; new ones of Home are optional.
-`checkInDue` (`CheckInReminder.kt`) is now used only by its test.
+Built, reviewed and merged into `main`; not pushed. Exact next action: connect the phone and run
+`scripts/install-phone` from the `home-dashboard` worktree, which holds the full-suite results
+(a checkout without them refuses; `scripts/e2e --final` there takes about 30 minutes). Then
+the worktree and its branch can go. README lost its screenshots of the removed screens; new ones
+from the synthetic account are the owner's call. Before any push, `scripts/ai-privacy-review`
+needs a Claude reviewer (the owner no longer wants pi; it has no other path).
