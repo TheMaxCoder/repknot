@@ -127,6 +127,8 @@ still hold.
 ## Plan
 - [x] 1. Domain rules with JVM tests: week plan, waist status, exercise trend
 - [ ] 2. Home, navigation and the draft; remove preview, sheet, tabs, time budget
+  - [x] State, draft, check-in card logic, one back stack, removals (the old Home stands in)
+  - [ ] The new Home screen
 - [ ] 3. Body, Strength, Exercise, Past weeks, Workout pages; logger sheet link
 - [ ] 4. Flows, feature list, decisions, architecture, code map
 - [ ] Lead: checks, screens, change review, full suite, merge, install on the phone
@@ -138,9 +140,21 @@ still hold.
 - Astra reviewed the plan (2026-12-25): ten findings, all taken (wrong-workout actions, current
   workout precedence, double check-in, swipe delete, date and Start checks, the cloud mark,
   action-branch tests, feature entries, history comparisons and groups, the "N weeks" claim).
+- The tapped box and the draft live only in the view model (`HomeDraft.kt`); both end with the day
+  or the program version. Start rebuilds the card and compares it with the one tapped.
+- "Done this week" and "finished today" go by the session's date, as the history rules do.
+- The check-in card is due on reminder days before noon, also before the 08:00 reminder.
+- Not defined yet: when the Strength card says "Holding" or "Slipping".
 
 ## Verification
-(to fill in)
+State half of step 2: the Gradle tasks of `scripts/check` pass (build, lint, unit tests) and so do
+its other rule checks; `HomeDraftRefreshTest` and `RestOverrideTest` pass on the test emulator;
+smoke test there (boxes, editor, Undo, pages and Back, process death, running workout, reminder
+tap, discard). `scripts/check` itself stops at feature validation: F020 names the deleted
+`PreviewDraftTest` and step 4 marks it removed.
 
 ## Handoff
-Exact next action: step 1 (domain rules), then step 2.
+Exact next action: build the new Home on `WorkoutUiState.Home`, `HomeState.kt` and
+`CheckInDraft.kt`. Keep `RestAlertEffect` (with no current workout), `CoachLabPanel` and
+`LocalWorkoutReviewButton` in it. Step 4 must also update `scripts/witness`, which finds Home by
+the removed text "Next in rotation".

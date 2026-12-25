@@ -1,22 +1,12 @@
 package com.repknot.app
 
-enum class RootTab { HOME, HISTORY, PROGRESS }
-
-data class NavigationState(
-    val selected: RootTab = RootTab.HOME,
-    val stacks: Map<RootTab, List<String>> = emptyMap(),
-) {
-    val details: List<String> get() = stacks[selected].orEmpty()
-    fun push(route: String): NavigationState = copy(stacks = stacks + (selected to (details + route)))
-    fun select(tab: RootTab): NavigationState = if (tab == selected) {
-        copy(stacks = stacks + (tab to emptyList()))
-    } else copy(selected = tab)
+/** Home is the root; every other page pushes on one back stack (task 109). */
+data class NavigationState(val stack: List<String> = emptyList()) {
+    /** The page on top; null is Home, or the logger over it. */
+    val route: String? get() = stack.lastOrNull()
+    fun push(route: String) = NavigationState(stack + route)
     /** Null leaves system Back unhandled. */
-    fun back(): NavigationState? = when {
-        details.isNotEmpty() -> copy(stacks = stacks + (selected to details.dropLast(1)))
-        selected != RootTab.HOME -> copy(selected = RootTab.HOME)
-        else -> null
-    }
+    fun back(): NavigationState? = if (stack.isEmpty()) null else NavigationState(stack.dropLast(1))
 }
 
 /**
@@ -32,6 +22,6 @@ data class LoggerFocus(val focused: Boolean = true, val previousId: String? = nu
         sessionId == null && !loading -> copy(previousId = null, holdForReminder = false)
         else -> this
     }
-    /** The reminder opens Body; a workout still loading must not take the screen back. */
+    /** The reminder opens Home for the check-in; a workout still loading must not take the screen back. */
     fun reminderOpened(loading: Boolean): LoggerFocus = copy(focused = false, holdForReminder = loading)
 }

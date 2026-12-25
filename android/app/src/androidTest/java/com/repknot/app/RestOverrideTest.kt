@@ -54,7 +54,7 @@ class RestOverrideTest {
                     ref.insertWorkouts(listOf(ProgramWorkoutRow("w", "p$version", "a", "Day", 0, null)))
                     ref.insertPrescriptions(listOf(ProgramExerciseRow("r", "w", 0, "lift", 3, 5, 8, 1, 2, 180, 180, null, "kg", null)))
                 }
-                withTimeout(10000) { vm.state.first { it is WorkoutUiState.Today && it.programId == "p$version" } }
+                withTimeout(10000) { vm.state.first { it is WorkoutUiState.Home && it.week.programId == "p$version" } }
             }
             publish(1)
             settings.setRestOverride("lift", null, 150)
@@ -117,7 +117,7 @@ class RestOverrideTest {
                     ref.insertWorkouts(listOf(ProgramWorkoutRow("w", "p$version", "a", "Day", 0, null)))
                     ref.insertPrescriptions(listOf(ProgramExerciseRow("r", "w", 0, "lift", 3, 5, 8, 1, 2, rest, rest, null, "kg", null)))
                 }
-                withTimeout(10000) { vm.state.first { it is WorkoutUiState.Today && it.programId == "p$version" } }
+                withTimeout(10000) { vm.state.first { it is WorkoutUiState.Home && it.week.programId == "p$version" } }
             }
             publish(1, 180)
             settings.setRestOverride("lift", 180, 120)

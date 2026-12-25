@@ -13,16 +13,20 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 ## App shell
 - `app/MainActivity.kt` — activity entry; builds view models, the settings screen and its cloud section
 - `app/RepknotApplication.kt` — startup: cloud account and sync refresh wiring
-- `app/AppNavigation.kt`, `app/NavigationState.kt` — tabs, per-tab back stacks, logger takeover, reminder routing
-- `app/ui/HomeScreen.kt` — Home: suggested workout, Start/Preview, attention rows
-- `domain/WeekPlan.kt` — done, suggested and planned workouts, Monday to Sunday
+- `app/AppNavigation.kt`, `app/NavigationState.kt` — one back stack over Home, logger takeover, reminder routing, date refresh
 - `app/AppSettings.kt` — SharedPreferences: waist goal, coach state, saved rest targets
 - `app/ui/SettingsButton.kt` — Settings gear with the signed-out dot
 - `app/ui/theme/` — dark theme, wallpaper colors on Android 12+
 
+## Home
+- `app/ui/HomeScreen.kt` — week boxes, today's card, current workout, attention rows
+- `app/HomeState.kt` — week, workout card, done today, main card choice, cloud mark
+- `app/HomeDraft.kt` — tapped box and reordered rows before Start; Start's guard
+- `domain/WeekPlan.kt` — done, suggested and planned workouts, Monday to Sunday
+
 ## Workout logger
-- `app/WorkoutViewModel.kt` — logger state and actions: preview, sets, finish, upload
-- `app/ui/WorkoutScreen.kt` — Home/preview/finished-workout screen, logger routing, shared dialogs; the conflict choice History shares
+- `app/WorkoutViewModel.kt` — Home and logger state and actions: draft, Start, sets, finish, upload
+- `app/ui/WorkoutScreen.kt` — logger routing, finished workout, rest alert, shared dialogs; the conflict choice History shares
 - `app/ui/LoggerScreen.kt` — in-progress logger: layout, hold and automatic switch, draft and edit state
 - `app/ui/LoggerTop.kt` — the logger's progress line, exercise header and coach note line
 - `app/ui/LoggerTableView.kt` — the logger's plan line and set rows
@@ -40,15 +44,10 @@ a named file's classes, interfaces or objects change. Write or reread the line, 
 - `app/LoggerDraft.kt` — logger control values: prefill, stepping, draft comparison; the button's tap guard
 - `domain/LoadStep.kt` — weight stepping and the loads used before
 - `app/SetInput.kt`, `app/TargetText.kt`, `app/PreviousSummary.kt` — typed load/reps/RIR; next-set target and previous-sets lines
+- `app/WorkoutPreviewText.kt` — plan load, last-time values and dates as text
 
 Rule: Finish is one write that also marks the workout for upload (`SessionStore.kt`); `finishAndPush`
 starts the upload and never waits for it.
-
-## Preview and time budget
-- `app/PreviewDraft.kt` — preview draft, 20/30/45-minute choices, manual edits
-- `app/WorkoutPreviewText.kt` — preview wording
-- `app/BudgetHistory.kt` — recent set counts and rest intervals for estimates
-- `domain/TimeBudget.kt` — sets that fit a time budget; logged intervals already include rest
 
 ## Rest timer
 - `app/WorkoutTiming.kt` — rest-target resolution, rest and elapsed time

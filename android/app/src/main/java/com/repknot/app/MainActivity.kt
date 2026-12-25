@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
                     ))
                     val checkInRequested by openCheckIn.collectAsState()
                     AppNavigation(workout, progress, history, coachNotes, checkInRequested, { openCheckIn.value = false },
-                        signedOut = cloudState.cloud is CloudState.SignedOut) {
+                        account = cloudState.cloud) {
                         val waistGoal by app.settings.waistGoalCm.collectAsState()
                         SettingsScreen(waistGoal, app.settings::setWaistGoalCm) {
                             if (BuildConfig.BUILD_TYPE == "coachLab") Text("Local demo · manage your test session on Home")

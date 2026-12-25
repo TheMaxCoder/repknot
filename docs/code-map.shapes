@@ -3,7 +3,6 @@
 app/AppNavigation.kt	
 app/AppSettings.kt	class AppSettings
 app/BodyText.kt	
-app/BudgetHistory.kt	class BudgetHistory
 app/CheckInDraft.kt	class CheckInDraft, class CheckInField, class Dial
 app/CheckInReminder.kt	class CheckInReminderReceiver, object CheckInReminder
 app/CloudViewModel.kt	class CloudUiState, class CloudViewModel
@@ -15,14 +14,15 @@ app/CurrentSession.kt	class PrefsCurrentSession, interface CurrentSession
 app/ExerciseSelection.kt	class ExerciseCompletion, class Hold, class LoggerPosition
 app/HistoryMapping.kt	class HistoryExercise
 app/HistoryViewModel.kt	class HistoryUiState, class HistoryViewModel
+app/HomeDraft.kt	class HomeChoice
+app/HomeState.kt	class DoneExercise, class DoneToday, class HomeCard, class HomeExercise, class HomeWeek, class HomeWorkout
 app/LocalWorkoutReviewOwner.kt	class LocalReviewState, class LocalWorkoutReviewOwner
 app/LoggerDraft.kt	class ActionGuard, class LoggerValues
 app/LoggerTable.kt	class ExerciseListRow, class LoggerPlan, class LoggerSet, class LoggerTable, class LoggerTableRow
 app/MainActivity.kt	class MainActivity
-app/NavigationState.kt	class LoggerFocus, class NavigationState, class RootTab
+app/NavigationState.kt	class LoggerFocus, class NavigationState
 app/NetworkValidation.kt	class NetworkValidation
 app/OnDeviceVoice.kt	class OnDeviceVoice
-app/PreviewDraft.kt	class PreviewDraft
 app/PreviousSummary.kt	
 app/ProgressText.kt	
 app/ProgressViewModel.kt	class ProgressUiState, class ProgressViewModel
@@ -36,7 +36,7 @@ app/VoiceDraft.kt	class VoiceDraft, class VoiceState, interface VoiceCapture
 app/WorkoutPreviewText.kt	class PreviewValues
 app/WorkoutReview.kt	class WorkoutReview
 app/WorkoutTiming.kt	class RestAlertPlan, class RestState
-app/WorkoutViewModel.kt	class ExerciseUi, class LoggedSet, class PreviewExerciseUi, class SetSuggestion, class WorkoutViewModel, interface WorkoutUiState
+app/WorkoutViewModel.kt	class ExerciseUi, class LoggedSet, class SetSuggestion, class WorkoutViewModel, interface WorkoutUiState
 app/coachLab/CoachLab.kt	
 app/debug/DebugRestAlertReceiver.kt	class DebugRestAlertReceiver
 app/standard/CoachLab.kt	
@@ -85,6 +85,5 @@ domain/ExerciseTrend.kt	class ExerciseTrend, class TopSet
 domain/LoadStep.kt	
 domain/Program.kt	class LoadUnit, class PastExercise, class PastSession, class PastSet, class Prescription, class Program, class ProgramWorkout, interface Prefill
 domain/Progress.kt	class Comparison, class DipAlert, class DipAlertKind, class DipState, class DipStatus, class ExerciseProgress, class Exposure, class ProgressStatus, class SessionDip, class SetDelta, interface ProgressReason, interface TodayTarget
-domain/TimeBudget.kt	class TimePlan
 domain/WeekPlan.kt	class WeekPlan, class WeekSlot
 domain/WeeklyReview.kt	class ExerciseFinding, class ReviewGap, class ReviewSession, class ReviewSignal, class ReviewWarning, class ReviewedWorkout, class WeeklyReview

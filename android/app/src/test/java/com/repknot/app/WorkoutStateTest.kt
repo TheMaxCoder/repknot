@@ -9,46 +9,9 @@ import java.time.Instant
 class WorkoutStateTest {
     private val row = SessionRow("s", "2026-11-01", "Workout", null, "in_progress", 0, 0, null, null, null, null)
     private val exercise = SessionExerciseRow("e", "s", 1, "x", "Press", plannedSets = 3, plannedRepMin = 6, plannedRepMax = 10, plannedLoad = 20.0)
-    private val first = ProgramWorkout("a", "A", 0, emptyList())
-    private val second = ProgramWorkout("b", "B", 1, emptyList())
     private val pastSet = PastSet(0, 30.0, LoadUnit.LB, 8.5, null, null)
     private val past = PastSession("old", "p", "a", 1, listOf(PastExercise(0, "x", listOf(pastSet))))
 
-    @Test fun todayUsesRotationAndFallbackName() {
-        assertEquals(WorkoutUiState.NoProgram, todayState(null, null, emptyList()))
-        val state = todayState(Program("p", listOf(second, first)), null, listOf(past)) as WorkoutUiState.Today
-        assertEquals("p", state.programId)
-        assertEquals("Program", state.programName)
-        assertEquals(second, state.suggested)
-        assertEquals(listOf(first, second), state.workouts)
-    }
-    @Test fun previewShowsPrescriptionsWithPreviousValuesAndMarksTheSuggestion() {
-        val press = Prescription(1, "x", "Press", 3, 6, 10, 1, 2, 20.0, LoadUnit.LB)
-        val deck = Prescription(0, "y", "Deck", 2, 12, 20, 1, 2, 12.0, LoadUnit.PLATES)
-        val program = Program("p", listOf(first.copy(exercises = listOf(press, deck)), second))
-        val preview = previewState(program, "PPL", "a", listOf(past))!!
-        assertEquals("PPL", preview.programName)
-        assertFalse(preview.suggested)  // "a" was done last, so "b" is suggested
-        assertEquals(listOf("Deck", "Press"), preview.exercises.map { it.prescription.exerciseName })
-        assertEquals(Prefill.Previous("old", listOf(pastSet)), preview.exercises[1].previous)
-        assertNotNull(preview.exercises[1].target)
-        assertEquals(Prefill.StartLoad(12.0, LoadUnit.PLATES), preview.exercises[0].previous)
-        assertNull(preview.exercises[0].previousOn)
-        assertEquals(java.time.LocalDate.of(1970, 1, 1), preview.exercises[1].previousOn)
-        assertTrue(previewState(program, null, "b", listOf(past))!!.suggested)
-        assertNull(previewState(program, null, "missing", emptyList()))
-    }
-    @Test fun draftPreviewUsesReplacementUnitWithoutPlanLoadOrTarget() {
-        val draft = listOf(exercise.copy(exerciseId = "y", exerciseName = "Other", substitutedFor = "x", plannedUnit = "kg"))
-        val choices = listOf(ExerciseRow("y", "y", "Other", "plates", false))
-        val state = previewState(Program("p", listOf(first)), null, "a", emptyList(), draft, choices)!!
-        assertEquals(draft, state.rows)
-        val item = state.exercises.single()
-        assertEquals("Other", item.prescription.exerciseName)
-        assertEquals(LoadUnit.PLATES, item.prescription.unit)
-        assertNull(item.prescription.load)
-        assertNull(item.target)
-    }
     @Test fun prescriptionAndSuggestions() {
         val p = prescriptionFor(exercise, LoadUnit.LB)
         assertEquals(3, p.sets); assertEquals(LoadUnit.LB, p.unit); assertEquals(10, p.repMax)

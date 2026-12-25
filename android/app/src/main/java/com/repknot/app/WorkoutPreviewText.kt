@@ -3,7 +3,6 @@ package com.repknot.app
 import com.repknot.domain.LoadUnit
 import com.repknot.domain.PastSet
 import com.repknot.domain.Prefill
-import com.repknot.domain.Prescription
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -16,21 +15,11 @@ data class PreviewValues(val reps: String, val rir: String, val load: String)
 private fun previewNumber(value: Double): String =
     if (value % 1.0 == 0.0 && value >= Long.MIN_VALUE.toDouble() && value < Long.MAX_VALUE.toDouble()) value.toLong().toString() else value.toString()
 
-private fun previewRange(min: Int?, max: Int?): String = when {
-    min == null -> max?.toString() ?: DASH
-    max == null || min == max -> min.toString()
-    else -> "$min–$max"
-}
-
 private fun previewLoad(load: Double?, unit: LoadUnit): String = when (unit) {
     LoadUnit.BODYWEIGHT -> load?.let { "${previewNumber(it)} bodyweight" } ?: "bodyweight"
     LoadUnit.PLATES -> load?.let { "${previewNumber(it)}p" } ?: DASH
     else -> load?.let { "${previewNumber(it)} ${unit.name.lowercase(Locale.ROOT)}" } ?: DASH
 }
-
-fun previewPlan(p: Prescription) = PreviewValues(
-    "${p.sets} × ${previewRange(p.repMin, p.repMax)}",
-    previewRange(p.rirMin, p.rirMax), previewLoad(p.load, p.unit))
 
 /**
  * Load column of a started workout's plan (the row's stored unit text). A substitute keeps the

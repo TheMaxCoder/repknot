@@ -54,6 +54,9 @@ data class PendingUploads(val count: Int = 0, val failure: UploadFailure? = null
                           /** Workouts awaiting Keep mine / Take theirs, other than the open one; [conflictId] is the first. */
                           val conflicts: Int = 0, val conflictId: String? = null)
 
+/** A finished workout not on the server yet, or one in conflict: Home's cloud mark waits for none. */
+internal fun unsent(row: SessionRow): Boolean = row.status in setOf("finished", "conflict", "conflict_deleted")
+
 /** Home's waiting-to-upload row counts this workout: finished, Upload requested, changes not yet on the server, not open. */
 internal fun waitingToUpload(row: SessionRow, openId: String?): Boolean =
     row.id != openId && row.status == "finished" && row.uploadRequested && row.localRevision > row.pushedLocalRevision

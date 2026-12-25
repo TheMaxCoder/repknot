@@ -4,20 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NavigationStateTest {
-    @Test fun preservesOriginStacksAndReselection() {
-        val home = NavigationState().push("preview")
-        val history = home.select(RootTab.HISTORY).push("exercise:id").push("session:id")
-        assertEquals(listOf("exercise:id"), history.back()!!.details)
-        val progress = history.select(RootTab.PROGRESS).push("settings")
-        assertEquals(history.details, progress.select(RootTab.HISTORY).details)
-        assertEquals(listOf("preview"), progress.select(RootTab.HOME).details)
-        assertTrue(history.select(RootTab.HISTORY).details.isEmpty())
-        assertEquals(RootTab.HOME, NavigationState(selected = RootTab.HISTORY).back()!!.selected)
+    @Test fun pagesStackUnderHomeAndBackPopsThem() {
+        val exercise = NavigationState().push("weeks").push("workout:id").push("exercise:id")
+        assertEquals("exercise:id", exercise.route)
+        assertEquals(listOf("weeks", "workout:id"), exercise.back()!!.stack)
+        assertEquals("weeks", exercise.back()!!.back()!!.route)
+        assertNull(exercise.back()!!.back()!!.back()!!.route)
         assertNull(NavigationState().back())
     }
 
-    @Test fun reminderOnColdStartKeepsBodyWhenTheWorkoutLoadsLater() {
-        // Activity starts: workout still loading, the reminder opens Body, then the workout loads.
+    @Test fun reminderOnColdStartKeepsHomeWhenTheWorkoutLoadsLater() {
+        // Activity starts: workout still loading, the reminder opens Home, then the workout loads.
         val f = LoggerFocus().sessionLoaded(null, loading = true)
             .reminderOpened(loading = true)
             .sessionLoaded("w1", loading = false)

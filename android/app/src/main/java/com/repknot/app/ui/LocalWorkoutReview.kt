@@ -17,7 +17,8 @@ import java.time.format.FormatStyle
 
 @Composable
 internal fun LocalWorkoutReviewButton() {
-    if (!BuildConfig.DEBUG) return
+    // Only the Coach Lab build shows it: its harness taps it (task 109).
+    if (BuildConfig.BUILD_TYPE != "coachLab") return
     var open by remember { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text("Review recent workouts") }
     if (!open) return

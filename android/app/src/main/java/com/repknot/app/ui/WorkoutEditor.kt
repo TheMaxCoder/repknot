@@ -27,12 +27,13 @@ import sh.calvin.reorderable.ReorderableColumn
 import com.repknot.app.ui.theme.GlassTint
 import androidx.compose.ui.graphics.Color
 
+/** Edits the current [session], or else Home's draft of today's workout. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorkoutEditor(session: WorkoutUiState.Session?, preview: WorkoutUiState.Preview?, vm: WorkoutViewModel,
+fun WorkoutEditor(session: WorkoutUiState.Session?, home: WorkoutUiState.Home?, vm: WorkoutViewModel,
                   modifier: Modifier = Modifier, done: () -> Unit) {
-    val rows = session?.exercises?.map { it.row } ?: preview?.rows.orEmpty()
-    val choices = session?.choices ?: preview?.choices.orEmpty()
+    val rows = session?.exercises?.map { it.row } ?: home?.workout?.rows.orEmpty()
+    val choices = session?.choices ?: home?.choices.orEmpty()
     val counts = session?.exercises?.associate { it.row.id to it.sets.size }.orEmpty()
     var expanded by remember { mutableStateOf<String?>(null) }
     var moving by remember { mutableStateOf<String?>(null) }
@@ -164,7 +165,7 @@ fun WorkoutEditor(session: WorkoutUiState.Session?, preview: WorkoutUiState.Prev
     } }
 }
 
-private fun editorPlan(row: SessionExerciseRow): String {
+internal fun editorPlan(row: SessionExerciseRow): String {
     val reps = when {
         row.plannedRepMin != null && row.plannedRepMax != null && row.plannedRepMin != row.plannedRepMax -> "${row.plannedRepMin}–${row.plannedRepMax}"
         else -> (row.plannedRepMin ?: row.plannedRepMax)?.toString() ?: "–"
