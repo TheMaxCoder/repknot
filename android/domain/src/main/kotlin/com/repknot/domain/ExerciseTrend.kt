@@ -27,19 +27,22 @@ sealed interface Moved {
     data object Unknown : Moved
 }
 
-/** [sets] today against [last] time's, which share a unit: the load first, else reps, else seconds. */
+/** [sets] today against [last] time's, which share a unit: the load first, else reps, else seconds.
+ *  Only bodyweight work may name no load; any other missing value leaves nothing to call the same. */
 fun moved(sets: List<PastSet>, last: List<PastSet>): Moved {
     val strongest = compareBy<PastSet>({ it.load }, { it.reps }, { it.durationS })
     val then = last.maxWithOrNull(strongest) ?: return Moved.First
     val now = sets.filter { it.unit == then.unit }.maxWithOrNull(strongest) ?: return Moved.First
     val load = now.load
-    if (load != null && then.load != null && load != then.load) return Moved.Load(hundredths(load - then.load), now.unit)
+    if (load == null || then.load == null) {
+        if (load != then.load || now.unit != LoadUnit.BODYWEIGHT) return Moved.Unknown
+    } else if (load != then.load) return Moved.Load(hundredths(load - then.load), now.unit)
     val reps = now.reps
     if (reps != null && then.reps != null)
         return if (reps == then.reps) Moved.Same else Moved.Reps(hundredths(reps - then.reps))
     val seconds = now.durationS
-    if (seconds != null && then.durationS != null && seconds != then.durationS) return Moved.Seconds(seconds - then.durationS)
-    return Moved.Same
+    if (seconds == null || then.durationS == null) return Moved.Unknown
+    return if (seconds == then.durationS) Moved.Same else Moved.Seconds(seconds - then.durationS)
 }
 
 private fun hundredths(value: Double) = Math.round(value * 100) / 100.0

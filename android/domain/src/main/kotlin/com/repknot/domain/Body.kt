@@ -1,6 +1,7 @@
 package com.repknot.domain
 
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.time.temporal.IsoFields
 import kotlin.math.ceil
 import kotlin.math.roundToLong
@@ -98,7 +99,7 @@ fun bodySummary(
 
 enum class WaistTrend { NO_DATA, GOAL_REACHED, TOO_FAST, UP, FLAT, DOWN, UNCLEAR }
 
-/** For UP and FLAT: [weeks] is how long the waist has read that way, 4 to 12 from recent readings,
+/** For UP and FLAT: [weeks] is how long the waist has read that way, 3 to 12 from recent readings,
  *  and [since] the first reading in that stretch. The long-trend fallback has no [since]. */
 data class WaistStatus(val trend: WaistTrend, val weeks: Int? = null, val since: LocalDate? = null)
 
@@ -132,11 +133,13 @@ fun waistStatus(checkIns: List<CheckIn>, summary: BodySummary, today: LocalDate)
     }
     val trend = direction(leastSquaresPerWeek(recent))
     if (trend == WaistTrend.DOWN) return WaistStatus(trend)
+    // A stretch counts only as far back as a reading reaches: 15 days of them are in the third week.
+    val reached = (ChronoUnit.DAYS.between(recent.minOf { it.first }, today) / 7).toInt() + 1
     // A longer stretch counts while it has a reading in the week it adds and still reads the same.
     val weeks = (RECENT_WEEKS + 1..TREND_WEEKS).takeWhile { longer ->
         val window = flagWindow(points, today, longer)
         window.any { it.first <= today.minusWeeks(longer - 1L) } &&
             direction(leastSquaresPerWeek(window)) == trend
-    }.lastOrNull() ?: RECENT_WEEKS
+    }.lastOrNull() ?: minOf(RECENT_WEEKS, reached)
     return WaistStatus(trend, weeks, flagWindow(points, today, weeks).minOfOrNull { it.first })
 }

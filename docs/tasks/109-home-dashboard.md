@@ -69,7 +69,7 @@ app keeps wallpaper colours, its glass cards and Google Sans Flex.
 
 ### Waist flag
 - From the last 4 weeks (at least 4 readings over 14+ days): rising above 0.1 cm a week "Up", within
-  ±0.1 "Flat for N weeks" (exactly −0.1 counts as going down, as in the 12-week verdict), else "Going down" with the long-trend goal date. N is 4, or a longer
+  ±0.1 "Flat for N weeks" (exactly −0.1 counts as going down, as in the 12-week verdict), else "Going down" with the long-trend goal date. N is 4 (3 when no reading is three weeks old yet), or a longer
   window up to 12 that has a reading at least N-1 weeks old and reads the same; the first window
   that does not ends the count. "Up" shows no week count. Too little recent data falls back to the existing
   12-week verdict. "Too fast" and "Goal reached" keep priority. Trend, goal date and their 12-week
@@ -183,6 +183,10 @@ still hold.
 - The Exercise chart leaves light days out, as the trend rules do; the list labels them.
 - The verdict now says "keep an eye on your strength" (there are no exercises below), and a change
   under half a tenth reads 0, not -0.
+- After the change review (2026-12-25): a falling flag hides the 12-week "hasn't moved" advice; a
+  set missing its load (bodyweight aside) or its reps and time reads "not compared"; the review
+  card gives no verdict beside the page's marks. Home's row weight stays unlabelled as drawn: it is
+  the weight the logger starts on.
 - Open for the owner: the review card compares matched sets and can say "steady" where the page's
   marks say up; a flat 4-week flag can sit beside "On track" from the 12-week verdict.
 

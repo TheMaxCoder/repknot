@@ -53,7 +53,8 @@ fun verdictLine(s: BodySummary, declines: Int, recentDip: Boolean): String = whe
 }
 /** The Body page's verdict when the recent weeks raise no flag of their own; [tag] is that flag. */
 internal fun pageVerdict(s: BodySummary, tag: WaistTag?, declines: Int, recentDip: Boolean): String =
-    verdictLine(s, declines, recentDip)
+    // A fall that has just started shows here before the 12-week verdict stops reading stalled.
+    if (tag == WaistTag.DOWN && s.verdict == BodyVerdict.STALLED) "" else verdictLine(s, declines, recentDip)
 fun checkInLine(row: CheckInRow): String = listOfNotNull(
     date(LocalDate.parse(row.checkedOn)), row.weightKg?.let { "${measure(it)} kg" },
     row.waistCm?.let { "waist ${measure(it)} cm".takeIf { row.weightKg == null } ?: "${measure(it)} cm" },

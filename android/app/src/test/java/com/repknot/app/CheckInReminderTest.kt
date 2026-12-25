@@ -11,10 +11,14 @@ class CheckInReminderTest {
     private fun at(day: Int, hour: Int, minute: Int = 0) = LocalDateTime.of(2026, 11, day, hour, minute)
 
     @Test fun dueRule() {
-        assertFalse(checkInDue(at(16, 7, 59), emptyList()))
-        assertFalse(checkInDue(at(17, 8), emptyList()))
-        assertFalse(checkInDue(at(16, 8), listOf(at(16, 8).toLocalDate())))
-        assertTrue(checkInDue(at(16, 8), emptyList()))
+        // Home's card: the reminder mornings, also before the 08:00 notification, until logged.
+        assertTrue(checkInCardDue(at(16, 7, 59), emptyList()))
+        assertTrue(checkInCardDue(at(16, 8), emptyList()))
+        assertTrue(checkInCardDue(at(18, 11, 59), emptyList()))
+        assertTrue(checkInCardDue(at(20, 8), emptyList()))
+        assertFalse(checkInCardDue(at(16, 12), emptyList()))
+        assertFalse(checkInCardDue(at(17, 8), emptyList()))
+        assertFalse(checkInCardDue(at(16, 8), listOf(at(16, 8).toLocalDate())))
     }
 
     @Test fun beforeEightOnAReminderDayIsThatMorning() =
