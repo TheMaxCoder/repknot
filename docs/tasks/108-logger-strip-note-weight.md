@@ -28,6 +28,7 @@ table layout, the controls, the button, the finished and conflict screens. No ne
 | The carried weight is lost when the app restarts | wrong weight logged | 2, 4 | `e2e/weight-carry.yaml`: change the weight, log, relaunch: still offered |
 | A long note pushes the controls or button off the screen | cannot log | 4 | With a long coach note and font scale 1.5, open a workout: the note ends in two lines and the Log button is fully visible |
 | The strip is unreadable with many exercises | cosmetic | 4 | Start a workout with five exercises: the line at the top shows five separate groups, each cut into its sets |
+| Two finished groups look the same, so the open exercise is not marked | lost place | 4 | Log every set of the first two exercises and swipe between them: the taller group moves with the exercise on screen |
 
 ## Plan
 - [x] Failing test for the carried weight (test-only commit)

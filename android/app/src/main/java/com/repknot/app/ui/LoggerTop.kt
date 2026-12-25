@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Every exercise as a group of its sets, the current one brighter, then the elapsed time. A tap opens the list. */
+/** Every exercise as a group of its sets, the current one taller and brighter, then the elapsed time. A tap opens the list. */
 @Composable
 internal fun ProgressLine(session: WorkoutUiState.Session, currentId: String?, now: () -> Long, open: () -> Unit,
                           modifier: Modifier = Modifier) {
@@ -99,12 +99,13 @@ internal fun LoggerHeader(name: String, light: Boolean, end: HeaderEnd, next: ()
     }
 }
 
-/** One segment per planned or logged set, rounded as a group. */
+/** One segment per planned or logged set, rounded as a group; the open exercise's group is taller. */
 @Composable
 private fun SetSegments(done: Int, planned: Int?, current: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val waiting = colors.onSurface.copy(alpha = if (current) 0.34f else 0.16f)
-    Row(modifier.height(7.dp).clip(RoundedCornerShape(4.dp)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(modifier.height(if (current) 10.dp else 6.dp).clip(RoundedCornerShape(5.dp)),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         repeat(maxOf(planned ?: 0, done, 1)) {
             Box(Modifier.weight(1f).fillMaxHeight().background(if (it < done) colors.primary else waiting))
         }

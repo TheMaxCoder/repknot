@@ -813,9 +813,9 @@
       "Tap one: it opens"
     ],
     "check": "e2e/remaining-exercises.yaml",
-    "passes": false,
-    "verified_at": null,
-    "verified_by": null,
+    "passes": true,
+    "verified_at": "c167e3256a7190fd165adbdaaeebbb7b87aca5d5",
+    "verified_by": "docs/reviews/push/2026-12-25-c167e32.md",
     "owner_check": "pending"
   },
   {
