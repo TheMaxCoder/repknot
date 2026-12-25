@@ -265,11 +265,13 @@ private fun BodyDetails(state: ProgressUiState) {
     }
 }
 
+/** The full check-in: any date and a note; [initialWeight] and [initialWaist] start filled in. */
 @Composable
-private fun CheckInDialog(state: ProgressUiState, save: (String, String, String, String) -> Boolean, dismiss: () -> Unit) {
+fun CheckInDialog(state: ProgressUiState, save: (String, String, String, String) -> Boolean,
+                  initialWeight: String = "", initialWaist: String = "", dismiss: () -> Unit) {
     var date by rememberSaveable { mutableStateOf(state.today.toString()) }
-    var weight by rememberSaveable { mutableStateOf("") }
-    var waist by rememberSaveable { mutableStateOf("") }
+    var weight by rememberSaveable { mutableStateOf(initialWeight) }
+    var waist by rememberSaveable { mutableStateOf(initialWaist) }
     var notes by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf(false) }
     AlertDialog(onDismissRequest = dismiss, title = { Text(stringResource(R.string.add_check_in)) }, text = {

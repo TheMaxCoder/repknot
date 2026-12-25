@@ -13,7 +13,7 @@ private val bodyDateFormat = DateTimeFormatter.ofPattern("MMM d", Locale.ENGLISH
 private fun date(value: LocalDate) = value.format(bodyDateFormat)
 private fun number(value: Double) = String.format(Locale.ENGLISH, "%.1f", value).removeSuffix(".0")
 /** Measurements keep the precision they were taken with (waist to 0.25 cm): up to 2 decimals. */
-private fun measure(value: Double) = String.format(Locale.ENGLISH, "%.2f", value).trimEnd('0').removeSuffix(".")
+internal fun measure(value: Double) = String.format(Locale.ENGLISH, "%.2f", value).trimEnd('0').removeSuffix(".")
 private fun signed(value: Double) = (if (value < 0) "−" else if (value > 0) "+" else "") + number(abs(value))
 
 fun bodyMeasurement(value: Double, unit: String): String = "${measure(value)} $unit"

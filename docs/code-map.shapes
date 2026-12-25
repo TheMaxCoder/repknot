@@ -4,6 +4,7 @@ app/AppNavigation.kt
 app/AppSettings.kt	class AppSettings
 app/BodyText.kt	
 app/BudgetHistory.kt	class BudgetHistory
+app/CheckInDraft.kt	class CheckInDraft, class CheckInField, class Dial
 app/CheckInReminder.kt	class CheckInReminderReceiver, object CheckInReminder
 app/CloudViewModel.kt	class CloudUiState, class CloudViewModel
 app/CoachNotesText.kt	

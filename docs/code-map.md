@@ -68,6 +68,7 @@ starts the upload and never waits for it.
 ## Progress and body
 - `app/ProgressViewModel.kt`, `app/ProgressText.kt`, `app/ui/ProgressScreen.kt` — Progress and Body screens, adding and deleting check-ins
 - `app/BodyText.kt` — measurement and trend wording
+- `app/CheckInDraft.kt` — check-in card dials, one save, when due
 - `app/CheckInReminder.kt` — check-in reminder and its alarm
 - `domain/Progress.kt` — per-exercise status, readiness, dip alerts
 - `domain/Body.kt` — waist and weight trends, goal date, waist flag, chart points

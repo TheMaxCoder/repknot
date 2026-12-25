@@ -29,6 +29,10 @@ data class ProgressUiState(
     val recentDip: Boolean = false,
     val today: LocalDate = LocalDate.now(),
     val pendingCheckInDeletion: Boolean = false,
+    val waistStatus: WaistStatus = WaistStatus(WaistTrend.NO_DATA),
+    /** Weekly means of the last 12 weeks, for the charts. */
+    val waistPoints: List<Pair<LocalDate, Double>> = emptyList(),
+    val weightPoints: List<Pair<LocalDate, Double>> = emptyList(),
 )
 
 class ProgressViewModel(
@@ -44,34 +48,43 @@ class ProgressViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(ProgressUiState())
     val state: StateFlow<ProgressUiState> = mutableState.asStateFlow()
+    private val date = MutableStateFlow(today())
+
+    private data class Inputs(val rows: List<CheckInRow>, val goal: Double, val pendingDeletion: Boolean, val day: LocalDate)
 
     init {
         viewModelScope.launch {
-            combine(sessions.observeAllSessions(), checkIns.observeAll(), waistGoal, checkIns.observeDeletionCount()) { _, rows, goal, deletions ->
-                Triple(rows, goal, deletions > 0)
-            }.collect { (rows, goal, pendingDeletion) ->
+            combine(sessions.observeAllSessions(), checkIns.observeAll(), waistGoal, checkIns.observeDeletionCount(), date) { _, rows, goal, deletions, day ->
+                Inputs(rows, goal, deletions > 0, day)
+            }.collect { (rows, goal, pendingDeletion, now) ->
                     mutableState.value = withContext(Dispatchers.Default) {
                         val history = sessions.history()
                         val prescriptions = reference.activeProgram()?.workouts?.flatMap { it.exercises }.orEmpty()
-                        val now = today()
                         val items = attentionOrder(progress(history, prescriptions, now))
                         val declines = items.count { it.status == ProgressStatus.POSSIBLE_DECLINE && it.daysSinceLast <= 14 }
                         val checks = rows.map { CheckIn(LocalDate.parse(it.checkedOn), it.weightKg, it.waistCm) }
                         val weightRate = if (rows.isEmpty()) null else bodySummary(checks, now, goal, declines, false).recentWeightPctPerWeek
                         val alert = dipAlert(history, now, weightRate)
                         val recentDip = alert != null
+                        val body = if (rows.isEmpty()) null else bodySummary(checks, now, goal, declines, recentDip)
                         ProgressUiState(
                             loading = false, items = items,
                             dipAlert = alert,
                             names = items.associate { it.exerciseId to it.name },
-                            body = if (rows.isEmpty()) null else bodySummary(checks, now, goal, declines, recentDip),
+                            body = body,
                             checkIns = rows.sortedByDescending { it.checkedOn }, declines = declines,
                             recentDip = recentDip, today = now, pendingCheckInDeletion = pendingDeletion,
+                            waistStatus = body?.let { waistStatus(checks, it, now) } ?: WaistStatus(WaistTrend.NO_DATA),
+                            waistPoints = weeklyPoints(checks.mapNotNull { c -> c.waistCm?.let { c.date to it } }, now),
+                            weightPoints = weeklyPoints(checks.mapNotNull { c -> c.weightKg?.let { c.date to it } }, now),
                         )
                     }
                 }
         }
     }
+
+    /** The trends read the date again on resume and at midnight, as Home does. */
+    fun refreshDate() { date.value = today() }
 
     fun addCheckIn(date: String, weight: String, waist: String, notes: String): Boolean {
         val row = parseCheckIn(date, weight, waist, notes) ?: return false
@@ -92,11 +105,14 @@ class ProgressViewModel(
     }
 }
 
+/** A typed weight or waist: above 0 and below 1000, with a comma or a dot. */
+internal fun parseMeasurement(value: String): Double? =
+    value.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it < 1000 }
+
 internal fun parseCheckIn(date: String, weight: String, waist: String, notes: String): CheckInRow? {
     val parsedDate = runCatching { LocalDate.parse(date) }.getOrNull() ?: return null
-    fun parse(value: String): Double? = value.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 && it < 1000 }
-    val w = parse(weight)
-    val c = parse(waist)
+    val w = parseMeasurement(weight)
+    val c = parseMeasurement(waist)
     if ((weight.isNotBlank() && w == null) || (waist.isNotBlank() && c == null) || (w == null && c == null)) return null
     return CheckInRow(UUID.randomUUID().toString(), parsedDate.toString(), w, c, notes = notes.trim().ifEmpty { null })
 }
