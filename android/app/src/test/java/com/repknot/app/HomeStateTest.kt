@@ -121,6 +121,29 @@ class HomeStateTest {
         assertEquals(mapOf("push" to "late", "legs" to "clash"), week.doneSessions)
         assertEquals(2, week.plan.done)
         assertEquals("pull", week.plan.suggestedKey)
+        assertEquals(mapOf("push" to 50, "legs" to 50), week.doneMinutes)
+        // Without times there is no length to show.
+        val untimed = listOf(session("quick", monday, minutes = null))
+        assertEquals(emptyMap<String, Int>(), homeWeek(program, null, monday, untimed.history(), untimed.rows()).doneMinutes)
+    }
+
+    @Test fun aFinishedWorkoutListsItsExercisesAgainstLastTime() {
+        fun set(id: String, position: Int, reps: Double) = SetRow(id, "now", "slot", position, 40.0, "kg", reps, rir = 1)
+        fun exercise(position: Int, id: String, sets: List<SetRow>, last: List<PastSet>) = ExerciseUi(
+            SessionExerciseRow("now-$id", "now", position, id, id.replaceFirstChar { it.uppercase() }), sets,
+            Prefill.StartLoad(null, LoadUnit.KG), SetSuggestion(null, LoadUnit.KG, null), null, null, emptyList(), null,
+            comparison = mapOf(LoadUnit.KG to last))
+        val last = listOf(PastSet(0, 40.0, LoadUnit.KG, 8.0, null, 1))
+        val rows = doneExercises(listOf(exercise(1, "fly", emptyList(), last),
+            exercise(0, "bench", listOf(set("b", 1, 9.0), set("a", 0, 7.0)), last)))
+        assertEquals(listOf("Bench", "Fly"), rows.map { it.name })
+        assertEquals(listOf(7.0, 9.0), rows[0].sets.map { it.reps })
+        assertEquals(last, rows[0].last)
+        assertEquals(emptyList<PastSet>() to emptyList<PastSet>(), rows[1].sets to rows[1].last)
+        // A slot done twice is one line, compared with the same last time.
+        val twice = doneExercises(listOf(exercise(0, "bench", listOf(set("a", 0, 7.0)), last),
+            exercise(1, "bench", listOf(set("b", 0, 6.0)), last)))
+        assertEquals(listOf(7.0, 6.0), twice.single().sets.map { it.reps })
     }
 
     @Test fun aWorkoutRecordedTodayIsComparedWithSetsFromBeforeIt() {
@@ -134,8 +157,10 @@ class HomeStateTest {
         val done = state.doneToday!!
         assertEquals("today", done.sessionId)
         assertEquals("Push" to 52, done.title to done.minutes)
-        val bench = done.exercises.single()
-        assertEquals("Bench", bench.name)
+        // The skipped fly is listed too, with nothing to compare.
+        assertEquals(listOf("Bench", "Fly"), done.exercises.map { it.name })
+        assertEquals(0 to 0, done.exercises[1].sets.size to done.exercises[1].last.size)
+        val bench = done.exercises.first()
         assertEquals(listOf(9.0, 9.0), bench.sets.map { it.reps })
         assertEquals(listOf(8.0, 9.0), bench.last.map { it.reps })
         // Push and Pull are done this week, so tomorrow offers Legs.

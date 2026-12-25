@@ -50,20 +50,17 @@ internal fun marks(exerciseId: String, items: List<ExerciseProgress>, hasNote: B
         Mark.COACH.takeIf { hasNote })
 }
 
-internal sealed interface DoneRow {
-    data class One(val name: String, val moved: Moved) : DoneRow
-    /** Exercises that did as last time, counted together; [all] when nothing else is listed. */
-    data class Unchanged(val count: Int, val all: Boolean) : DoneRow
-}
+/** One exercise on the done and finished cards; [moved] is null when no set was logged. */
+internal data class MovedRow(val name: String, val moved: Moved?)
 
-/** The done card's rows: what moved by name, in workout order, then the unchanged as one count. */
-internal fun doneRows(exercises: List<DoneExercise>): List<DoneRow> {
-    val rows = exercises.map { DoneRow.One(it.name, moved(it.sets, it.last)) }
-    val same = rows.count { it.moved == Moved.Same }
-    if (same < 2) return rows
-    val rest = rows.filterNot { it.moved == Moved.Same }
-    return rest + DoneRow.Unchanged(same, all = rest.isEmpty())
-}
+/** Every exercise, in workout order, with what it did against last time. */
+internal fun movedRows(exercises: List<DoneExercise>): List<MovedRow> =
+    exercises.map { MovedRow(it.name, if (it.sets.isEmpty()) null else moved(it.sets, it.last)) }
+
+/** A running workout's exercise: sets logged, [of] those planned; [complete] as the logger counts it. */
+internal data class SetsDone(val done: Int, val of: Int?, val complete: Boolean)
+
+internal fun setsDone(done: Int, planned: Int?) = SetsDone(done, planned, done >= (planned ?: 1))
 
 /** The Strength card. [slipping] is its chip, null with nothing recorded; [ready] counts today's
  *  lifts, [down] names every lift in "Needs a look", and an [alert] takes the line over. */

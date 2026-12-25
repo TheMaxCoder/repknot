@@ -151,19 +151,21 @@ fun HomeScreen(vm: WorkoutViewModel, state: WorkoutUiState, progress: ProgressUi
                     else WaistSummary(progress, loggedToday, { open("body") }) { heldCheckIn = null; askCheckIn(true) }
                     StrengthSummary(lifts, progress.names, !todaysIds.isNullOrEmpty()) { open("strength") }
                 }
+                // Each of the day's cards takes what the screen has left.
+                val fill = Modifier.layoutId(GROWS)
                 when (card) {
-                    HomeCard.RUNNING -> session?.let { RunningToday(it, resume) }
-                    HomeCard.FINISHED -> session?.let { FinishedToday(it.row, resume) }
+                    HomeCard.RUNNING -> session?.let { RunningToday(it, fill, resume) }
+                    HomeCard.FINISHED -> session?.let { FinishedToday(it, fill, resume) }
                     HomeCard.DONE_TODAY -> home?.doneToday?.let { done ->
-                        DoneCard(done, home.tomorrow) { open("workout:${done.sessionId}") }
+                        DoneCard(done, home.tomorrow, fill) { open("workout:${done.sessionId}") }
                     }
                     HomeCard.REST -> home?.let {
-                        RestDayCard(it.week.plan, waistCard(progress.waistStatus, progress.body), lifts, it.tomorrow,
+                        RestDayCard(it.week, waistCard(progress.waistStatus, progress.body), lifts, it.tomorrow, fill,
                             if (coachNotes.note == null) null else ({ open("coach-notes") }))
                     }
                     HomeCard.WORKOUT -> home?.workout?.let { workout ->
                         WorkoutToday(workout, { marks(it, progress.items, coachNotes.activeItemsFor(it).isNotEmpty()) },
-                            Modifier.layoutId(GROWS), vm::resetDraft, { vm.edit(workout) }, { open("exercise:$it") }) {
+                            fill, vm::resetDraft, { vm.edit(workout) }, { open("exercise:$it") }) {
                             vm.start(workout)
                         }
                     }

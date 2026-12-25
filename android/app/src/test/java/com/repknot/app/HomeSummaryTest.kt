@@ -121,14 +121,21 @@ class HomeSummaryTest {
         listOf(PastSet(0, 20.0, LoadUnit.KG, today, null, null)),
         listOfNotNull(before?.let { PastSet(0, 20.0, LoadUnit.KG, it, null, null) }))
 
-    @Test fun theDoneCardListsWhatMovedAndCountsTheRest() {
-        val rows = doneRows(listOf(done("Squat", 8.0, 8.0), done("Deadlift", 9.0, 8.0), done("Press", 8.0, 8.0),
-            done("Curl", 7.0, 8.0), done("Raise", 8.0, null)))
-        assertEquals(listOf(DoneRow.One("Deadlift", Moved.Reps(1.0)), DoneRow.One("Curl", Moved.Reps(-1.0)),
-            DoneRow.One("Raise", Moved.First), DoneRow.Unchanged(2, all = false)), rows)
-        // One unchanged exercise keeps its name; all of them unchanged are one row.
-        assertEquals(listOf(DoneRow.One("Squat", Moved.Same)), doneRows(listOf(done("Squat", 8.0, 8.0))))
-        assertEquals(listOf(DoneRow.Unchanged(2, all = true)), doneRows(listOf(done("Squat", 8.0, 8.0), done("Press", 8.0, 8.0))))
+    @Test fun theDoneCardListsEveryExerciseWithItsChange() {
+        val skipped = DoneExercise("Fly", "Fly", emptyList(), emptyList())
+        val rows = movedRows(listOf(done("Squat", 8.0, 8.0), done("Deadlift", 9.0, 8.0), done("Press", 8.0, 8.0),
+            done("Raise", 8.0, null), skipped))
+        assertEquals(listOf(MovedRow("Squat", Moved.Same), MovedRow("Deadlift", Moved.Reps(1.0)),
+            MovedRow("Press", Moved.Same), MovedRow("Raise", Moved.First), MovedRow("Fly", null)), rows)
+    }
+
+    @Test fun aRunningExerciseIsCompleteAsTheLoggerCountsIt() {
+        assertEquals(SetsDone(1, 3, false), setsDone(1, 3))
+        assertEquals(SetsDone(3, 3, true), setsDone(3, 3))
+        assertTrue(setsDone(4, 3).complete)
+        // An exercise added without a plan is done once it has a set.
+        assertEquals(SetsDone(0, null, false), setsDone(0, null))
+        assertEquals(SetsDone(1, null, true), setsDone(1, null))
     }
 
     private fun summary(toGoal: Double?, goalDate: LocalDate? = null) = BodySummary(

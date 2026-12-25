@@ -16,7 +16,7 @@ app/HistoryMapping.kt	class HistoryExercise
 app/HistoryViewModel.kt	class HistoryUiState, class HistoryViewModel
 app/HomeDraft.kt	class HomeChoice
 app/HomeState.kt	class DoneExercise, class DoneToday, class HomeCard, class HomeExercise, class HomeWeek, class HomeWorkout
-app/HomeSummary.kt	class Mark, class MonthPart, class NextSet, class Since, class Strength, class WaistCard, class WaistTag, class WeekBox, interface DoneRow, interface WaistAdvice
+app/HomeSummary.kt	class Mark, class MonthPart, class MovedRow, class NextSet, class SetsDone, class Since, class Strength, class WaistCard, class WaistTag, class WeekBox, interface WaistAdvice
 app/LocalWorkoutReviewOwner.kt	class LocalReviewState, class LocalWorkoutReviewOwner
 app/LoggerDraft.kt	class ActionGuard, class LoggerValues
 app/LoggerTable.kt	class ExerciseListRow, class LoggerPlan, class LoggerSet, class LoggerTable, class LoggerTableRow

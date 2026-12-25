@@ -49,12 +49,11 @@ internal fun CheckInCard(draft: CheckInDraft, lastOn: LocalDate?, morning: Boole
     val dim = MaterialTheme.colorScheme.onSurfaceVariant
     GlassSurface(HomeCardShape, Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().padding(start = 15.dp, end = 15.dp, top = 11.dp, bottom = 2.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FittingRow(Modifier.fillMaxWidth(), byBaseline = true) {
                 Text(stringResource(if (morning) R.string.checkin_card_morning else R.string.checkin_card_later),
-                    Modifier.weight(1f).alignByBaseline(), style = homeText(15f, FontWeight.SemiBold))
+                    style = homeText(15f, FontWeight.SemiBold))
                 lastOn?.let {
-                    Text(stringResource(R.string.checkin_last, lastDay(it, draft.openedOn)), Modifier.alignByBaseline(),
-                        color = dim, style = homeText(13f))
+                    Text(stringResource(R.string.checkin_last, lastDay(it, draft.openedOn)), color = dim, style = homeText(13f))
                 }
             }
             // As on the logger, only this row keeps the back gesture off its swipes.
@@ -68,7 +67,7 @@ internal fun CheckInCard(draft: CheckInDraft, lastOn: LocalDate?, morning: Boole
             }
             Text(stringResource(R.string.checkin_hint), Modifier.fillMaxWidth().padding(top = 2.dp), color = dim,
                 textAlign = TextAlign.Center, style = homeText(13f))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            FittingRow(Modifier.fillMaxWidth()) {
                 TextButton(onClick = other, enabled = !draft.saved) { Text(stringResource(R.string.checkin_other)) }
                 if (close != null) TextButton(onClick = close) { Text(stringResource(R.string.checkin_close)) }
             }

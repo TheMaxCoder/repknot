@@ -326,16 +326,10 @@
     <string name="home_minutes_and_sets">%1$d min, %2$s</string>
     <string name="home_light_day">Light day</string>
     <string name="home_not_compared">not compared</string>
-    <plurals name="home_others">
-        <item quantity="one">%d other</item>
-        <item quantity="other">%d others</item>
-    </plurals>
-    <plurals name="home_all_exercises">
-        <item quantity="one">All %d exercise</item>
-        <item quantity="other">All %d exercises</item>
-    </plurals>
+    <string name="home_sets_of">%1$d of %2$d</string>
+    <string name="home_complete">%1$s ✓</string>
+    <string name="home_no_sets">no sets</string>
     <string name="home_same">same</string>
-    <string name="home_same_as_last">same as last time</string>
     <string name="home_first_time">first time</string>
     <string name="home_change">%1$s%2$s</string>
     <plurals name="home_change_reps">
@@ -344,8 +338,8 @@
     </plurals>
     <string name="home_change_seconds">%1$s%2$d s</string>
     <string name="home_week_complete">week done</string>
-    <string name="home_rest_workouts">Workouts</string>
-    <string name="home_rest_count">%1$d of %2$d</string>
+    <string name="home_day_minutes">%1$s, %2$d min</string>
+    <string name="home_not_done">not done</string>
     <plurals name="home_rest_flat">
         <item quantity="one">flat, %d week</item>
         <item quantity="other">flat, %d weeks</item>

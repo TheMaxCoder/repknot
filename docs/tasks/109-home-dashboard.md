@@ -162,14 +162,20 @@ still hold.
   "Check-in", has Close, and stays while it holds values. A finished-not-Done workout's box is a
   done box; once a workout is done today no box says "Today". Exercise names go lower-case inside
   the strength line, except names of their own.
-- The flag needs 4 readings inside 28 days; with exactly one a week, the reading 28 days old is
-  outside, so on the logging day, before logging, it falls back to the 12-week verdict.
+- The owner asked for a filled screen (2026-12-25): the card about today takes the rest of the
+  height in every state, its action at the foot. Running lists each exercise's sets of planned;
+  done and finished list every exercise with its change ("no sets" when skipped), ungrouped;
+  Sunday lists each workout's day and minutes. A row whose values do not fit beside its name puts
+  them under it.
+- The waist flag's windows include the day N weeks back, so a once-a-week logger keeps 4 readings
+  on log day; `bodyTrend` and the verdicts are unchanged.
 
 ## Verification
 Step 2: `scripts/check` passes; `HomeDraftRefreshTest` and `RestOverrideTest` pass on an emulator.
 Home checked there against the drawings with synthetic rows, offline and wiped afterwards: every
 card state, the check-in card (swipe, typing, save, midnight, reminder tap), Back and tap-again,
-six boxes, and 130% and 200% text. No Maestro flow covers it yet (step 4).
+six boxes, a six-workout Sunday, and 130%, 150% and 200% text. No Maestro flow covers it yet
+(step 4).
 
 ## Handoff
 Exact next action: step 3, the pages. `ui/Charts.kt` (`TrendChart`) is ready for Body, and

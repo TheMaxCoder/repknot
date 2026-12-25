@@ -9,8 +9,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -24,6 +31,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -35,10 +43,8 @@ import com.repknot.app.ui.theme.DeltaUp
 import com.repknot.app.ui.theme.GlassSurface
 import com.repknot.app.ui.theme.RestOvertime
 import com.repknot.app.ui.theme.RestOvertimeFill
-import com.repknot.data.SessionRow
 import com.repknot.domain.DipAlertKind
 import com.repknot.domain.Moved
-import com.repknot.domain.WeekPlan
 import java.time.LocalDate
 import java.time.format.TextStyle as DateStyle
 import java.util.Locale
@@ -68,6 +74,60 @@ private fun Tag(text: String, content: Color, background: Color = content.copy(a
         color = content, style = homeText(12f, FontWeight.SemiBold))
 }
 
+/**
+ * A name and its values on one line, the values at the far end, while they all fit. Else the name
+ * takes its own line and the values go under it, the last one still at the end (large text).
+ */
+@Composable
+internal fun FittingRow(modifier: Modifier = Modifier, byBaseline: Boolean = false, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val space = 10.dp.roundToPx()
+        // Widths are asked first, so a height asked in advance comes out as measured.
+        val widths = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val oneLine = widths.sum() + space * (widths.size - 1) <= width
+        val values = measurables.drop(1).mapIndexed { i, value ->
+            value.measure(Constraints(maxWidth = minOf(widths[i + 1], width)))
+        }
+        val taken = values.sumOf { it.width + space }
+        val name = measurables.first().measure(Constraints(maxWidth = if (oneLine) (width - taken).coerceAtLeast(0) else width))
+        // How far down each item of a line goes: onto a shared baseline, or to the middle.
+        fun drops(items: List<Placeable>, shared: Boolean): Pair<List<Int>, Int> {
+            val baselines = items.map { it[FirstBaseline] }
+            if (shared && AlignmentLine.Unspecified !in baselines) {
+                val drops = baselines.map { baselines.max() - it }
+                return drops to (items.indices.maxOfOrNull { drops[it] + items[it].height } ?: 0)
+            }
+            val tallest = items.maxOfOrNull { it.height } ?: 0
+            return items.map { (tallest - it.height) / 2 } to tallest
+        }
+        val upper = if (oneLine) listOf(name) + values else listOf(name)
+        val (upperDrops, upperHeight) = drops(upper, oneLine && byBaseline)
+        // A second line holds texts of different sizes, which read as one only on one baseline.
+        val (lowerDrops, lowerHeight) = drops(if (oneLine) emptyList() else values, true)
+        val height = maxOf(upperHeight + lowerHeight, constraints.minHeight)
+        layout(width, height) {
+            val top = (height - upperHeight - lowerHeight) / 2
+            name.placeRelative(0, top + upperDrops.first())
+            if (oneLine) {
+                var end = width
+                for (i in values.indices.reversed()) {
+                    end -= values[i].width
+                    values[i].placeRelative(end, top + upperDrops[i + 1])
+                    end -= space
+                }
+            } else {
+                var start = 0
+                values.forEachIndexed { i, value ->
+                    value.placeRelative(if (i == values.lastIndex) width - value.width else start,
+                        top + upperHeight + lowerDrops[i])
+                    start += value.width + space
+                }
+            }
+        }
+    }
+}
+
 /** The waist's trend and what to do about it; [loggedToday] replaces the way to check in. */
 @Composable
 internal fun WaistSummary(progress: ProgressUiState, loggedToday: Boolean, open: () -> Unit, checkIn: () -> Unit) {
@@ -89,13 +149,14 @@ internal fun WaistSummary(progress: ProgressUiState, loggedToday: Boolean, open:
                 val latest = body?.waist?.latest
                 if (latest == null) Text(stringResource(if (body == null) R.string.no_check_ins else R.string.home_no_waist),
                     Modifier.padding(vertical = 4.dp), color = dim, style = homeText(13f))
-                else Row(Modifier.fillMaxWidth()) {
-                    Text(measure(latest), Modifier.alignByBaseline(),
-                        style = homeText(36f, FontWeight.Light).copy(lineHeight = 1.1.em))
-                    Text(" " + stringResource(R.string.home_cm), Modifier.alignByBaseline(), color = dim, style = homeText(15f))
+                else FittingRow(Modifier.fillMaxWidth(), byBaseline = true) {
+                    Row {
+                        Text(measure(latest), Modifier.alignByBaseline(),
+                            style = homeText(36f, FontWeight.Light).copy(lineHeight = 1.1.em))
+                        Text(" " + stringResource(R.string.home_cm), Modifier.alignByBaseline(), color = dim, style = homeText(15f))
+                    }
                     card.aboveGoalCm?.let {
-                        Text(stringResource(R.string.home_above_goal, measure(it)), Modifier.weight(1f).alignByBaseline(),
-                            color = dim, textAlign = TextAlign.End, style = homeText(13f))
+                        Text(stringResource(R.string.home_above_goal, measure(it)), color = dim, style = homeText(13f))
                     }
                 }
                 val points = progress.waistPoints
@@ -117,10 +178,10 @@ internal fun WaistSummary(progress: ProgressUiState, loggedToday: Boolean, open:
                 }
             }
             HorizontalDivider(Modifier.padding(horizontal = 15.dp), color = hairline)
-            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 15.dp, end = if (loggedToday) 15.dp else 3.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(weightLine(progress), Modifier.weight(1f).padding(vertical = 4.dp), style = homeText(13.5f))
-                if (loggedToday) Text(stringResource(R.string.home_logged_today), color = dim, style = homeText(13f))
+            FittingRow(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(start = 15.dp, end = if (loggedToday) 15.dp else 3.dp)) {
+                Text(weightLine(progress), Modifier.padding(vertical = 4.dp), style = homeText(13.5f))
+                if (loggedToday) Text(stringResource(R.string.home_logged_today), Modifier.padding(vertical = 4.dp),
+                    color = dim, style = homeText(13f))
                 else TextButton(onClick = checkIn) { Text(stringResource(R.string.home_check_in)) }
             }
         }
@@ -220,40 +281,83 @@ private fun strengthLine(strength: Strength, names: Map<String, String>, hasToda
     }
 }
 
-/** The card about today, tinted. */
+// The card about today takes the height the screen leaves it (task 109).
+
+private const val ROW = "row"
+private const val FOOT = "foot"
+/** The most a row grows to share a tall card's spare height. */
+private val ROW_GROWTH = 16.dp
+
+/** The card about today, tinted: its [ROW] children share the height it has to spare, and the
+ *  [FOOT] child, the last one, sits at the bottom. */
 @Composable
-private fun TodayCard(modifier: Modifier = Modifier, spacing: Dp = 0.dp, content: @Composable ColumnScope.() -> Unit) {
+private fun TodayCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
     GlassSurface(HomeCardShape, modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
-            .padding(start = 15.dp, end = 15.dp, top = 10.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(spacing), content = content)
+        Layout(content, Modifier.fillMaxWidth().background(tint)
+            .padding(start = 15.dp, end = 15.dp, top = 10.dp, bottom = 12.dp)) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val natural = Constraints(minWidth = width, maxWidth = width)
+            val rows = measurables.map { if (it.layoutId == ROW) it.minIntrinsicHeight(width) else 0 }
+            val others = measurables.map { if (it.layoutId == ROW) null else it.measure(natural) }
+            val count = measurables.count { it.layoutId == ROW }
+            val spare = constraints.minHeight - rows.sum() - others.sumOf { it?.height ?: 0 }
+            val growth = if (count == 0) 0 else (spare / count).coerceIn(0, ROW_GROWTH.roundToPx())
+            val placed = measurables.mapIndexed { i, child ->
+                others[i] ?: child.measure(natural.copy(minHeight = rows[i] + growth))
+            }
+            val height = maxOf(constraints.minHeight, placed.sumOf { it.height })
+            layout(width, height) {
+                var y = 0
+                placed.forEachIndexed { i, child ->
+                    if (measurables[i].layoutId == FOOT) y = height - child.height
+                    child.placeRelative(0, y)
+                    y += child.height
+                }
+            }
+        }
     }
+}
+
+/** What stays at the bottom of the day's card. */
+@Composable
+private fun TodayFoot(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.layoutId(FOOT).fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
+        content = content)
 }
 
 /** The card's name, with a short fact at the far end. */
 @Composable
 private fun TodayTitle(title: String, note: String? = null) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, Modifier.weight(1f).alignByBaseline(), style = homeText(22f, FontWeight.SemiBold))
-        if (note != null) Text(note, Modifier.alignByBaseline(), color = dim, style = homeText(13f))
+    FittingRow(Modifier.fillMaxWidth(), byBaseline = true) {
+        Text(title, style = homeText(22f, FontWeight.SemiBold))
+        if (note != null) Text(note, color = dim, style = homeText(13f))
     }
 }
 
-/** A name and its value on a line of their own, under a hairline; tappable with [open]. */
+/** A line across the top of a row. */
+private fun Modifier.ruled(color: Color) = drawBehind {
+    val width = 1.dp.toPx()
+    drawLine(color, Offset(0f, width / 2), Offset(size.width, width / 2), width)
+}
+
+/** A name and its value on a ruled line of the day's card; tappable with [open]. */
 @Composable
-private fun FactRow(label: String, value: String, color: Color, open: (() -> Unit)? = null) {
-    HorizontalDivider(color = hairline)
-    Row(Modifier.fillMaxWidth().heightIn(min = if (open == null) 40.dp else 48.dp)
-        .then(if (open == null) Modifier.semantics(mergeDescendants = true) {} else Modifier.clickable(role = Role.Button, onClick = open)),
-        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), style = homeText(15f))
+private fun FactRow(label: String, value: String, modifier: Modifier = Modifier,
+                    color: Color = MaterialTheme.colorScheme.onSurface, labelStyle: TextStyle = homeText(15f),
+                    labelColor: Color = Color.Unspecified, minHeight: Dp = 36.dp, open: (() -> Unit)? = null) {
+    val tap = if (open == null) Modifier.semantics(mergeDescendants = true) {}
+        else Modifier.clickable(role = Role.Button, onClick = open)
+    FittingRow(modifier.layoutId(ROW).ruled(hairline).fillMaxWidth().heightIn(min = if (open == null) minHeight else 48.dp)
+        .then(tap)) {
+        Text(label, color = labelColor, style = labelStyle)
         Text(value, color = color, style = homeText(14f, FontWeight.SemiBold))
     }
 }
 
 @Composable
 private fun TomorrowLine(name: String?) {
-    if (name != null) Text(stringResource(R.string.home_tomorrow, name), Modifier.fillMaxWidth().padding(top = 6.dp),
+    if (name != null) Text(stringResource(R.string.home_tomorrow, name), Modifier.fillMaxWidth(),
         color = dim, textAlign = TextAlign.Center, style = homeText(13f))
 }
 
@@ -286,9 +390,10 @@ internal fun WorkoutToday(workout: HomeWorkout, marks: (String) -> List<Mark>, m
             }
         }
         workout.exercises.forEach { exercise -> ExerciseLine(exercise, marks(exercise.row.exerciseId), openExercise) }
-        Spacer(Modifier.weight(1f))
-        MainButton(stringResource(R.string.home_start, workout.name), Modifier.padding(top = 6.dp),
-            enabled = workout.exercises.isNotEmpty(), onClick = start)
+        TodayFoot {
+            MainButton(stringResource(R.string.home_start, workout.name), enabled = workout.exercises.isNotEmpty(),
+                onClick = start)
+        }
     }
 }
 
@@ -308,10 +413,9 @@ private fun ExerciseLine(exercise: HomeExercise, marks: List<Mark>, open: (Strin
             withStyle(SpanStyle(color = color, fontSize = 11.5.sp, fontWeight = FontWeight.SemiBold)) { append(label) }
         }
     }
-    HorizontalDivider(color = hairline)
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open(exercise.row.exerciseId) },
-        horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(name, Modifier.weight(1f), style = homeText(15f))
+    FittingRow(Modifier.ruled(hairline).fillMaxWidth().heightIn(min = 48.dp)
+        .clickable(role = Role.Button) { open(exercise.row.exerciseId) }) {
+        Text(name, style = homeText(15f))
         Text(if (exercise.row.plannedSets == null) stringResource(R.string.home_added) else editorPlan(exercise.row),
             color = dim, style = homeText(12f))
         Text(sessionPlanLoad(exercise.lastLoad, exercise.unit.name.lowercase(), substituted = false)
@@ -320,9 +424,9 @@ private fun ExerciseLine(exercise: HomeExercise, marks: List<Mark>, open: (Strin
     }
 }
 
-/** A running workout: how far it is, and the set the logger would offer next. */
+/** A running workout: each exercise's sets so far, and the set the logger would offer next. */
 @Composable
-internal fun RunningToday(session: WorkoutUiState.Session, resume: () -> Unit) {
+internal fun RunningToday(session: WorkoutUiState.Session, modifier: Modifier, resume: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(session.row.id) {
         while (true) { now = System.currentTimeMillis(); delay(1000) }
@@ -336,17 +440,27 @@ internal fun RunningToday(session: WorkoutUiState.Session, resume: () -> Unit) {
         next.of == null -> stringResource(R.string.home_next_set_extra, name, next.number)
         else -> stringResource(R.string.home_next_set, name, next.number, next.of)
     }
-    TodayCard(spacing = 8.dp) {
+    TodayCard(modifier) {
         TodayTitle(session.row.title, elapsedWorkoutText(session.row.startedAt, now, session.row.status))
         SetProgress(session.exercises)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(line, Modifier.weight(1f).alignByBaseline(), style = homeText(15f))
+        FittingRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), byBaseline = true) {
+            Text(line, style = homeText(15f))
             restState(now, session.row.status, sets)?.let {
-                Text(stringResource(R.string.home_rest, restText(it.elapsedS)), Modifier.alignByBaseline(), color = dim,
-                    style = homeText(13f))
+                Text(stringResource(R.string.home_rest, restText(it.elapsedS)), color = dim, style = homeText(13f))
             }
         }
-        MainButton(stringResource(R.string.home_resume), onClick = resume)
+        session.exercises.forEach { exercise ->
+            val progress = setsDone(exercise.sets.size, exercise.row.plannedSets)
+            val count = progress.of?.let { stringResource(R.string.home_sets_of, progress.done, it) }
+                ?: pluralStringResource(R.plurals.home_sets, progress.done, progress.done)
+            val current = exercise.row.id == next?.exerciseId
+            FactRow(exercise.row.exerciseName,
+                if (progress.complete) stringResource(R.string.home_complete, count) else count,
+                color = if (progress.complete) DeltaUp else dim,
+                labelStyle = homeText(15f, if (current) FontWeight.SemiBold else FontWeight.Normal),
+                labelColor = if (current) MaterialTheme.colorScheme.primary else Color.Unspecified)
+        }
+        TodayFoot { MainButton(stringResource(R.string.home_resume), onClick = resume) }
     }
 }
 
@@ -358,7 +472,7 @@ private fun SetProgress(exercises: List<ExerciseUi>) {
     val description = stringResource(R.string.home_sets_progress, logged, planned)
     val done = MaterialTheme.colorScheme.primary
     val waiting = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)
-    Row(Modifier.fillMaxWidth().semantics { contentDescription = description },
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics { contentDescription = description },
         horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         exercises.forEach { exercise ->
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -371,44 +485,60 @@ private fun SetProgress(exercises: List<ExerciseUi>) {
     }
 }
 
+/** "52 min, 15 sets", the minutes only when the workout was timed. */
+@Composable
+private fun sessionFacts(minutes: Int?, exercises: List<DoneExercise>): String {
+    val count = exercises.sumOf { it.sets.size }
+    val sets = pluralStringResource(R.plurals.home_sets, count, count)
+    return minutes?.takeIf { it > 0 }?.let { stringResource(R.string.home_minutes_and_sets, it, sets) } ?: sets
+}
+
+/** Every exercise and what it did against last time; a light day compares nothing. */
+@Composable
+private fun MovedRows(exercises: List<DoneExercise>, light: Boolean) {
+    if (light) {
+        FactRow(stringResource(R.string.home_light_day), stringResource(R.string.home_not_compared), color = dim)
+        exercises.forEach {
+            FactRow(it.name, pluralStringResource(R.plurals.home_sets, it.sets.size, it.sets.size), color = dim)
+        }
+    } else movedRows(exercises).forEach { row ->
+        FactRow(row.name, row.moved?.let { movedText(it) } ?: stringResource(R.string.home_no_sets),
+            color = row.moved?.let { movedColor(it) } ?: dim)
+    }
+}
+
 /** A finished workout that waits for Done; its own screen has Upload and the review. */
 @Composable
-internal fun FinishedToday(row: SessionRow, open: () -> Unit) {
+internal fun FinishedToday(session: WorkoutUiState.Session, modifier: Modifier, open: () -> Unit) {
+    val row = session.row
     val status = when (row.status) {
         "finished" -> if (row.uploadRequested) R.string.upload_pending else R.string.saved_not_uploaded
         "pushed" -> null
         else -> R.string.home_needs_decision
     }
-    TodayCard(spacing = 8.dp) {
-        TodayTitle(row.title)
-        status?.let { Text(stringResource(it), color = dim, style = homeText(13f)) }
-        MainButton(stringResource(R.string.home_see_workout), onClick = open)
+    val exercises = doneExercises(session.exercises)
+    TodayCard(modifier) {
+        TodayTitle(row.title, sessionFacts(timedMinutes(row), exercises))
+        status?.let { Text(stringResource(it), Modifier.padding(bottom = 6.dp), color = dim, style = homeText(13f)) }
+        MovedRows(exercises, row.light)
+        TodayFoot { MainButton(stringResource(R.string.home_see_workout), onClick = open) }
     }
 }
 
 /** After training: what moved since last time, and what comes tomorrow. No second Start. */
 @Composable
-internal fun DoneCard(done: DoneToday, tomorrow: String?, open: () -> Unit) {
-    val count = done.exercises.sumOf { it.sets.size }
-    val sets = pluralStringResource(R.plurals.home_sets, count, count)
-    TodayCard {
-        TodayTitle(stringResource(R.string.home_done_title, done.title),
-            done.minutes?.takeIf { it > 0 }?.let { stringResource(R.string.home_minutes_and_sets, it, sets) } ?: sets)
+internal fun DoneCard(done: DoneToday, tomorrow: String?, modifier: Modifier, open: () -> Unit) {
+    TodayCard(modifier) {
+        TodayTitle(stringResource(R.string.home_done_title, done.title), sessionFacts(done.minutes, done.exercises))
         Spacer(Modifier.height(6.dp))
-        if (done.light) FactRow(stringResource(R.string.home_light_day), stringResource(R.string.home_not_compared), dim)
-        else doneRows(done.exercises).forEach { row ->
-            when (row) {
-                is DoneRow.One -> FactRow(row.name, movedText(row.moved), movedColor(row.moved))
-                is DoneRow.Unchanged -> FactRow(
-                    pluralStringResource(if (row.all) R.plurals.home_all_exercises else R.plurals.home_others, row.count, row.count),
-                    stringResource(R.string.home_same_as_last), dim)
+        MovedRows(done.exercises, done.light)
+        TodayFoot {
+            OutlinedButton(open, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.home_see_workout), style = homeText(17f, FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface)
             }
+            TomorrowLine(tomorrow)
         }
-        OutlinedButton(open, Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.home_see_workout), style = homeText(17f, FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface)
-        }
-        TomorrowLine(tomorrow)
     }
 }
 
@@ -437,15 +567,28 @@ private fun movedColor(moved: Moved): Color {
     return if (change > 0) DeltaUp else DeltaDown
 }
 
-/** Sunday: the week in four lines. [openNote] is null without a coach brief. */
+/** Sunday: the week's workouts, then waist, strength and the coach. [openNote] is null without a
+ *  coach brief. */
 @Composable
-internal fun RestDayCard(week: WeekPlan, waist: WaistCard, strength: Strength, tomorrow: String?, openNote: (() -> Unit)?) {
-    TodayCard {
+internal fun RestDayCard(week: HomeWeek, waist: WaistCard, strength: Strength, tomorrow: String?, modifier: Modifier,
+                         openNote: (() -> Unit)?) {
+    val slots = week.plan.slots
+    TodayCard(modifier) {
         TodayTitle(stringResource(R.string.home_rest_day),
-            if (week.done == week.slots.size) stringResource(R.string.home_week_complete) else null)
+            if (week.plan.done == slots.size) stringResource(R.string.home_week_complete) else null)
         Spacer(Modifier.height(6.dp))
-        FactRow(stringResource(R.string.home_rest_workouts),
-            stringResource(R.string.home_rest_count, week.done, week.slots.size), MaterialTheme.colorScheme.onSurface)
+        slots.forEach { slot ->
+            val day = slot.doneOn?.dayOfWeek?.getDisplayName(DateStyle.SHORT, Locale.ENGLISH)
+            val minutes = week.doneMinutes[slot.key]?.takeIf { it > 0 }
+            val value = when {
+                day == null -> stringResource(R.string.home_not_done)
+                minutes == null -> day
+                else -> stringResource(R.string.home_day_minutes, day, minutes)
+            }
+            FactRow(slot.name, value, color = if (day == null) dim else MaterialTheme.colorScheme.onSurface,
+                labelStyle = homeText(14f), minHeight = 28.dp)
+        }
+        Spacer(Modifier.height(8.dp))
         waist.tag?.let { tag ->
             val weeks = waist.weeks ?: 0
             val text = when (tag) {
@@ -456,18 +599,17 @@ internal fun RestDayCard(week: WeekPlan, waist: WaistCard, strength: Strength, t
                 WaistTag.TOO_FAST -> stringResource(R.string.home_rest_too_fast)
             }
             FactRow(stringResource(R.string.home_waist), text,
-                if (tag == WaistTag.DOWN || tag == WaistTag.GOAL_REACHED) DeltaUp else RestOvertime)
+                color = if (tag == WaistTag.DOWN || tag == WaistTag.GOAL_REACHED) DeltaUp else RestOvertime)
         }
         strength.slipping?.let { slipping ->
             val word = stringResource(if (slipping) R.string.home_rest_slipping else R.string.home_rest_holding)
             FactRow(stringResource(R.string.strength),
                 if (strength.ready > 0) stringResource(R.string.home_rest_ready, word, strength.ready) else word,
-                if (slipping) DeltaDown else DeltaUp)
+                color = if (slipping) DeltaDown else DeltaUp)
         }
         openNote?.let {
-            FactRow(stringResource(R.string.home_rest_coach), stringResource(R.string.home_read),
-                MaterialTheme.colorScheme.onSurface, it)
+            FactRow(stringResource(R.string.home_rest_coach), stringResource(R.string.home_read), open = it)
         }
-        TomorrowLine(tomorrow)
+        TodayFoot { TomorrowLine(tomorrow) }
     }
 }
