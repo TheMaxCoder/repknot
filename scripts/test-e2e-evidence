@@ -8,6 +8,9 @@ mkdir "$tmp"/{scripts,docs,bin,e2e}
 cp scripts/{e2e,features} "$tmp/scripts/"
 cp docs/features.json "$tmp/docs/"
 cd "$tmp"
+# The fixture's feature has this flow as its check, also after the real entry is marked removed.
+jq 'map(if .id == "F001" then .check = "e2e/start-and-discard-workout.yaml" else . end)' docs/features.json > fixture.json
+mv fixture.json docs/features.json
 touch e2e/start-and-discard-workout.yaml
 git init -q
 git add docs/features.json e2e
