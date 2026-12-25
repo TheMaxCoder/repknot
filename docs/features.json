@@ -9,7 +9,7 @@
       "Tap Start",
       "The logger shows the first exercise and Log set"
     ],
-    "check": "e2e/start-and-discard-workout.yaml",
+    "check": null,
     "passes": false,
     "verified_at": null,
     "verified_by": null,
@@ -56,10 +56,10 @@
       "Home suggests the next workout in the rotation, wrapping at the end",
       "A republished program version continues the rotation"
     ],
-    "check": "test:domain:com.repknot.domain.ProgramTest",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
     "owner_check": "pending"
   },
   {
@@ -175,10 +175,10 @@
       "Home shows the cue for the next workout",
       "Opening the brief shows its headline and items"
     ],
-    "check": "test:app:com.repknot.app.CoachNotesTextTest",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
     "owner_check": "pending"
   },
   {
@@ -282,10 +282,10 @@
       "Select 20 min, open Edit and return, start and log a set",
       "Restart and confirm the set remains, discard and check the next preview defaults to Full"
     ],
-    "check": "e2e/time-budget.yaml",
-    "passes": true,
-    "verified_at": "270d0d0f491c965cf534dd727d19be9b2b631d22",
-    "verified_by": "docs/reviews/push/2026-12-14-270d0d0.md",
+    "check": null,
+    "passes": false,
+    "verified_at": null,
+    "verified_by": null,
     "owner_check": "pending"
   },
   {
@@ -297,7 +297,7 @@
       "Refresh to a newer program with the same workout key",
       "Check that Home replaces the outdated preview without starting a session"
     ],
-    "check": "test:app:com.repknot.app.PreviewDraftTest",
+    "check": null,
     "passes": false,
     "verified_at": null,
     "verified_by": null,
@@ -402,7 +402,7 @@
       "Check the week ending date and the evidence for each comparison or the no-match explanation",
       "Close and verify the workout is unchanged"
     ],
-    "check": "e2e/local-workout-review.yaml",
+    "check": null,
     "passes": false,
     "verified_at": null,
     "verified_by": null,
@@ -599,7 +599,7 @@
       "Cancel once and verify it remains; confirm and verify only that row is removed",
       "Reconnect after offline deletion and verify the check-in stays gone"
     ],
-    "check": "e2e/delete-synced-check-in.yaml",
+    "check": null,
     "passes": false,
     "verified_at": null,
     "verified_by": null,
@@ -704,7 +704,7 @@
       "Open the preview of that workout: Last is one row, such as 9, 9, 9 with 7, 7, 6p",
       "Start it: the exercise card shows the same single row"
     ],
-    "check": "test:app:com.repknot.app.WorkoutPreviewTextTest",
+    "check": null,
     "passes": false,
     "verified_at": null,
     "verified_by": null,

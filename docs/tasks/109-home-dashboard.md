@@ -25,7 +25,8 @@ app keeps wallpaper colours, its glass cards and Google Sans Flex.
   fewest sessions this week. Monday therefore always starts at the first one.
 - The week strip shows one box per program workout in order: done boxes show the weekday, the
   selected or suggested one says "Today", the remaining ones show the following weekdays up to
-  Saturday while days last. Tapping any box selects that workout for today.
+  Saturday while days last. Tapping any box selects that workout for today; tapping it again, or
+  system Back on Home, returns to the day's own card.
 - A current workout (running, finished but not Done, or in conflict) takes precedence: the main
   card is that workout and the boxes offer no Start (a done box still opens its workout) until it
   is Done or discarded, because Start refuses while one is current.
@@ -40,17 +41,22 @@ app keeps wallpaper colours, its glass cards and Google Sans Flex.
 4. Check-in card when due (reminder days, before noon, not yet logged), opened by the reminder or by
    the waist card's "Check in"; otherwise the waist card (tap: Body).
 5. Strength card: "Holding" or "Slipping"; how many of today's lifts are ready to move up and which
-   are slipping, or the dip alert's wording when there is one (tap: Strength).
+   are slipping, or the dip alert's wording when there is one (tap: Strength). "Slipping" only with
+   a dip alert that is not just a notice, or two or more lifts in "Needs a look".
 6. One main card:
    - workout running: elapsed time, progress segments, current exercise and set, Resume;
    - finished but not Done: title, "See the workout";
-   - a workout finished today: what went up or down, "See the workout", tomorrow's workout;
+   - a workout finished today: what went up or down, "See the workout", tomorrow's workout. Each
+     exercise compares its top set with last time's: heavier or lighter ("+2.5 kg"), else more or
+     fewer reps ("+1 rep"; seconds when timed), else "same"; "first time" with no earlier one;
+     a light day compares nothing. The Workout screen's marks use the same rule.
    - Sunday: rest day, week summed up, coach's weekly note when there is one, tomorrow's workout;
    - otherwise the selected workout: name, usual minutes (median of its last 4 runs), Reorder,
      one row per exercise (sets × reps, last top load, "go up" / "slipping" / "coach note" marks,
      tap: Exercise), and Start at the bottom.
    Tapping a box always shows that workout's card with Start, also on a done day or Sunday.
 - Home fits one phone screen with a five-exercise workout; it scrolls only when it cannot.
+- Usual minutes show only when at least 5.
 
 ### Editing before Start
 - "Reorder" opens the existing editor on a draft of today's workout; closing it returns to Home,
@@ -91,10 +97,11 @@ app keeps wallpaper colours, its glass cards and Google Sans Flex.
 - Past weeks: recorded workouts grouped by week; upload state only when not uploaded.
 - Workout: one screen for a just-finished and a past workout: date, minutes, sets, upload state or
   conflict choice, notes, exercises with sets and last time (only from sessions before the shown
-  one). Every action takes the shown workout's id. Only the current finished one offers session
-  notes and Light day editing, Upload/Retry, Done and the review card, and has no Copy (owner
-  removed it); any other workout is read-only with Copy from the recorded snapshot, conflict
-  choice and refused-upload discard. A pure rule decides which actions show.
+  one). Every action takes the shown workout's id. It is read-only: no note editing and no Light
+  day switch (the owner never edits a finished workout). The current finished one adds Upload or
+  Retry, Done and the review card, and has no Copy (owner removed it); any other workout adds Copy
+  from the recorded snapshot. Conflict choice and refused-upload discard as today. A pure rule
+  decides which actions show.
 - Logger exercise sheet: "Past sessions" opens that exercise's page. Nothing else changes.
 
 ## Removed
@@ -126,7 +133,7 @@ still hold.
 
 ## Plan
 - [x] 1. Domain rules with JVM tests: week plan, waist status, exercise trend
-- [ ] 2. Home, navigation and the draft; remove preview, sheet, tabs, time budget
+- [ ] 2. Home, navigation and the draft (state and navigation done; screen next); remove preview, sheet, tabs, time budget
   - [x] State, draft, check-in card logic, one back stack, removals (the old Home stands in)
   - [ ] The new Home screen
 - [ ] 3. Body, Strength, Exercise, Past weeks, Workout pages; logger sheet link
@@ -137,6 +144,8 @@ still hold.
 - The waist status the app had ("On track" / "Stalled") uses the 12-week trend only, so a flat
   month after a steady fall still reads "On track". The 4-week flag is added beside it.
 - `todaysWorkout` stays: data tests use it to prove history rotation across sync.
+- The owner said (2026-12-25) they never edit a finished workout or its notes, so the Workout
+  screen is read-only, as the approved drawing shows and the architecture notes already claim.
 - Astra reviewed the plan (2026-12-25): ten findings, all taken (wrong-workout actions, current
   workout precedence, double check-in, swipe delete, date and Start checks, the cloud mark,
   action-branch tests, feature entries, history comparisons and groups, the "N weeks" claim).
