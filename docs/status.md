@@ -14,6 +14,7 @@ owner both results (they decide whether it joins the harness guide), then delete
 Expires: 2027-01-31.
 
 ## Open work
+- App: [109 — Home as a dashboard, no bottom tabs](tasks/109-home-dashboard.md) (design approved 2026-12-25; building on `home-dashboard`).
 - App: tasks 105–108 (one-screen logger, timer button, background, strip and coach note) are pushed
   (2026-12-25) and on the phone. The owner's gym check is pending: swipe feel, readability, the chime,
   dumbbell weight steps, the background, a real coach note, the strip and a changed weight carrying.
