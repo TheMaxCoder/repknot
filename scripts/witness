@@ -35,6 +35,8 @@ LOCK = os.path.join(RUNTIME, "repknot-emulator.lock")
 RESTORE = os.path.join(RUNTIME, "repknot-witness-restore.json")
 RESULTS = ("pass", "fail", "unsure")
 PACE = float(os.environ.get("WITNESS_PACE", "1"))  # scripts/test-witness sets 0: nothing to wait for
+# Home's "25 Dec, 2 of 3 done". A current workout opens the logger on a restart, so this is Home without one.
+HOME_DATE_LINE = re.compile(r"\d{1,2} \w+, \d+ of \d+ done")
 # Buttons that reach the backend or sign the test account out.
 BLOCKED = re.compile(r"^(finish|sign (in|out)|.*\bupload)$", re.I)
 NAV = {"gestures": "gestural", "buttons": "threebutton"}
@@ -177,7 +179,7 @@ def go_home():
     or discards a leftover workout (that takes about 20 s more)."""
     relaunch()
     tree = dump()
-    if tree is not None and any(n.get("text") == "Next in rotation" for n in tree.iter("node")):
+    if tree is not None and any(HOME_DATE_LINE.fullmatch(n.get("text") or "") for n in tree.iter("node")):
         return
     r = subprocess.run(["maestro", "--device", SERIAL, "test", os.path.join(ROOT, "e2e", "common", "start-at-home.yaml")],
                        capture_output=True, text=True, env={**os.environ, "MAESTRO_CLI_NO_ANALYTICS": "1"})

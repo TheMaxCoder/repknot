@@ -2,7 +2,7 @@
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- tapOn: "Start .*"
 - tapOn: "[0-9.]+ (kg|lb|plates)"
 - eraseText
 - inputText: "61"

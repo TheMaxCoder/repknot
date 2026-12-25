@@ -2,7 +2,7 @@
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- tapOn: "Start .*"
 - tapOn: "Log set 1"
 - assertVisible: "Set 1\\..*Today: [0-9].*"
 - stopApp

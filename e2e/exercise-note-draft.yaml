@@ -2,7 +2,7 @@
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- tapOn: "Start .*"
 - tapOn: ".*, exercise details"
 - scrollUntilVisible:
     element: "Notes"

@@ -1,0 +1,49 @@
+# Task 109: while a workout runs, past ones are read-only: opening one offers Copy and nothing that
+# would end, upload or delete a workout, and the running workout is untouched.
+# Needs the synthetic test account with at least one recorded workout.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start .*"
+- copyTextFrom: ".*, exercise details"
+- evalScript: ${output.name = maestro.copiedText}
+- tapOn: "Log set 1"
+- assertVisible: "Log set 2"
+# Back leaves the logger for Home, which offers the running workout and no Start.
+- back
+- scrollUntilVisible:
+    element: "past weeks.*"
+    direction: UP
+- assertNotVisible: "Start .*"
+# A done week box opens its workout; it starts nothing.
+- runFlow:
+    when:
+      visible: "\\w{3} ✓"
+    commands:
+      - tapOn:
+          text: "\\w{3} ✓"
+          index: 0
+      - assertVisible: "Copy workout"
+      - assertNotVisible: "Done"
+      - back
+- tapOn: "past weeks.*"
+- assertVisible: "Past weeks"
+- tapOn:
+    text: "(\\d+ min, )?\\d+ sets?.*"
+    index: 0
+- assertVisible: "Copy workout"
+- assertNotVisible: "Done"
+- assertNotVisible: "Upload"
+- assertNotVisible: "Retry"
+- assertNotVisible: "Discard.*"
+- assertNotVisible: "Log set.*"
+- back
+- back
+- scrollUntilVisible:
+    element: "Resume"
+    direction: DOWN
+- tapOn: "Resume"
+- assertVisible: "${output.name}"
+- assertVisible: "Set 1\\..*Today: [0-9].*"
+- assertVisible: "Log set 2"
+- runFlow: common/discard-workout.yaml

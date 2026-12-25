@@ -1,0 +1,63 @@
+# Task 109: Home's check-in card never saves a dimmed value. Save is off until a dial is set, and
+# saving a typed waist stores today's entry without the last weight. Needs the configured dev build
+# signed in as the synthetic test account; the flow deletes the entry it adds.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- scrollUntilVisible:
+    element: "past weeks.*"
+    direction: UP
+# An interrupted run of this flow can have left its entry, which counts today as logged.
+- runFlow:
+    when:
+      visible: "logged today.*"
+    commands:
+      - tapOn:
+          text: "Waist"
+          index: 0
+      - runFlow:
+          file: common/delete-check-in.yaml
+          env:
+            ROW: "93\\.75 cm"
+      - back
+# On a reminder morning the card is already open in the waist card's place.
+- runFlow:
+    when:
+      notVisible: "Other date or a note"
+    commands:
+      - tapOn: "Check in"
+# Both dials start at the last readings, and neither counts yet.
+- assertVisible: "Weight [0-9.]+ kg"
+- assertVisible: "Waist [0-9.]+ cm"
+- assertVisible:
+    enabled: false
+    containsChild: "Save"
+# Typing sets the waist only.
+- tapOn: "Waist [0-9.]+ cm"
+- assertVisible: "Waist \\(cm\\)"
+- eraseText
+- inputText: "93.75"
+- tapOn: "OK"
+- assertVisible: "Waist 93\\.75 cm"
+- tapOn: "Save"
+- extendedWaitUntil:
+    visible: "logged today.*"
+    timeout: 10000
+# The stored entry has the waist and no weight: its delete question words a waist-only entry so.
+- tapOn:
+    text: "Waist"
+    index: 0
+- scrollUntilVisible:
+    element: "93\\.75 cm"
+    direction: DOWN
+- swipe:
+    from:
+      text: "93\\.75 cm"
+    direction: LEFT
+- assertVisible: "Delete this check-in?"
+- assertVisible: ".* · waist 93\\.75 cm.*"
+- tapOn: "Delete"
+- assertNotVisible: ".*93\\.75 cm.*"
+- extendedWaitUntil:
+    notVisible: "Check-in deletion waiting to sync"
+    timeout: 30000

@@ -3,7 +3,7 @@
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- tapOn: "Start .*"
 - copyTextFrom: ".*, exercise details"
 - evalScript: ${output.first = maestro.copiedText}
 - copyTextFrom: "Set 1 of \\d+"

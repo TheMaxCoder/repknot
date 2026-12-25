@@ -1,0 +1,44 @@
+# Task 109: "Past sessions" in the logger's exercise sheet opens that exercise's page, and Back
+# returns to the same exercise with its unlogged values.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+- tapOn: "Start .*"
+- copyTextFrom: ".*, exercise details"
+- evalScript: ${output.first = maestro.copiedText}
+# The second exercise, so that a logger rebuilt from scratch would show another one.
+- swipe:
+    start: "80%, 35%"
+    end: "20%, 35%"
+- assertNotVisible: "${output.first}"
+- copyTextFrom: ".*, exercise details"
+- evalScript: ${output.name = maestro.copiedText.replace(', exercise details', '')}
+- runFlow:
+    file: common/type-reps.yaml
+    env:
+      REPS: "37"
+- tapOn: "[0-9.]+ (kg|lb|plates)"
+- eraseText
+- inputText: "41"
+- tapOn: "OK"
+- tapOn: ".*, exercise details"
+- scrollUntilVisible:
+    element: "Past sessions"
+    direction: DOWN
+- tapOn: "Past sessions"
+# The exercise's page, not the sheet or the logger.
+- assertVisible: "${output.name}"
+- assertVisible: "Best|No recorded sessions yet."
+- assertNotVisible: "Log set.*"
+- back
+# The sheet the link sits in may still be open over the logger.
+- runFlow:
+    when:
+      visible: "Past sessions"
+    commands:
+      - back
+- assertVisible: "${output.name}, exercise details"
+- assertVisible: "37 reps"
+- assertVisible: "41 (kg|lb|plates)"
+- assertVisible: "Log set 1"
+- runFlow: common/discard-workout.yaml

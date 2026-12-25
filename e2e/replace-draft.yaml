@@ -2,7 +2,7 @@
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- tapOn: "Start .*"
 - runFlow:
     file: common/type-reps.yaml
     env:
@@ -15,8 +15,8 @@ appId: com.repknot.app
 - evalScript: ${output.before = maestro.copiedText}
 - tapOn: '1\. .*, 0 sets logged'
 - tapOn: "Replace"
-# Whichever workout the rotation is on, take the first exercise not already in it (those end in
-# "· in workout" and do not match). workout-review uploads a workout each run, so the rotation moves.
+# Whichever workout Home offered, take the first exercise not already in it (those end in
+# "· in workout" and do not match). workout-review uploads a workout each run, so the week moves.
 - tapOn: "Back squat|Bench press|Incline dumbbell press|Barbell curl|Face pull|Lat pulldown"
 - tapOn: "Done"
 # The first exercise really changed.

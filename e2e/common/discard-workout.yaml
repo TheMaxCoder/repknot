@@ -7,4 +7,11 @@ appId: com.repknot.app
     direction: DOWN
 - tapOn: "Discard workout"
 - tapOn: "Discard"
-- assertVisible: "Next in rotation"
+# Home with no current workout: the date line, and the day's own card rather than the running one.
+- assertVisible: "past weeks.*"
+- scrollUntilVisible:
+    element: "Start .*|(Push|Pull|Legs) done|Rest day"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "past weeks.*"
+    direction: UP

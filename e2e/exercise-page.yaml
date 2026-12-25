@@ -1,0 +1,51 @@
+# Task 109: an exercise's page opens from Home's card and from the Strength page, shows its best and
+# last top sets and recorded sessions, a session opens its workout, and Back walks back to Home.
+# Needs the synthetic test account with recorded bench press sessions.
+appId: com.repknot.app
+---
+- runFlow: common/start-at-home.yaml
+# From a row of Home's card.
+- runFlow:
+    when:
+      notVisible: "Bench press"
+    commands:
+      - scrollUntilVisible:
+          element: "past weeks.*"
+          direction: UP
+      - tapOn:
+          text: "Push"
+          index: 0
+- scrollUntilVisible:
+    element: "Bench press"
+    direction: DOWN
+- tapOn: "Bench press"
+- assertVisible: "Best"
+- assertVisible: "Last, .*"
+- back
+- assertVisible: "Bench press"
+# From the Strength page, found by search.
+- scrollUntilVisible:
+    element: "past weeks.*"
+    direction: UP
+- tapOn: "Strength"
+- tapOn: "Find an exercise"
+- inputText: "Bench"
+- hideKeyboard
+- tapOn: "Bench press"
+- assertVisible: "Best"
+- assertVisible: "Top set of .*"
+# A session, "Fri 25 Dec, Push", opens its workout.
+- scrollUntilVisible:
+    element: "\\w{3} \\d+ \\w{3}.*, .*"
+    direction: DOWN
+- tapOn:
+    text: "\\w{3} \\d+ \\w{3}.*, .*"
+    index: 0
+- assertVisible: "Copy workout"
+- assertVisible: "Bench press"
+- back
+- assertVisible: "Top set of .*|Best"
+- back
+- assertVisible: "Find an exercise|Bench"
+- back
+- assertVisible: "past weeks.*|Start .*"

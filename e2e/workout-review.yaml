@@ -1,8 +1,13 @@
-# Finishing uploads the workout (signed in as test2) and locks logging; Done returns Home.
+# Finishing uploads the workout (signed in as test2) and locks logging; the finished workout is
+# read only, and Done returns Home to the done card, which opens it again.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- tapOn: "Start .*"
+- copyTextFrom: ".*, exercise details"
+- evalScript: ${output.name = maestro.copiedText.replace(', exercise details', '')}
+- copyTextFrom: "[0-9.]+ reps?"
+- evalScript: ${output.reps = maestro.copiedText.split(' ')[0]}
 - tapOn: "Log set 1"
 # Before Finish the logged set can be edited (F039 needs the before and after).
 - tapOn: ".*, exercise details"
@@ -19,7 +24,9 @@ appId: com.repknot.app
 - tapOn: "Finish"
 - assertVisible: "Workout review"
 # The logged set stays listed, read-only.
-- assertVisible: '1\. .* × .*'
+- assertVisible: "${output.name}"
+- assertVisible: ".* × ${output.reps}"
+- assertVisible: ".*, 1 set"
 - assertNotVisible: "Edit"
 - assertVisible: "Last 7 days.*"
 - assertNotVisible: "Log set.*"
@@ -29,10 +36,14 @@ appId: com.repknot.app
 - assertNotVisible: "Load · .*"
 # Each set's Edit and ⋯ (Delete) sit together; the ⋯ is labelled "Set N actions".
 - assertNotVisible: "Set 1 actions"
-- assertNotVisible: "Resume workout"
+- assertNotVisible: "Resume.*"
 - assertNotVisible: "Share"
 - assertNotVisible: "Copy workout"
-- assertNotVisible: "Discard"
+- assertNotVisible: "Discard.*"
+# No menu, no note editing and no Light day switch (task 109).
+- assertNotVisible: "Workout menu"
+- assertNotVisible: "Session notes"
+- assertNotVisible: "Light day"
 # The emulator is signed in as test2, so the workout must actually reach the server.
 - extendedWaitUntil:
     visible:
@@ -40,9 +51,13 @@ appId: com.repknot.app
     timeout: 60000
 - tapOn: "How this compares"
 - assertVisible: "Hide details"
-- tapOn: "Workout menu"
-- assertVisible: "Session notes"
-- assertNotVisible: "Discard workout"
-- pressKey: back
 - tapOn: "Done"
-- assertVisible: "Start"
+# Done closes it: Home's done card, with no second Start and no current workout.
+- assertVisible: "(Push|Pull|Legs) done"
+- assertNotVisible: "Start .*"
+- assertNotVisible: "Resume"
+# The card opens the same workout, now any other one: it can be copied and has no Done.
+- tapOn: "See the workout"
+- assertVisible: "Copy workout"
+- assertVisible: ".* × ${output.reps}"
+- assertNotVisible: "Done"

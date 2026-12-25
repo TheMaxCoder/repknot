@@ -1,10 +1,31 @@
-# With every planned set logged, Edit in the exercise sheet still opens the set in the controls.
+# Reorder on Home edits today's workout before Start, and Start takes exactly what Home shows. With
+# every planned set logged, Edit in the exercise sheet still opens the set in the controls.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Preview"
-- tapOn: "20 min"
-- tapOn: "Start workout"
+- tapOn: "Reorder"
+- assertVisible: "Edit workout"
+# Move the second exercise to the front, then keep only that one, so the whole workout can be logged.
+- copyTextFrom: "2\\. .*, 0 sets logged"
+- evalScript: ${output.second = maestro.copiedText.slice(3).split(',')[0]}
+- tapOn: "2\\. .*, 0 sets logged"
+- tapOn: "Move to…"
+- tapOn:
+    text: "Before .*"
+    index: 0
+- assertVisible: "1\\. ${output.second}, 0 sets logged"
+- repeat:
+    while:
+      visible: "2\\. .*, 0 sets logged"
+    commands:
+      - tapOn: "2\\. .*, 0 sets logged"
+      - tapOn: "Remove"
+- tapOn: "Done"
+# Back on Home the draft shows, with Reset.
+- assertVisible: "Reset"
+- assertVisible: "${output.second}"
+- tapOn: "Start .*"
+- assertVisible: "${output.second}, exercise details"
 - repeat:
     while:
       notVisible: "All sets done"

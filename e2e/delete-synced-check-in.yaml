@@ -1,45 +1,71 @@
 # Task 096 (F041): a check-in that has reached the server can be deleted, and stays gone after
 # the next sync. Needs the configured dev build signed in as the synthetic test account.
-# Fails on the code before 096: synced check-ins had no Delete button.
+# Fails on the code before 096: synced check-ins had no way to delete them.
+# Task 109: a swipe on the row asks first; Cancel puts the row back.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Progress"
-- tapOn: "Body"
-- tapOn: "Add check-in"
+- scrollUntilVisible:
+    element: "past weeks.*"
+    direction: UP
+# The check-in card's full dialog adds the entry; on a reminder morning the card is already open.
+- runFlow:
+    when:
+      notVisible: "Other date or a note"
+    commands:
+      - tapOn: "Check in"
+- tapOn: "Other date or a note"
 - tapOn: "Weight \\(kg\\)"
 - inputText: "47.3"
 - hideKeyboard
 - tapOn: "Save"
-- assertVisible: ".*47\\.3 kg.*"
+- extendedWaitUntil:
+    visible: "logged today.*"
+    timeout: 10000
+- tapOn:
+    text: "Waist"
+    index: 0
+- assertVisible: "47\\.3 kg"
 # Wait for the upload, so the row is a synced one.
 - extendedWaitUntil:
-    notVisible: ".*47\\.3 kg.*waiting to upload"
+    notVisible: "waiting to upload"
     timeout: 30000
-- assertVisible: ".*47\\.3 kg"
-- tapOn:
-    text: "Delete"
-    below: ".*47\\.3 kg"
-    index: 0
+- assertVisible: "47\\.3 kg"
+- swipe:
+    from:
+      text: "47\\.3 kg"
+    direction: LEFT
 - assertVisible: "Delete this check-in?"
 - tapOn: "Cancel"
-- assertVisible: ".*47\\.3 kg"
-- tapOn:
-    text: "Delete"
-    below: ".*47\\.3 kg"
-    index: 0
+- assertVisible: "47\\.3 kg"
+- swipe:
+    from:
+      text: "47\\.3 kg"
+    direction: LEFT
+- assertVisible: "Delete this check-in?"
 - tapOn: "Delete"
 - assertNotVisible: ".*47\\.3 kg.*"
 # The server confirmed the delete.
 - extendedWaitUntil:
     notVisible: "Check-in deletion waiting to sync"
     timeout: 30000
-# A fresh start re-downloads check-ins from the server; the deleted one must not return.
+# A fresh start re-downloads check-ins from the server; the deleted one must not return. Had it
+# returned, today would count as logged and Home would show the waist card with it.
 - launchApp:
     stopApp: true
-- tapOn: "Progress"
-- tapOn: "Body"
 - extendedWaitUntil:
-    visible: "Add check-in"
+    visible: "past weeks.*"
     timeout: 10000
-- assertNotVisible: ".*47\\.3 kg.*"
+- assertNotVisible: ".*47\\.3.*"
+# A reminder morning with nothing logged has the check-in card in the waist card's place.
+- runFlow:
+    when:
+      notVisible: "Other date or a note"
+    commands:
+      - tapOn:
+          text: "Waist"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Check-ins"
+          timeout: 10000
+      - assertNotVisible: ".*47\\.3 kg.*"

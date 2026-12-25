@@ -3,7 +3,7 @@
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- tapOn: "Start .*"
 - tapOn: "Show all exercises"
 - assertVisible: "Push|Pull|Legs"
 - assertVisible: "1\\. .*, current, .*"

@@ -1,8 +1,11 @@
-# Home → Start opens the logger for the next workout; discarding returns to Home.
+# Home's card lists the workout with Reorder and Start; Start opens it in the logger, and
+# discarding returns to Home.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- assertVisible: "Reorder"
+- assertVisible: "\\d+ × .*"
+- tapOn: "Start .*"
 - assertVisible: "Log set 1"
 - tapOn: "Show all exercises"
 - scrollUntilVisible:

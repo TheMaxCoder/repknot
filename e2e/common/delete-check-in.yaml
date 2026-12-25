@@ -1,0 +1,13 @@
+# From the body page: swipe away the check-in row showing ${ROW} and confirm.
+appId: com.repknot.app
+---
+- scrollUntilVisible:
+    element: "${ROW}"
+    direction: DOWN
+- swipe:
+    from:
+      text: "${ROW}"
+    direction: LEFT
+- assertVisible: "Delete this check-in?"
+- tapOn: "Delete"
+- assertNotVisible: "${ROW}"

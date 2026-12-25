@@ -1,12 +1,19 @@
-# History lists recorded workouts; opening one shows its exercises.
+# Past weeks lists recorded workouts by week; opening one shows its sets and offers Copy.
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "History"
-- assertVisible: "Workouts"
+- scrollUntilVisible:
+    element: "past weeks.*"
+    direction: UP
+- tapOn: "past weeks.*"
+- assertVisible: "Past weeks"
+- assertVisible: "This week|Last week|.* – .*"
+# The newest workout: its row says how long it took, if timed, and how many sets.
 - tapOn:
-    text: "\\d{4}-\\d{2}-\\d{2} · \\d+ exercises"
+    text: "(\\d+ min, )?\\d+ sets?.*"
     index: 0
 - assertVisible: "Copy workout"
+- assertVisible: ".*, (\\d+ min, )?\\d+ sets?"
+- assertVisible: ".* × .*|no sets"
 - back
-- assertVisible: "Workouts"
+- assertVisible: "Past weeks"

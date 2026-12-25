@@ -1,5 +1,5 @@
 # Launch without clearing state (that would sign the test account out), discard or close a
-# workout left over from an earlier run, and end on Home.
+# workout left over from an earlier run, and end on Home with a workout ready to Start.
 appId: com.repknot.app
 ---
 - launchApp:
@@ -14,5 +14,19 @@ appId: com.repknot.app
       visible: "Done"
     commands:
       - tapOn: "Done"
-- tapOn: "Home"
-- assertVisible: "Next in rotation"
+# Home has loaded: only then does the date line count the week.
+- assertVisible: "\\d+ \\w+, \\d+ of \\d+ done"
+# After a workout today, and on Sunday, no week box says "Today" and Home offers no Start; the
+# first box brings it back.
+- runFlow:
+    when:
+      notVisible: "Today"
+    commands:
+      - tapOn:
+          text: "Push"
+          index: 0
+# On a check-in morning the card about today can start below the fold. A flow that then needs the
+# header scrolls back up.
+- scrollUntilVisible:
+    element: "Start .*"
+    direction: DOWN

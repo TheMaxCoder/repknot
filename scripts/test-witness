@@ -82,6 +82,14 @@ expect 2 'no such screenshot' 'no pass without a screenshot' one
 echo 'exit 1' > model
 expect 2 'no answer from claude/haiku' 'the model failed' one
 
+# A restart that already lands on Home needs no start step.
+cp screen.xml screen.buttons
+echo "<?xml version='1.0'?><hierarchy><node text=\"25 Dec, 2 of 3 done\" content-desc=\"\" clickable=\"false\" bounds=\"[0,0][400,100]\"/></hierarchy>" > screen.xml
+echo "$ok" > model
+expect 0 'PASS' 'already on Home' one
+grep -q '^home$' log && die 'ran the start step on Home'
+mv screen.buttons screen.xml
+
 echo "./device tap 'Log set 1'; ./device tap Finish; ./device tap 20 110; ./device tap 'Review & upload'; ./device tap 'Finish workout'; $ok" > model
 expect 0 'refused: "Finish" is blocked' 'blocked buttons' one
 [ "$(grep -c 'input tap' log)" = 2 ] || die 'tapped a blocked button, or refused an allowed one'

@@ -1,7 +1,7 @@
 appId: com.repknot.app
 ---
 - runFlow: common/start-at-home.yaml
-- tapOn: "Start"
+- tapOn: "Start .*"
 - tapOn: "Log set \\d+"
 - runFlow: common/open-rest-rows.yaml
 - assertVisible: "Rest target [23]:00"
