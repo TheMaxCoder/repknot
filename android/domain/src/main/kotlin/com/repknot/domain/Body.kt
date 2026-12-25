@@ -110,27 +110,33 @@ private fun direction(perWeek: Double): WaistTrend = when {
     else -> WaistTrend.DOWN
 }
 
+/** The waist flag's readings of the last [weeks] weeks, the day that many weeks back included, so
+ *  one reading a week still leaves four on log day. [bodyTrend]'s windows leave that day out. */
+private fun flagWindow(points: List<Pair<LocalDate, Double>>, today: LocalDate, weeks: Int) =
+    points.filter { it.first >= today.minusWeeks(weeks.toLong()) && it.first <= today }
+
 /** The waist flag. The last 4 weeks decide when they hold enough readings, because the 12-week
  *  verdict still reads on track for weeks after a fall has stopped. [summary] is of [checkIns]. */
 fun waistStatus(checkIns: List<CheckIn>, summary: BodySummary, today: LocalDate): WaistStatus {
     val waist = summary.waist ?: return WaistStatus(WaistTrend.NO_DATA)
     if (waist.latest <= summary.goalCm) return WaistStatus(WaistTrend.GOAL_REACHED)
     if (summary.verdict == BodyVerdict.TOO_FAST) return WaistStatus(WaistTrend.TOO_FAST)
-    val recent = waist.recentPerWeek ?: return when (summary.verdict) {
+    val points = checkIns.mapNotNull { c -> c.waistCm?.let { c.date to it } }
+    val recent = flagWindow(points, today, RECENT_WEEKS)
+    if (recent.size < 4 || span(recent) < 14) return when (summary.verdict) {
         BodyVerdict.ON_TRACK -> WaistStatus(WaistTrend.DOWN)
         // STALLED covers a rise too; the long trend says which.
         BodyVerdict.STALLED -> WaistStatus(
             if (direction(waist.perWeek!!) == WaistTrend.UP) WaistTrend.UP else WaistTrend.FLAT, waist.weeks)
         else -> WaistStatus(WaistTrend.UNCLEAR)
     }
-    val trend = direction(recent)
+    val trend = direction(leastSquaresPerWeek(recent))
     if (trend == WaistTrend.DOWN) return WaistStatus(trend)
-    val points = checkIns.mapNotNull { c -> c.waistCm?.let { c.date to it } }
     // A longer stretch counts while it has a reading in the week it adds and still reads the same.
     val weeks = (RECENT_WEEKS + 1..TREND_WEEKS).takeWhile { longer ->
-        val window = trailing(points, today, longer)
+        val window = flagWindow(points, today, longer)
         window.any { it.first <= today.minusWeeks(longer - 1L) } &&
             direction(leastSquaresPerWeek(window)) == trend
     }.lastOrNull() ?: RECENT_WEEKS
-    return WaistStatus(trend, weeks, trailing(points, today, weeks).minOfOrNull { it.first })
+    return WaistStatus(trend, weeks, flagWindow(points, today, weeks).minOfOrNull { it.first })
 }

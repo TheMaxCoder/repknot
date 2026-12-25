@@ -97,17 +97,17 @@ class BodyTest {
 
     @Test fun aFlatMonthAfterASteadyFallIsFlat() {
         assertEquals(BodyVerdict.ON_TRACK, bodySummary(fallThenFlat, today, 80.0, 0, false).verdict)
-        assertEquals(WaistStatus(WaistTrend.FLAT, 6, today.minusWeeks(5)), status(fallThenFlat))
+        assertEquals(WaistStatus(WaistTrend.FLAT, 5, today.minusWeeks(5)), status(fallThenFlat))
     }
 
     @Test fun aRiseLastsWhileEachLongerStretchStillRises() {
-        assertEquals(WaistStatus(WaistTrend.UP, 6, today.minusWeeks(5)),
+        assertEquals(WaistStatus(WaistTrend.UP, 5, today.minusWeeks(5)),
             status(weekly(90.0, 86.0, 86.0, 86.0, 86.3, 86.6, 86.9)))
     }
 
     @Test fun anOlderRiseDoesNotExtendAFlatSpell() {
-        assertEquals(WaistStatus(WaistTrend.FLAT, 4, today.minusWeeks(3)),
-            status(weekly(80.0, 81.0, 82.0, 83.0, 84.0, 86.0, 86.0, 86.0, 86.0)))
+        assertEquals(WaistStatus(WaistTrend.FLAT, 4, today.minusWeeks(4)),
+            status(weekly(80.0, 81.0, 82.0, 83.0, 84.0, 86.0, 86.0, 86.0, 86.0, 86.0)))
     }
 
     @Test fun readingsSpanningTwoWeeksClaimFourWeeksNotTwelve() {
